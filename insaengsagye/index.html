@@ -65,15 +65,15 @@ h1{font-size:33px;line-height:1.26;letter-spacing:-.02em;margin:32px 0 10px}
 .sheet{margin-top:26px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:22px 0 4px}
 .field{margin-bottom:20px}
 .label{display:block;font-size:12px;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
-input[type=date]{width:100%;font:inherit;font-size:22px;font-variant-numeric:tabular-nums;font-weight:500;
+#birth,#birthTime{width:100%;font:inherit;font-size:22px;font-variant-numeric:tabular-nums;font-weight:500;
   color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--hair);
   padding:4px 0 8px;border-radius:0;-webkit-appearance:none;appearance:none}
-input[type=date]:focus{outline:none;border-bottom-color:var(--ink)}
+#birth:focus,#birthTime:focus{outline:none;border-bottom-color:var(--ink)}
+#birth::placeholder,#birthTime::placeholder{font-size:15px;font-weight:400;color:var(--muted);opacity:.8}
+.hint{font-size:12.5px;line-height:1.55;color:var(--muted);margin-top:6px}
+.hint.warn{color:var(--now)}
 .trow{display:flex;align-items:baseline;gap:10px}
-input[type=time]{flex:1;min-width:0;font:inherit;font-size:22px;font-variant-numeric:tabular-nums;font-weight:500;
-  color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--hair);
-  padding:4px 0 8px;border-radius:0;-webkit-appearance:none;appearance:none}
-input[type=time]:focus{outline:none;border-bottom-color:var(--ink)}
+#birthTime{flex:1;min-width:0}
 .tunknown{font-size:13px;padding:8px 13px;border:1px solid var(--hair);border-radius:999px;color:var(--muted);white-space:nowrap}
 .tunknown[aria-pressed=true]{border-color:var(--ink);color:var(--ink);background:var(--tint)}
 .opt{font-size:11px;letter-spacing:0;color:var(--muted)}
@@ -296,14 +296,16 @@ h2.paid{font-size:21px;margin-top:8px;line-height:1.45}
     <div class="sheet">
       <div class="field">
         <label class="label" for="birth">생년월일</label>
-        <input type="date" id="birth" min="1900-01-01" max="2026-12-31" value="" placeholder="생년월일을 입력해 주세요">
+        <input type="text" id="birth" inputmode="numeric" autocomplete="bday" maxlength="10" value="" placeholder="예: 19750405">
+        <p class="hint" id="birthHint">양력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19750405)</p>
       </div>
       <div class="field">
         <span class="label">태어난 시각 <span class="opt">선택</span></span>
         <div class="trow">
-          <input type="time" id="birthTime" aria-label="태어난 시각">
+          <input type="text" id="birthTime" inputmode="numeric" maxlength="5" placeholder="예: 1030" aria-label="태어난 시각">
           <button type="button" class="tunknown" id="timeUnknown" aria-pressed="true">모름</button>
         </div>
+        <p class="hint" id="timeHint">모르면 비워 두세요. 아는 경우에만 1030처럼 숫자로 적어 주세요.</p>
       </div>
       <div class="field">
         <span class="label">성별</span>
@@ -912,8 +914,8 @@ var LS = (function(){
 })();
 
 function loadState(){
-  var b = LS.getItem('ncos.birth'); if (b) state.birth = b;
-  if (!parseBirth(state.birth)) state.birth = '';
+  var b = LS.getItem('ncos.birth');
+  state.birth = b ? (normalizeBirth(b) || '') : '';
   var s = LS.getItem('ncos.sex'); if (s === 'male' || s === 'female') state.sex = s;
   var bt = LS.getItem('ncos.birthtime');
   state.birthTime = /^\d{2}:\d{2}$/.test(bt || '') ? bt : '';
@@ -1301,13 +1303,37 @@ function nowLabel(){
   var n = nowParts();
   return n.y + '.' + (n.m < 10 ? '0' + n.m : n.m);
 }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function birthDigits(str){ return String(str || '').replace(/[^0-9]/g, ''); }
+/* 숫자 8자리(19750405)와 1975-04-05 · 1975.04.05 · 1975/04/05를 모두 'YYYY-MM-DD'로 맞춘다. */
+function normalizeBirth(str){
+  var s = birthDigits(str);
+  if (s.length !== 8) return null;
+  var y = parseInt(s.slice(0, 4), 10), mo = parseInt(s.slice(4, 6), 10), da = parseInt(s.slice(6, 8), 10);
+  var dt = new Date(Date.UTC(y, mo - 1, da));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== da) return null;
+  return y + '-' + pad2(mo) + '-' + pad2(da);
+}
 function parseBirth(str){
-  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
-  if (!m) return null;
-  var y = parseInt(m[1],10), mo = parseInt(m[2],10), da = parseInt(m[3],10);
-  var dt = new Date(Date.UTC(y, mo-1, da));
-  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo-1 || dt.getUTCDate() !== da) return null;
-  return { y:y, m:mo, d:da };
+  var c = normalizeBirth(str);
+  if (!c) return null;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c);
+  return { y: parseInt(m[1],10), m: parseInt(m[2],10), d: parseInt(m[3],10) };
+}
+function normalizeTime(str, allowShort){
+  var s = String(str || '');
+  var m = /^(\d{1,2}):(\d{2})$/.exec(s);
+  if (m){
+    var h1 = parseInt(m[1], 10), i1 = parseInt(m[2], 10);
+    if (h1 > 23 || i1 > 59) return null;
+    return pad2(h1) + ':' + pad2(i1);
+  }
+  var d = String(s).replace(/[^0-9]/g, '');
+  if (d.length === 3 && allowShort) d = '0' + d;
+  if (d.length !== 4) return null;
+  var hh = parseInt(d.slice(0, 2), 10), mi = parseInt(d.slice(2, 4), 10);
+  if (hh > 23 || mi > 59) return null;
+  return pad2(hh) + ':' + pad2(mi);
 }
 function spanYears(start, end){
   var a = Math.floor(start + 1e-6), b = Math.floor(end + 1e-6);
@@ -1352,6 +1378,13 @@ var elStart = document.getElementById('startBtn');
 var elSexSeg = document.getElementById('sexSeg');
 var elTime = document.getElementById('birthTime');
 var elTimeUnknown = document.getElementById('timeUnknown');
+var elTimeHint = document.getElementById('timeHint');
+var timeDraft = null;   /* 타이핑 중인 시각 원문 (null이면 저장값을 보여 준다) */
+var TIME_HINT = '모르면 비워 두세요. 아는 경우에만 1030처럼 숫자로 적어 주세요.';
+function setTimeHint(msg, warn){
+  elTimeHint.textContent = msg || TIME_HINT;
+  elTimeHint.classList.toggle('warn', !!warn);
+}
 
 function timeParts(str){
   var m = /^(\d{1,2}):(\d{2})$/.exec(str || '');
@@ -1381,7 +1414,7 @@ function validate(){
   var p = currentInput();
   var n = nowParts();
   if (!state.birth) return '생년월일을 입력해 주세요.';
-  if (!p) return '생년월일을 다시 확인해 주세요.';
+  if (!p) return '생년월일 8자리를 정확히 입력해 주세요 (예: 19750405).';
   if (p.y < 1900) return '1900년 이후 생년월일만 계산합니다.';
   if (p.y > n.y) return '생년월일을 다시 확인해 주세요.';
   if (p.y > n.y - 20) return '판별은 스무 살 이후의 기억으로 합니다. 생년월일을 확인해 주세요.';
@@ -1391,10 +1424,8 @@ function validate(){
 function paintStep1(showErr){
   if (showErr === undefined) showErr = true;
   elBirth.value = state.birth;
-  elTime.value = state.birthTime;
+  elTime.value = (timeDraft === null ? state.birthTime : timeDraft);
   elTimeUnknown.setAttribute('aria-pressed', state.birthTime ? 'false' : 'true');
-  var t0 = nowParts();
-  elBirth.max = t0.y + '-' + (t0.m < 10 ? '0' : '') + t0.m + '-' + (t0.d < 10 ? '0' : '') + t0.d;
   var btns = elSexSeg.querySelectorAll('button');
   for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-sex') === state.sex ? 'true' : 'false');
 
@@ -1419,45 +1450,59 @@ function clearAnswers(){
   for (var i = 0; i < 7; i++){ state.ans[i] = null; LS.removeItem('ncos.answer.' + i); }
 }
 elBirth.addEventListener('focus', function(){ noteInputStart('birth'); });
-elBirth.addEventListener('change', function(){
+/* 생년월일은 숫자로 직접 받는다. 8자리가 차면 1975-04-05 모양으로 맞춰 보여 준다. */
+function commitBirth(raw, showErr){
   noteInputStart('birth');
-  if (elBirth.value !== state.birth) clearAnswers();
-  state.birth = elBirth.value; LS.setItem('ncos.birth', state.birth); paintStep1();
-});
+  var prev = normalizeBirth(state.birth);
+  var next = normalizeBirth(raw);
+  if (prev !== next) clearAnswers();
+  state.birth = raw;
+  LS.setItem('ncos.birth', state.birth);
+  paintStep1(showErr);
+}
 elBirth.addEventListener('input', function(){
-  noteInputStart('birth');
-  var p = parseBirth(elBirth.value);
-  if (p){
-    var t = timeParts(state.birthTime);
-    var n = nowParts();
-    var c = complex(p.y, p.m, p.d, n.y, n.m, n.d, t ? t.hh : null, t ? t.mi : 0, state.sex);
-    elCalc.innerHTML = calcLineText(c, p);
-  } else {
-    elCalc.textContent = elBirth.value ? '' : '생년월일과 성별을 입력하면 두 흐름이 계산됩니다';
-    elErr.textContent = ''; elErr.classList.remove('on');
-  }
+  var raw = elBirth.value;
+  var canon = normalizeBirth(raw);
+  if (canon && canon !== raw){ elBirth.value = canon; raw = canon; }
+  commitBirth(raw, birthDigits(raw).length >= 8);
 });
-elTime.addEventListener('input', function(){
+elBirth.addEventListener('change', function(){
+  var raw = elBirth.value;
+  var canon = normalizeBirth(raw);
+  if (canon) raw = canon;
+  commitBirth(raw, true);
+});
+function commitTime(raw, showErr, allowShort){
   noteInputStart('time');
-  var v = elTime.value;
-  if (v !== state.birthTime){
+  var text = String(raw || '');
+  var norm = normalizeTime(text, allowShort);
+  timeDraft = norm || text;
+  if (norm && norm !== state.birthTime){
     clearAnswers();
-    state.birthTime = v; LS.setItem('ncos.birthtime', state.birthTime);
+    state.birthTime = norm; LS.setItem('ncos.birthtime', norm);
+  } else if (!text && state.birthTime){
+    clearAnswers();
+    state.birthTime = ''; LS.setItem('ncos.birthtime', '');
   }
-  paintStep1();
+  paintStep1(showErr);
+}
+elTime.addEventListener('focus', function(){ noteInputStart('time'); });
+elTime.addEventListener('input', function(){
+  setTimeHint('');
+  commitTime(elTime.value, false, false);
 });
 elTime.addEventListener('change', function(){
-  noteInputStart('time');
-  if (elTime.value !== state.birthTime){
-    clearAnswers();
-    state.birthTime = elTime.value; LS.setItem('ncos.birthtime', state.birthTime);
-  }
-  paintStep1();
+  var raw = elTime.value;
+  commitTime(raw, false, true);
+  var bad = String(raw).replace(/[^0-9]/g, '') !== '' && !normalizeTime(raw, true);
+  setTimeHint(bad ? '시각은 00:00~23:59 사이로 적어 주세요 (예: 1030).' : '', bad);
 });
 document.getElementById('timeUnknown').addEventListener('click', function(){
   noteInputStart('time');
   if (state.birthTime) clearAnswers();
+  timeDraft = '';
   state.birthTime = ''; LS.setItem('ncos.birthtime', '');
+  setTimeHint('');
   paintStep1();
 });
 elSexSeg.addEventListener('click', function(ev){
