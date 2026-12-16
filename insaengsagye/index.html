@@ -124,6 +124,14 @@ h1{font-size:33px;line-height:1.26;letter-spacing:-.02em;margin:32px 0 10px}
   font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.5}
 .era .anchor{display:block;margin-top:8px;font-family:Hahmlet,"Noto Serif KR",Georgia,serif;font-weight:600;
   font-size:16px;line-height:1.42;letter-spacing:-.008em;color:var(--ink)}
+.cardenote{display:block;margin-top:8px;font-size:12px;line-height:1.55;color:var(--muted)}
+#skipDeck[hidden]{display:none}
+.bothflow{gap:12px}
+.bothflow .mini{font-size:14px;line-height:1.65}
+.bothflow .mini .demand{margin-top:10px;padding:10px 12px;background:var(--card);font-size:14px}
+.bothflow .bothpast{margin:6px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.6;color:var(--muted)}
+.bothflow .bothpast li{padding-top:4px}
+.bothflow .bothpast b{color:var(--ink)}
 .pairs{margin-top:26px;display:grid;gap:12px;flex:1;align-content:center}
 .pair{display:flex;gap:12px;align-items:center;padding:15px 15px 15px 13px;border-left:2px solid;background:var(--tint)}
 .pair.a{border-left-color:var(--winter);border-left-style:solid}
@@ -415,6 +423,7 @@ h2.paid{font-size:21px;margin-top:8px;line-height:1.45}
       <button type="button" class="btn-ghost" id="cardBack">이전</button>
       <button type="button" class="btn-ghost" id="cardQuit">처음으로</button>
     </div>
+    <button type="button" class="btn btn-outline" id="skipDeck" hidden>아직 지나온 시기가 짧아 스스로 고르기 어려워요 — 부모님·가족과 함께 보거나, 두 흐름을 나란히 읽어 볼게요</button>
     <p class="note">잘 모르겠다고 해도 괜찮습니다. 세 장 이상이면 두 흐름이 겹치는 구간으로 안내합니다.</p>
   </section>
 
@@ -442,6 +451,7 @@ h2.paid{font-size:21px;margin-top:8px;line-height:1.45}
       </figcaption>
     </figure>
 
+    <section class="blk" id="bothBlk" hidden></section>
     <section class="blk" id="curBlk"></section>
     <div class="fb" id="fbCur"></div>
     <section class="blk tpick" id="topicPick">
@@ -755,7 +765,7 @@ var TOPICS = [[{"c":"지금은 옮기지 말고 다니는 곳에서 버티는 �
 var CYCLE = 60, SEASON = 2.5, NSEA = 24;
 var GRP = ['봄','여름','가을','겨울'];
 var GVAR = ['--spring','--summer','--autumn','--winter'];
-var WINDOWS = [[21,23],[26,28],[31,33],[36,38],[39,41],[46,48],[49,51]];
+var WINDOWS = [[21,23],[26,28],[31,33],[36,38],[39,41],[46,48],[49,51]]; /* 만 51세 이상 성인기 핵심 구간 */
 /* 시절 앵커: 나이 구간마다 기억을 떠올리기 쉬운 생애 시절 이름 */
 var LIFE_ANCHORS = [
   {band:'20대 초반', past:'사회에 막 첫발을 내딛던 때', pres:'사회에 막 첫발을 내딛는 때', fut:'사회에 막 첫발을 내딛게 될 때'},
@@ -766,6 +776,62 @@ var LIFE_ANCHORS = [
   {band:'40대 후반', past:'지금까지 쌓은 걸로 승부를 보던 때', pres:'지금까지 쌓은 걸로 승부를 보는 때', fut:'지금까지 쌓은 걸로 승부를 볼 때'},
   {band:'50대 초반', past:'지나온 경험을 다음으로 잇던 때', pres:'지나온 경험을 다음으로 잇는 때', fut:'지나온 경험을 다음으로 이을 때'}
 ];
+/* 젊은 구간(10대~20대 초반) 앵커: 학교와 첫 사회 시절을 일상어로 */
+var YOUNG_ANCHORS = [
+  {max:12, band:'10대 초반', past:'초등학교 고학년·중학교 입학 무렵 (친구·집안·성적 분위기)'},
+  {max:15, band:'10대 중반', past:'중학생 때 (친구·집안·성적 분위기)'},
+  {max:18, band:'10대 후반', past:'고등학생 때 (진로·입시 고민이 크던 시절)'},
+  {max:19, band:'10대 후반', past:'고등학교를 마치고 스무 살로 넘어가던 때 (진로·첫 자유)'},
+  {max:22, band:'20대 초반', past:'스무 살 전후 (첫 알바·대학·사회 첫발)'},
+  {max:24, band:'20대 초반', past:'20대 초반 (첫 직장·대학 생활에 익숙해지던 때)'}
+];
+function ageAtBirth(birthY, birthM, birthD, refY, refM, refD){
+  if (refM === undefined || refM === null) refM = birthM;
+  if (refD === undefined || refD === null) refD = birthD;
+  var age = refY - birthY;
+  if (refM < birthM || (refM === birthM && refD < birthD)) age -= 1;
+  return age;
+}
+function partitionAgeBlocks(lo, hi, n){
+  var out = [], total = hi - lo + 1;
+  if (n < 1 || total < 1) return out;
+  if (n > total) n = total;
+  var base = Math.floor(total / n), rem = total % n, cur = lo;
+  for (var i = 0; i < n; i++){
+    var len = base + (i < rem ? 1 : 0);
+    out.push([cur, cur + len - 1]);
+    cur += len;
+  }
+  return out;
+}
+/* 만 나이 기준 동적 판별 구간:
+   - 만 40세 이상: 20대 초반~현재 나이 이하의 성인기 핵심 7구간 (만 51세 이상은 기존 WINDOWS 그대로)
+   - 만 20~39세: 최근 12~20년(최소 만 11세 이후) 안의 7구간
+   - 만 19세 이하: 만 10세~현재의 짧은 1~4구간 (판별 건너뛰기 버튼과 함께 쓴다) */
+function buildWindows(birthY, birthM, birthD, refY, refM, refD){
+  if (typeof birthY === 'string'){
+    var parts = String(birthY).split('-');
+    var rY = arguments[1], rM = arguments[2], rD = arguments[3];
+    birthY = parseInt(parts[0], 10); birthM = parseInt(parts[1], 10); birthD = parseInt(parts[2], 10);
+    refY = rY; refM = rM; refD = rD;
+  }
+  if (!(birthY > 0) || !(birthM >= 1 && birthM <= 12) || !(birthD >= 1 && birthD <= 31) || !(refY > 0)) return [];
+  var age = ageAtBirth(birthY, birthM, birthD, refY, refM, refD);
+  if (age < 0) return [];
+  if (age >= 40){
+    if (age >= 51) return WINDOWS.map(function(w){ return [w[0], w[1]]; });
+    return partitionAgeBlocks(21, age, 7);
+  }
+  if (age >= 20){
+    var lo = Math.max(11, age - 20);
+    return partitionAgeBlocks(lo, age, 7);
+  }
+  if (age >= 10){
+    var nTeen = Math.min(4, Math.ceil((age - 10 + 1) / 3));
+    return partitionAgeBlocks(10, age, nTeen);
+  }
+  return [];
+}
 function anchorIdxOf(a0){
   var best = 0, dmin = 999;
   for (var i = 0; i < WINDOWS.length; i++){
@@ -774,12 +840,30 @@ function anchorIdxOf(a0){
   }
   return best;
 }
+function anchorForAges(a0, a1){
+  var mid = (a0 + a1) / 2;
+  for (var i = 0; i < YOUNG_ANCHORS.length; i++){
+    if (mid <= YOUNG_ANCHORS[i].max){
+      return { band:YOUNG_ANCHORS[i].band, past:YOUNG_ANCHORS[i].past, pres:YOUNG_ANCHORS[i].past, fut:YOUNG_ANCHORS[i].past, young:true };
+    }
+  }
+  if (mid <= 29) return LIFE_ANCHORS[1];
+  if (mid <= 34) return LIFE_ANCHORS[2];
+  if (mid <= 39) return LIFE_ANCHORS[3];
+  if (mid <= 44) return LIFE_ANCHORS[4];
+  if (mid <= 49) return LIFE_ANCHORS[5];
+  return LIFE_ANCHORS[6];
+}
 function lifeAnchor(k, nowY){
-  var A = LIFE_ANCHORS[anchorIdxOf(k.a0)];
+  var A = anchorForAges(k.a0, k.a1);
+  if (A.young) return { band:A.band, title:A.past };
   if (k.y1 <= nowY && nowY - k.y1 <= 1) return { band:A.band, title:'최근 2~3년, 지금의 나로 넘어오던 때' };
   if (k.y0 <= nowY && k.y1 >= nowY) return { band:A.band, title:A.pres };
   if (k.y0 > nowY) return { band:A.band, title:A.fut };
   return { band:A.band, title:A.past };
+}
+function ageRangeTxt(k){
+  return (k.a0 === k.a1) ? (k.a0 + '세') : (k.a0 + '~' + k.a1 + '세');
 }
 var GAN = ['갑','을','병','정','무','기','경','신','임','계'];
 var JI  = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
@@ -1076,13 +1160,16 @@ function complex(birthY, birthM, birthD, nowY, nowM, nowD, bhh, bmi, sex){
   var che = cheOf(sj, sex || 'male');
   var bd = decYear(birthY, birthM, birthD, sj.hh, sj.mi);
   var now = decYear(nowY, nowM, nowD, 12, 0);
+  var age = ageAtBirth(birthY, birthM, birthD, nowY, nowM, nowD);
+  var ageGroup = (age <= 19) ? 'teen' : (age <= 39 ? 'young' : 'adult');
+  var wins = buildWindows(birthY, birthM, birthD, nowY, nowM, nowD);
   var axisA = ganzhiYear(che.n, sj.sy), axisB = axisA - 30;
   var ancA = ganzhiYear(che.n, nowY), ancB = ganzhiYear(che.n + 30, nowY);
   var pA = mod(now - axisA, CYCLE), pB = mod(now - axisB, CYCLE);
   var iA = termIndex(pA), iB = termIndex(pB);
   var startA = now - (pA - iA * SEASON), startB = now - (pB - iB * SEASON);
 
-  var cards = WINDOWS.map(function(w){
+  var cards = wins.map(function(w){
     var mid = bd + (w[0] + w[1]) / 2;
     return {
       y0: birthY + w[0], y1: birthY + w[1], a0: w[0], a1: w[1],
@@ -1104,6 +1191,7 @@ function complex(birthY, birthM, birthD, nowY, nowM, nowD, bhh, bmi, sex){
 
   return {
     birthY: birthY, birthM: birthM, birthD: birthD, bd: bd, now: now,
+    age: age, ageGroup: ageGroup,
     sj: sj, che: che, ancA: ancA, ancB: ancB,
     axisA: axisA, axisB: axisB, pA: pA, pB: pB, iA: iA, iB: iB,
     startA: startA, startB: startB,
@@ -1118,7 +1206,7 @@ function complex(birthY, birthM, birthD, nowY, nowM, nowD, bhh, bmi, sex){
 
 /* ─────────── 상태 ─────────── */
 var state = { birth:'', birthTime:'', sex:'male', cal:'solar', leap:false, ans:[null,null,null,null,null,null,null],
-              flow:'B', card:0, unlocked:true, step:1, plan:'deep', topic:0, tlSpan:10 };
+              flow:'B', card:0, skip:false, unlocked:true, step:1, plan:'deep', topic:0, tlSpan:10 };
 
 var LS = (function(){
   try { localStorage.setItem('ncos.probe','1'); localStorage.removeItem('ncos.probe'); return localStorage; }
@@ -1417,7 +1505,7 @@ function logJson(){
 function cardEra(i){
   if (!lastCompute || !lastCompute.cards[i]) return '';
   var k = lastCompute.cards[i];
-  return k.y0 + '~' + k.y1 + ' (' + k.a0 + '~' + k.a1 + '세)';
+  return k.y0 + '~' + k.y1 + ' (' + ageRangeTxt(k) + ')';
 }
 function cardSummaryOf(c){
   var ch = c.choice === 'A' ? 'A쪽' : c.choice === 'B' ? 'B쪽' : c.choice === 'U' ? '모름' : '답 없음';
@@ -1592,12 +1680,44 @@ function esc(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-/* ─────────── 화면 전환 ─────────── */
+/* ─────────── 화면 전환 · 브라우저/WebView 뒤로가기 ─────────── */
+var HIST = (function(){
+  var ok = false, suppress = false;
+  try{
+    ok = (typeof history !== 'undefined' && history && typeof history.pushState === 'function' &&
+          typeof window !== 'undefined' && window && typeof window.addEventListener === 'function');
+  }catch(e){ ok = false; }
+  return {
+    ok: ok,
+    push: function(n){
+      if (!ok || suppress) return;
+      try{ history.pushState({ insaengStep:n }, ''); }catch(e){}
+    },
+    replace: function(n){
+      if (!ok) return;
+      try{ history.replaceState({ insaengStep:n }, ''); }catch(e){}
+    },
+    onPop: function(fn){
+      if (!ok) return;
+      try{
+        window.addEventListener('popstate', function(ev){
+          var st = ev && ev.state;
+          var n = (st && st.insaengStep) ? st.insaengStep : 1;
+          suppress = true;
+          try{ fn(n); } finally { suppress = false; }
+        });
+      }catch(e){}
+    }
+  };
+})();
 function setStep(n){
+  var prev = state.step;
   state.step = n;
+  if (n < 3) state.skip = false;
   var scr = document.querySelectorAll('.screen');
   for (var i = 0; i < scr.length; i++) scr[i].classList.toggle('on', scr[i].getAttribute('data-step') === String(n));
   window.scrollTo(0, 0);
+  if (prev !== n) HIST.push(n);
   markStep(n);
   EV.log('step_view', { step:n });
 }
@@ -1671,7 +1791,6 @@ function validate(){
   if (!p) return '생년월일을 다시 확인해 주세요.';
   if (p.y < 1900) return '1900년 이후 생년월일만 계산합니다.';
   if (p.y > n.y) return '생년월일을 다시 확인해 주세요.';
-  if (p.y > n.y - 20) return '판별은 스무 살 이후의 기억으로 합니다. 생년월일을 확인해 주세요.';
   return '';
 }
 
@@ -1701,8 +1820,11 @@ function paintStep1(showErr){
     elErr.textContent = ''; elErr.classList.remove('on');
     elCalc.innerHTML = calcLineText(computeNow(), p);
   }
-  var done = state.ans.filter(function(v){ return v; }).length;
-  elStart.textContent = done === 0 ? '판별 시작' : (done >= 7 ? '결과 다시 보기' : '판별 이어서 하기');
+  var totalCards = 0;
+  try{ var cn = computeNow(); totalCards = (cn && cn.cards) ? cn.cards.length : 0; }catch(e){ totalCards = 0; }
+  var done = 0;
+  for (var di = 0; di < totalCards; di++) if (state.ans[di]) done++;
+  elStart.textContent = (totalCards > 0 && done >= totalCards) ? '결과 다시 보기' : (done > 0 ? '판별 이어서 하기' : '판별 시작');
   document.getElementById('todayTop').textContent = nowLabel();
 }
 
@@ -1803,8 +1925,18 @@ elStart.addEventListener('click', function(){
     }
     elBirth.focus(); return;
   }
-  var done = state.ans.filter(function(v){ return !!v; }).length;
-  var first = state.ans.indexOf(null);
+  var cn = computeNow();
+  var total = (cn && cn.cards) ? cn.cards.length : 0;
+  if (total === 0){
+    state.skip = true;
+    buildResult(); setStep(3); return;
+  }
+  state.skip = false;
+  var done = 0, first = -1;
+  for (var i = 0; i < total; i++){
+    if (state.ans[i]) done++;
+    else if (first === -1) first = i;
+  }
   EV.log('s1_submit', { done:done, resume:(done > 0 && first !== -1), review:(first === -1) });
   if (first === -1){ buildResult(); setStep(3); return; }
   EV.log('deck_start', { at:first, done:done });
@@ -1828,12 +1960,17 @@ function buildDeck(){
     var k = c.cards[i];
     var ta = termOf(k.ia), tb = termOf(k.ib);
     var anc = lifeAnchor(k, nowParts().y);
+    var cardK = (c.cards.length === 7)
+      ? ('일곱 장 가운데 ' + (i+1) + '장')
+      : ('짧은 판별 ' + (i+1) + ' / ' + c.cards.length + '장');
+    var youngNote = (k.a0 <= 24) ? '<p class="cardenote">돈이나 직장 이야기가 아니어도 괜찮아요. 학업·진로·대인관계·집안 분위기로 떠올려 보세요.</p>' : '';
     html += '<article class="card" data-i="' + i + '">' +
       '<div class="era">' +
-        '<span class="era-k">일곱 장 가운데 ' + (i+1) + '장 · ' + esc(anc.band) + '</span>' +
-        '<span class="era-top"><b class="age num">' + k.a0 + '~' + k.a1 + '세</b>' +
+        '<span class="era-k">' + esc(cardK + ' · ' + anc.band) + '</span>' +
+        '<span class="era-top"><b class="age num">' + ageRangeTxt(k) + '</b>' +
         '<em class="yrs num">' + k.y0 + '~' + k.y1 + '년</em></span>' +
         '<b class="anchor">' + esc(anc.title) + '</b>' +
+        youngNote +
       '</div>' +
       '<div class="pairs">' +
         '<div class="pair a"><span class="tag">A</span><span class="txt"><span class="tn">' + esc(ta.n) + '</span>' + esc(ta.feel) + '</span></div>' +
@@ -1854,6 +1991,8 @@ function buildDeck(){
   var dots = '';
   for (var d = 0; d < c.cards.length; d++) dots += '<span class="dot" data-d="' + d + '"></span>';
   elDots.innerHTML = dots;
+  var skipEl = document.getElementById('skipDeck');
+  if (skipEl) skipEl.hidden = !(c.ageGroup === 'teen' || c.cards.length < 7);
   cardShownI = -1;
 }
 
@@ -1899,9 +2038,11 @@ elTrack.addEventListener('click', function(ev){
   });
   EV.log(choice === 'U' ? 'card_skip' : 'card_select',
     { card:i, n:i + 1, choice:choice, latency_ms:spent, backs:(rec.backs || 0), changed:!!(prev && prev !== choice) });
-  var next = i + 1 <= 6 ? i + 1 : -1;
+  var total = deckCards.length || 7;
+  var next = (i + 1 < total) ? i + 1 : -1;
   if (next === -1){
-    var rest = state.ans.indexOf(null);
+    var rest = -1;
+    for (var q = 0; q < total; q++){ if (!state.ans[q]){ rest = q; break; } }
     if (rest === -1){ buildResult(); setStep(3); }
     else goCard(rest);
   } else {
@@ -1927,16 +2068,30 @@ document.getElementById('cardQuit').addEventListener('click', function(){
   cardShownI = -1;
   setStep(1);
 });
+function skipDeck(){
+  var c = computeNow(); if (!c) return;
+  EV.log('deck_skip', { age:c.age, cards:c.cards.length });
+  state.skip = true;
+  state.flow = 'A';
+  buildResult();
+  setStep(3);
+}
+var elSkip = document.getElementById('skipDeck');
+if (elSkip) elSkip.addEventListener('click', function(){ skipDeck(); });
 
 /* ─────────── 판정 ─────────── */
 function verdict(){
+  var n = 7;
+  if (lastCompute && lastCompute.cards && lastCompute.cards.length) n = lastCompute.cards.length;
+  else { var cn = computeNow(); if (cn && cn.cards && cn.cards.length) n = cn.cards.length; }
+  if (state.skip) return { a:0, b:0, u:0, overlap:true, flow:'A', n:n, skip:true };
   var a = 0, b = 0, u = 0;
-  for (var i = 0; i < 7; i++){
+  for (var i = 0; i < n; i++){
     if (state.ans[i] === 'A') a++; else if (state.ans[i] === 'B') b++; else u++;
   }
   var overlap = (u >= 3) || (a === b);
   var flow = overlap ? (a >= b ? 'A' : 'B') : (a > b ? 'A' : 'B');
-  return { a:a, b:b, u:u, overlap:overlap, flow:flow };
+  return { a:a, b:b, u:u, overlap:overlap, flow:flow, n:n, skip:false };
 }
 
 /* ─────────── 3단계 ─────────── */
@@ -2045,8 +2200,8 @@ function paintCompare(c, flow){
   var rows = '';
   for (var i = 0; i < c.cards.length; i++){
     var k = c.cards[i];
-    var hi = (i >= 5) ? ' class="hi"' : '';
-    rows += '<tr' + hi + '><td class="e"><b>' + k.a0 + '~' + k.a1 + '세</b><span class="y">' + k.y0 + '~' + k.y1 + '년</span></td>' +
+    var hi = (i >= c.cards.length - 2) ? ' class="hi"' : '';
+    rows += '<tr' + hi + '><td class="e"><b>' + ageRangeTxt(k) + '</b><span class="y">' + k.y0 + '~' + k.y1 + '년</span></td>' +
             '<td>' + esc(TERMS[k.ia].feel) + '</td><td>' + esc(TERMS[k.ib].feel) + '</td></tr>';
   }
   var iA = c.iA, iB = c.iB;
@@ -2077,15 +2232,19 @@ function paintCompare(c, flow){
 }
 
 function paintFlip(c, flow){
+  var el = document.getElementById('flipBlk');
+  if (!el) return;
+  if (state.skip || c.cards.length < 2){ el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
   var other = flow === 'A' ? 'B' : 'A';
   var isA = flow === 'A';
   var ci = isA ? c.iA : c.iB;
-  var k5 = c.cards[5], k6 = c.cards[6];
-  var e5 = k5.y0 + '~' + k5.y1 + '년 (' + k5.a0 + '~' + k5.a1 + '세)',
-      e6 = k6.y0 + '~' + k6.y1 + '년 (' + k6.a0 + '~' + k6.a1 + '세)';
+  var k5 = c.cards[c.cards.length - 2], k6 = c.cards[c.cards.length - 1];
+  var e5 = k5.y0 + '~' + k5.y1 + '년 (' + ageRangeTxt(k5) + ')',
+      e6 = k6.y0 + '~' + k6.y1 + '년 (' + ageRangeTxt(k6) + ')';
   var t5 = TERMS[isA ? k5.ia : k5.ib], t6 = TERMS[isA ? k6.ia : k6.ib];
   var cur = TERMS[ci];
-  document.getElementById('flipBlk').innerHTML =
+  el.innerHTML =
     '<p class="kicker">뒤집기 신호</p><h2>' + flow + '가 아닐 신호 세 줄</h2>' +
     '<ul class="flip">' +
       '<li>' + e5 + ' &mdash; &lsquo;' + esc(t5.one) + '&rsquo;' + subjParticle(t5.one) + ' 아니었다.</li>' +
@@ -2119,8 +2278,10 @@ function buildResult(){
   var c = computeNow(); if (!c) return;
   lastCompute = c;
   var v = verdict();
+  var total = v.n || (c.cards ? c.cards.length : 7);
   state.flow = v.flow;
   EV.log('result_view', { flow:v.flow, a:v.a, b:v.b, u:v.u, overlap:!!v.overlap,
+    skip:!!state.skip,
     cards_done: state.ans.filter(function(x){ return !!x; }).length });
   whSessionComplete(v);
 
@@ -2128,18 +2289,21 @@ function buildResult(){
   document.getElementById('paidTop').textContent = nowLabel();
 
   var line, sub;
-  if (v.overlap){
-    line = '당신은 두 흐름이 겹치는 구간에 있습니다 · 모름 ' + v.u + '/7';
+  if (state.skip){
+    line = '두 흐름을 나란히 보여드립니다';
+    sub = '아직 지나온 시기가 짧아 스스로 고르지 않고, A 흐름과 B 흐름을 함께 보여드려요. 아래에서 두 흐름을 나란히 읽어 보세요.';
+  } else if (v.overlap){
+    line = '당신은 두 흐름이 겹치는 구간에 있습니다 · 모름 ' + v.u + '/' + total;
     sub = '세 장 이상이 잘 모르겠다로 남았습니다. 두 흐름에서 지금 할 일이 겹치므로, 아래에서 두 흐름을 함께 보실 수 있습니다.';
   } else {
-    line = '당신은 ' + v.flow + ' 흐름입니다 · ' + (v.flow === 'A' ? v.a : v.b) + '/7 일치';
+    line = '당신은 ' + v.flow + ' 흐름입니다 · ' + (v.flow === 'A' ? v.a : v.b) + '/' + total + ' 일치';
     sub = '저희가 정한 것이 아니라, 당신이 고른 답을 그대로 보여드린 것입니다. 위 버튼으로 두 흐름을 바꿔 볼 수 있습니다.';
   }
   document.getElementById('verdictLine').textContent = line;
   document.getElementById('verdictSub').textContent = sub;
-  document.getElementById('ovlBox').innerHTML = v.overlap
+  document.getElementById('ovlBox').innerHTML = (state.skip ? '' : (v.overlap
     ? '<p class="ovl-note">두 흐름이 겹치는 구간입니다. 지금부터 할 일은 두 흐름이 같으므로, 아래는 ' + state.flow + ' 흐름을 먼저 보여드립니다. A와 B는 위 버튼으로 바꿔 보실 수 있습니다.</p>'
-    : '';
+    : ''));
 
   var tw = document.getElementById('flowToggle').querySelectorAll('button');
   for (var i = 0; i < tw.length; i++) tw[i].setAttribute('aria-pressed', tw[i].getAttribute('data-flow') === state.flow ? 'true' : 'false');
@@ -2149,17 +2313,64 @@ function buildResult(){
   renderPaid(c);
 }
 
+function bothFlowsHtml(c){
+  function flowCard(flow){
+    var isA = flow === 'A';
+    var idx = isA ? c.iA : c.iB;
+    var start = isA ? c.startA : c.startB;
+    var p = isA ? c.pA : c.pB;
+    var t = TERMS[idx];
+    var months = Math.max(1, Math.floor((p - idx * SEASON) * 12));
+    var era = eraText(start, start + SEASON, c.birthY);
+    var past = isA ? c.pastA : c.pastB;
+    var rows = '';
+    for (var i = 0; i < past.length; i++){
+      var s = past[i], pt = TERMS[s.idx], pe = eraText(s.start, s.end, c.birthY);
+      rows += '<li><b>' + pe.ages + '</b> ' + esc(pt.n) + ' · ' + esc(pt.feel) + '</li>';
+    }
+    return '<div class="mini ' + (isA ? 'a' : 'b') + '">' +
+      '<span class="t">' + flow + ' 흐름 · 지금 ' + esc(t.n) + ' (' + months + '개월째 · ' + era.ages + ')</span>' +
+      '<span class="p">' + esc(t.one) + '</span>' +
+      '<div>' + esc(t.now) + '</div>' +
+      '<div class="demand"><p class="ck">지금 나를 지켜 주는 한 가지</p>' + esc(t.care) + '</div>' +
+      '<p class="ck">지난 세 계절</p><ul class="bothpast">' + rows + '</ul>' +
+    '</div>';
+  }
+  return '<p class="kicker">두 흐름 나란히 보기</p><h2>A 흐름과 B 흐름을 함께 읽어 보세요</h2>' +
+    '<p class="tbl-note">판별을 건너뛰었으니 어느 쪽이 맞다고 정하지 않고, 두 흐름의 지금과 지난 세 계절을 나란히 보여드립니다. 위 버튼으로 두 흐름을 바꿔 보며 읽어 보세요.</p>' +
+    '<div class="duo bothflow">' + flowCard('A') + flowCard('B') + '</div>';
+}
+
 function paintAll(c){
   var la = document.getElementById('legA'), lb = document.getElementById('legB');
   if (la) la.innerHTML = '<b>A</b>안쪽 실선';
   if (lb) lb.innerHTML = '<b>B</b>바깥 점선';
+  var skip = !!state.skip;
+  var bothEl = document.getElementById('bothBlk');
+  if (bothEl){
+    bothEl.hidden = !skip;
+    bothEl.innerHTML = skip ? bothFlowsHtml(c) : '';
+  }
+  var curEl = document.getElementById('curBlk'), pastEl = document.getElementById('pastBlk');
+  var fbc = document.getElementById('fbCur'), fbp = document.getElementById('fbPast');
+  if (curEl) curEl.hidden = skip;
+  if (pastEl) pastEl.hidden = skip;
+  if (fbc) fbc.hidden = skip;
+  if (fbp) fbp.hidden = skip;
   paintRing(c, state.flow);
-  paintCurrent(c, state.flow);
-  paintPast(c, state.flow);
+  if (!skip){
+    paintCurrent(c, state.flow);
+    paintPast(c, state.flow);
+  }
   paintCompare(c, state.flow);
   paintFlip(c, state.flow);
-  fbRender(document.getElementById('fbCur'), claimNow(c, state.flow));
-  fbRender(document.getElementById('fbPast'), claimPastBlock(c, state.flow));
+  if (!skip){
+    fbRender(fbc, claimNow(c, state.flow));
+    fbRender(fbp, claimPastBlock(c, state.flow));
+  } else {
+    if (fbc) fbc.innerHTML = '';
+    if (fbp) fbp.innerHTML = '';
+  }
 }
 
 document.getElementById('flowToggle').addEventListener('click', function(ev){
@@ -2481,8 +2692,8 @@ document.getElementById('paidBack').addEventListener('click', function(){
   EV.log('paywall_back', null);
   setStep(3);
 });
-document.getElementById('resBack').addEventListener('click', function(){ buildDeck(); goCard(0); setStep(2); });
-document.getElementById('resHome').addEventListener('click', function(){ setStep(1); });
+document.getElementById('resBack').addEventListener('click', function(){ state.skip = false; buildDeck(); goCard(0); setStep(2); });
+document.getElementById('resHome').addEventListener('click', function(){ state.skip = false; setStep(1); });
 
 /* ═══════════ 데이터 수집 웹훅 (Google Apps Script) ═══════════
    배포 후 아래 임시 주소를 Apps Script 웹앱 URL로 바꾸면 켜집니다.
@@ -2492,7 +2703,29 @@ document.getElementById('resHome').addEventListener('click', function(){ setStep
 var WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzb1p7D5ry8xqavuX6C7S7ZSBJbgib9Jgf9H7zAEdrn-GyWiJ4sRv8rzaiDAJUU_jch/exec';
 
 var WH = (function(){
-  var QK = 'insaeng_whq', T0K = 'insaeng_wh_t0';
+  var QK = 'insaeng_whq', T0K = 'insaeng_wh_t0', DIDK = 'isg_device_id';
+
+  /* 300명 선착순 집계용 익명 기기 ID — localStorage에만 남고 이름·연락처와 연결되지 않는다 */
+  function randPart(){
+    try{
+      if (typeof crypto !== 'undefined' && crypto && typeof crypto.randomUUID === 'function'){
+        return String(crypto.randomUUID()).replace(/-/g, '').slice(0, 24);
+      }
+    }catch(e){}
+    var s = '';
+    while (s.length < 24) s += Math.random().toString(36).slice(2);
+    return s.slice(0, 24);
+  }
+  function deviceId(){
+    try{
+      var v = localStorage.getItem(DIDK);
+      if (!v || String(v).indexOf('isg_dev_') !== 0){
+        v = 'isg_dev_' + randPart();
+        localStorage.setItem(DIDK, v);
+      }
+      return v;
+    }catch(e){ return 'isg_dev_local'; }
+  }
 
   function on(){
     return typeof WEBHOOK_URL === 'string' &&
@@ -2509,6 +2742,7 @@ var WH = (function(){
   function beaconNow(p){
     try{
       if (!on()) return false;
+      if (!p.did) p.did = deviceId();
       p.wid = newId();
       return beacon(JSON.stringify(p));
     }catch(e){ return false; }
@@ -2535,6 +2769,7 @@ var WH = (function(){
     enabled: on,
     send: function(p){
       if (!on()) return false;
+      if (!p.did) p.did = deviceId();
       var id = newId();
       p.wid = id;
       var q = qread(); q.push({ id:id, b:JSON.stringify(p) }); qwrite(q);
@@ -2635,7 +2870,8 @@ function whSessionComplete(v){
   }catch(e){}
   var c = lastCompute;
   var cards = [], dwell = 0;
-  for (var i = 0; i < 7; i++){
+  var nCards = (lastCompute && lastCompute.cards && lastCompute.cards.length) ? lastCompute.cards.length : 7;
+  for (var i = 0; i < nCards; i++){
     var r = cardRec(i);
     var ms = (typeof r.dwell_ms === 'number' && r.dwell_ms > 0) ? Math.round(r.dwell_ms) : 0;
     dwell += ms;
@@ -2656,6 +2892,7 @@ function whSessionComplete(v){
     b_count:v.b,
     u_count:v.u,
     overlap:!!v.overlap,
+    skip:!!(state && state.skip),
     cards:cards,
     cards_dwell_ms:dwell,
     elapsed_ms:WH.since(),
@@ -2738,6 +2975,8 @@ paintTopicChips();
 paintStep1();
 initFeedback();
 initLog();
+HIST.replace(1);
+HIST.onPop(function(n){ setStep(n); });
 </script>
 </body>
 </html>
