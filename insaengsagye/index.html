@@ -1098,11 +1098,11 @@ var LS = (function(){
 })();
 
 function loadState(){
-  var b = LS.getItem('ncos.birth');
-  state.birth = b ? (normalizeBirth(b) || '') : '';
-  var s = LS.getItem('ncos.sex'); if (s === 'male' || s === 'female') state.sex = s;
   var cal = LS.getItem('ncos.cal'); state.cal = (cal === 'lunar') ? 'lunar' : 'solar';
   state.leap = LS.getItem('ncos.leap') === '1';
+  var b = LS.getItem('ncos.birth');
+  state.birth = b ? (normalizeBirthForMode(b) || '') : '';
+  var s = LS.getItem('ncos.sex'); if (s === 'male' || s === 'female') state.sex = s;
   var tp = parseInt(LS.getItem('ncos.topic'), 10);
   state.topic = (isFinite(tp) && tp >= 0 && tp < TOPIC_NAMES.length) ? tp : 0;
   var bt = LS.getItem('ncos.birthtime');
@@ -1506,8 +1506,20 @@ function normalizeBirth(str){
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== da) return null;
   return y + '-' + pad2(mo) + '-' + pad2(da);
 }
+/* 음력은 2월 30일·평년 2월 29일처럼 양력 달력에 없는 날짜도 실제 음력 날짜일 수 있으므로
+   양력 달력 유효성 검사 없이 모양(월 1~12, 일 1~31)만 맞춘다. 월 실제 일수는 lunarInputError가 본다. */
+function normalizeLunarBirth(str){
+  var s = birthDigits(str);
+  if (s.length !== 8) return null;
+  var y = parseInt(s.slice(0, 4), 10), mo = parseInt(s.slice(4, 6), 10), da = parseInt(s.slice(6, 8), 10);
+  if (y < 1 || mo < 1 || mo > 12 || da < 1 || da > 31) return null;
+  return y + '-' + pad2(mo) + '-' + pad2(da);
+}
+function normalizeBirthForMode(str){
+  return state.cal === 'lunar' ? normalizeLunarBirth(str) : normalizeBirth(str);
+}
 function parseBirth(str){
-  var c = normalizeBirth(str);
+  var c = (state.cal === 'lunar') ? normalizeLunarBirth(str) : normalizeBirth(str);
   if (!c) return null;
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c);
   return { y: parseInt(m[1],10), m: parseInt(m[2],10), d: parseInt(m[3],10) };
@@ -1621,7 +1633,7 @@ function calcLineText(c, p){
 
 function validate(){
   if (!state.birth) return '생년월일을 입력해 주세요.';
-  if (!parseBirth(state.birth)) return '생년월일 8자리를 정확히 입력해 주세요 (예: 19750405).';
+  if (!parseBirth(state.birth)) return '생년월일 8자리를 정확히 입력해 주세요 (예: ' + (state.cal === 'lunar' ? '19750224' : '19750405') + ').';
   if (state.cal === 'lunar'){
     var le = lunarInputError();
     if (le) return le;
@@ -1673,8 +1685,8 @@ elBirth.addEventListener('focus', function(){ noteInputStart('birth'); });
 /* 생년월일은 숫자로 직접 받는다. 8자리가 차면 1985-04-05 모양으로 맞춰 보여 준다. */
 function commitBirth(raw, showErr){
   noteInputStart('birth');
-  var prev = normalizeBirth(state.birth);
-  var next = normalizeBirth(raw);
+  var prev = normalizeBirthForMode(state.birth);
+  var next = normalizeBirthForMode(raw);
   if (prev !== next) clearAnswers();
   state.birth = raw;
   LS.setItem('ncos.birth', state.birth);
@@ -1682,13 +1694,13 @@ function commitBirth(raw, showErr){
 }
 elBirth.addEventListener('input', function(){
   var raw = elBirth.value;
-  var canon = normalizeBirth(raw);
+  var canon = normalizeBirthForMode(raw);
   if (canon && canon !== raw){ elBirth.value = canon; raw = canon; }
   commitBirth(raw, birthDigits(raw).length >= 8);
 });
 elBirth.addEventListener('change', function(){
   var raw = elBirth.value;
-  var canon = normalizeBirth(raw);
+  var canon = normalizeBirthForMode(raw);
   if (canon) raw = canon;
   commitBirth(raw, true);
 });
