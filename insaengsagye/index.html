@@ -2052,7 +2052,7 @@ function renderPaid(c){
   var html = '';
   for (var i = 0; i < entries.length; i++){
     var e = entries[i], t = TERMS[e.idx], ec = topicCell(ti, e.idx), era = eraText(e.start, e.end, c.birthY);
-    html += '<div class="tl' + (e.cur ? ' cur' : '') + '"><div class="e"><span class="num">' + era.years + ' <em class="num">' + era.ages + '</em></span><span class="chip' + (e.cur ? ' free' : '') + '">' + (e.cur ? '지금' : '잠김') + '</span></div>' +
+    html += '<div class="tl' + (e.cur ? ' cur' : '') + '"><div class="e"><span class="num">' + era.years + ' <em class="num">' + era.ages + '</em></span><span class="chip' + (e.cur ? ' free' : '') + '">' + (e.cur ? '지금' : (locked ? '잠김' : '열림')) + '</span></div>' +
             '<div class="t">' + esc(t.n) + ' · ' + esc(ec.tl) + '</div>' +
             '<div class="d">' + esc(ec.c) + '</div></div>';
   }
