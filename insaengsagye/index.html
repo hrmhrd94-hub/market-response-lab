@@ -216,6 +216,16 @@ details.basis .log-raw-wrap summary::after{content:"";float:none}
   background:transparent;border:0;border-bottom:1px solid var(--hair);padding:6px 0 8px;border-radius:0;
   -webkit-appearance:none;appearance:none}
 .fb-memo:focus{outline:none;border-bottom-color:var(--ink)}
+textarea.fb-memo{resize:vertical;line-height:1.55;min-height:66px}
+.fb4{margin-top:28px;padding:18px 16px;border:1px solid var(--ink);border-radius:2px;background:var(--tint)}
+.fb4-kicker{font-size:11px;letter-spacing:.12em;color:var(--muted);margin:0 0 6px}
+.fb4-q{font-size:16px;line-height:1.55;font-weight:600;letter-spacing:-.005em}
+.fb4 .fb-memo{background:var(--card);padding:10px 12px;border:1px solid var(--hair);border-radius:2px}
+.fb4 .fb-memo:focus{border-color:var(--ink)}
+.fb4-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.fb4-msg{font-size:13px;line-height:1.55;color:var(--winter)}
+.fb4-msg.on{color:var(--ink);font-weight:600}
+.fb-save[disabled]{opacity:.5}
 .fb-actions{display:flex;align-items:center;gap:14px;margin-top:13px}
 .fb-save{padding:10px 16px;border:1px solid var(--ink);border-radius:2px;font-size:13.5px}
 .fb-save:active{background:var(--tint)}
@@ -435,20 +445,20 @@ h2.paid{font-size:21px;margin-top:8px;line-height:1.45}
   <!-- ═══ Step 4 ═══ -->
   <section class="screen" data-step="4">
     <div class="top"><span>유료 리포트</span><span class="num" id="paidTop">2026.12</span></div>
-    <p class="testbadge" id="testBadge">출시 전 지인 테스트용 미리보기</p>
+    <p class="testbadge on" id="testBadge">테스트 기간 전체 공개 · 출시 시 유료 리포트 영역</p>
     <div class="ttabs" id="topicTabs" role="tablist" aria-label="주제 선택"></div>
     <p class="question" id="topicQ"></p>
     <p class="tsub" id="topicTerm"></p>
 
-    <div class="acard locked" id="topicCard"></div>
+    <div class="acard" id="topicCard"></div>
 
     <h2 class="paid" id="paidHead"></h2>
-    <div class="timeline locked" id="timeline"></div>
+    <div class="timeline" id="timeline"></div>
     <div id="allTopics"></div>
 
     <div class="testrow">
-      <button type="button" class="testbtn" id="unlockBtn" aria-pressed="false">테스트용 전체 내용 미리보기</button>
-      <span class="note" id="unlockNote" style="margin:0">출시 전 지인 테스트용입니다. 결제는 연결되어 있지 않습니다.</span>
+      <button type="button" class="testbtn" id="unlockBtn" aria-pressed="false">결제 전 잠금 화면으로 보기</button>
+      <span class="note" id="unlockNote" style="margin:0">테스트 기간에는 전체 내용을 무료로 공개합니다. 결제는 연결되어 있지 않습니다.</span>
     </div>
 
     <div class="plans" id="plans">
@@ -475,6 +485,27 @@ h2.paid{font-size:21px;margin-top:8px;line-height:1.45}
       <span>당신이 겪은 일이 지금의 흐름을 정합니다.</span>
       <span>지도는 방향을 보여 드리고, 걷는 것은 당신입니다.</span>
     </div>
+
+    <section class="fb4" id="fbBox4" aria-label="유료 리포트 피드백">
+      <p class="fb4-kicker">유료 리포트 의견</p>
+      <p class="fb4-q">이 유료 리포트, 실제 상황에 얼마나 도움이 됐나요?</p>
+      <div class="fb-btns" role="group" aria-label="도움 정도">
+        <button type="button" class="fb-b" data-fb4v="ok" aria-pressed="false">딱 맞다</button>
+        <button type="button" class="fb-b" data-fb4v="vague" aria-pressed="false">애매하다</button>
+        <button type="button" class="fb-b" data-fb4v="no" aria-pressed="false">안 맞았다</button>
+      </div>
+      <div class="fb-chips" role="group" aria-label="이유 선택">
+        <button type="button" class="fb-c" data-fb4c="구체적이다" aria-pressed="false">구체적이다</button>
+        <button type="button" class="fb-c" data-fb4c="상황에 안 맞는다" aria-pressed="false">상황에 안 맞는다</button>
+        <button type="button" class="fb-c" data-fb4c="설명이 어렵다" aria-pressed="false">설명이 어렵다</button>
+        <button type="button" class="fb-c" data-fb4c="더 알고 싶다" aria-pressed="false">더 알고 싶다</button>
+      </div>
+      <textarea class="fb-memo" id="fb4Memo" rows="4" maxlength="500" placeholder="자유롭게 의견을 적어 주세요 (선택)" aria-label="자유 의견"></textarea>
+      <div class="fb4-actions">
+        <button type="button" class="fb-save" id="fb4Send">의견 보내기</button>
+        <span class="fb4-msg" id="fb4Msg" role="status"></span>
+      </div>
+    </section>
     <div class="backline">
       <button type="button" class="btn-ghost" id="paidBack">결과로 돌아가기</button>
       <span class="note" style="margin:0">계산 v0.1 · 해석 v0.1 · 프로토타입</span>
@@ -968,7 +999,7 @@ function complex(birthY, birthM, birthD, nowY, nowM, nowD, bhh, bmi, sex){
 
 /* ─────────── 상태 ─────────── */
 var state = { birth:'', birthTime:'', sex:'male', ans:[null,null,null,null,null,null,null],
-              flow:'B', card:0, unlocked:false, step:1, plan:'deep', topic:0 };
+              flow:'B', card:0, unlocked:true, step:1, plan:'deep', topic:0 };
 
 var LS = (function(){
   try { localStorage.setItem('ncos.probe','1'); localStorage.removeItem('ncos.probe'); return localStorage; }
@@ -1083,7 +1114,7 @@ function fbDetailHtml(rec){
   }
   return '<p class="fb-q">어느 부분이 달랐나요?</p>' +
     '<div class="fb-chips">' + chips + '</div>' +
-    '<input type="text" class="fb-memo" maxlength="140" placeholder="한 줄로 적어 주셔도 됩니다 (선택)" aria-label="한 줄 메모" value="' + esc(rec.memo || '') + '">' +
+    '<textarea class="fb-memo" rows="3" maxlength="140" placeholder="한 줄로 적어 주셔도 됩니다 (선택)" aria-label="한 줄 메모">' + esc(rec.memo || '') + '</textarea>' +
     '<div class="fb-actions">' +
       '<button type="button" class="fb-save" data-fb-save="1">남기기</button>' +
       '<button type="button" class="fb-skip" data-fb-skip="1">건너뛰기</button>' +
@@ -1958,6 +1989,7 @@ function topicTermIdx(c, flow){ return flow === 'A' ? c.iA : c.iB; }
 function topicCell(ti, idx){ return TOPICS[ti][idx]; }
 /* build_insaengsagye_web.py 가 이 함수 본문을 웹훅 호출로 바꿔 끼운다 */
 function trackTopicView(ti){ whTopicView(ti); }
+function trackReportFeedback(rec, meta){ whFeedback(rec, meta, 'report4'); }
 
 function paintTopicChips(){
   var el = document.getElementById('topicChips');
@@ -2002,7 +2034,7 @@ function topicCardHtml(cell, locked){
     h += '<div class="arow"><span class="ak">확인할 것 3가지</span><ol class="alist"><li>' + esc(cell.chk[0]) + '</li><li>' + esc(cell.chk[1]) + '</li><li>' + esc(cell.chk[2]) + '</li></ol></div>';
   }
   h += '<div class="arow"><span class="ak">다르게 볼 때</span><p class="atxt' + (locked ? ' lock' : '') + '">' + esc(cell.ex) + '</p></div>';
-  if (locked) h += '<p class="lockp">결론과 나머지 칸은 결제 후에 열립니다. 테스트용 미리보기로 전체 내용을 확인할 수 있습니다.</p>';
+  if (locked) h += '<p class="lockp">결론과 나머지 칸은 결제 후에 열립니다. 아래 버튼으로 전체 공개 화면으로 돌아갈 수 있습니다.</p>';
   return h;
 }
 
@@ -2022,13 +2054,118 @@ function syncUnlockUi(){
   if (tb) tb.classList.toggle('on', on);
   var btn = document.getElementById('unlockBtn');
   if (btn){
-    btn.textContent = on ? '테스트용 전체 내용 미리보기 닫기' : '테스트용 전체 내용 미리보기';
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? '결제 전 잠금 화면으로 보기' : '전체 공개 화면으로 보기';
+    btn.setAttribute('aria-pressed', on ? 'false' : 'true');
   }
   document.getElementById('unlockNote').textContent = on
-    ? '출시 전 지인 테스트용입니다. 잠긴 5칸과 10년 타임라인이 모두 열렸습니다. 결제는 연결되어 있지 않습니다.'
-    : '출시 전 지인 테스트용입니다. 결제는 연결되어 있지 않습니다.';
+    ? '테스트 기간에는 전체 내용을 무료로 공개합니다. 결제는 연결되어 있지 않습니다.'
+    : '결제 전 잠금 화면 미리보기입니다. 결론과 나머지 칸, 10년 타임라인이 가려집니다.';
 }
+
+/* ── 4단계 유료 리포트 피드백 카드 ── */
+var FB4_REASONS = ['구체적이다', '상황에 안 맞는다', '설명이 어렵다', '더 알고 싶다'];
+var FB4_THANKS = '감사합니다! 소중한 의견이 기록됐습니다.';
+var fb4 = { claimId:'', label:'', verdict:null, reasons:[], memo:'', sent:false, err:'' };
+
+function fb4Claim(c){
+  if (!c) return null;
+  var ti = state.topic;
+  if (!(ti >= 0 && ti < TOPIC_NAMES.length)) ti = 0;
+  var idx = topicTermIdx(c, state.flow);
+  var curTopic = TOPIC_IDS[ti] || TOPIC_NAMES[ti];
+  var termId = TERMS[idx] ? TERMS[idx].n : '';
+  return {
+    id: 'topic:' + curTopic + ':' + termId,
+    label: TOPIC_NAMES[ti] + ' · ' + termId,
+    topic: TOPIC_NAMES[ti], topic_id: TOPIC_IDS[ti],
+    term: termId, term_idx: idx
+  };
+}
+
+function syncFb4Ui(){
+  var box = document.getElementById('fbBox4');
+  if (!box) return;
+  var v = box.querySelectorAll('button[data-fb4v]');
+  for (var i = 0; i < v.length; i++)
+    v[i].setAttribute('aria-pressed', v[i].getAttribute('data-fb4v') === fb4.verdict ? 'true' : 'false');
+  var ch = box.querySelectorAll('button[data-fb4c]');
+  for (var j = 0; j < ch.length; j++)
+    ch[j].setAttribute('aria-pressed', fb4.reasons.indexOf(ch[j].getAttribute('data-fb4c')) >= 0 ? 'true' : 'false');
+  var send = document.getElementById('fb4Send');
+  if (send) send.disabled = !!fb4.sent;
+  var memo = document.getElementById('fb4Memo');
+  if (memo) memo.disabled = !!fb4.sent;
+  var msg = document.getElementById('fb4Msg');
+  if (msg){
+    msg.textContent = fb4.sent ? FB4_THANKS : (fb4.err || '');
+    msg.classList.toggle('on', !!fb4.sent);
+  }
+}
+
+function renderFb4(c){
+  var cl = fb4Claim(c);
+  if (!cl) return;
+  if (fb4.claimId !== cl.id){
+    fb4.claimId = cl.id;
+    fb4.label = cl.label;
+    fb4.verdict = null;
+    fb4.reasons = [];
+    fb4.memo = '';
+    fb4.sent = false;
+    fb4.err = '';
+    var memo = document.getElementById('fb4Memo');
+    if (memo) memo.value = '';
+  }
+  syncFb4Ui();
+}
+
+function fb4Submit(){
+  if (fb4.sent) return;
+  var memoEl = document.getElementById('fb4Memo');
+  fb4.memo = memoEl ? String(memoEl.value).replace(/\s+/g, ' ').trim().slice(0, 500) : '';
+  if (!fb4.verdict && !fb4.memo && !fb4.reasons.length){
+    fb4.err = '의견을 한 줄 이상 적거나 버튼을 골라 주세요.';
+    syncFb4Ui();
+    return;
+  }
+  fb4.err = '';
+  var rec = {
+    claim_id: fb4.claimId,
+    label: fb4.label,
+    verdict: fb4.verdict || null,
+    reasons: fb4.reasons.slice(),
+    memo: fb4.memo
+  };
+  fb4.sent = true;
+  syncFb4Ui();
+  EV.log('report_feedback', { claim_id:rec.claim_id, label:rec.label, verdict:rec.verdict, reason_n:rec.reasons.length, memo_len:rec.memo.length });
+  trackReportFeedback(rec, { id:rec.claim_id, label:rec.label });
+}
+
+(function initFb4(){
+  var box = document.getElementById('fbBox4');
+  if (!box) return;
+  box.addEventListener('click', function(ev){
+    var hit = ev.target.closest('button[data-fb4v]');
+    if (hit){
+      fb4.verdict = hit.getAttribute('data-fb4v');
+      fb4.err = '';
+      syncFb4Ui();
+      return;
+    }
+    hit = ev.target.closest('button[data-fb4c]');
+    if (hit){
+      var c = hit.getAttribute('data-fb4c');
+      var ix = fb4.reasons.indexOf(c);
+      if (ix >= 0) fb4.reasons.splice(ix, 1); else fb4.reasons.push(c);
+      fb4.err = '';
+      syncFb4Ui();
+      return;
+    }
+    hit = ev.target.closest('#fb4Send');
+    if (hit) fb4Submit();
+  });
+})();
 
 function renderPaid(c){
   if (!c) return;
@@ -2078,6 +2215,7 @@ function renderPaid(c){
     allEl.innerHTML = '';
   }
   syncUnlockUi();
+  renderFb4(c);
 }
 
 document.getElementById('topicChips').addEventListener('click', function(ev){
