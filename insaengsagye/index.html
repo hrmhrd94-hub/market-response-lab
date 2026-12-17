@@ -489,7 +489,7 @@ table.famtab tr.rest td{background:var(--tint)}
   <!-- ═══ Step 2 ═══ -->
   <section class="screen" data-step="2">
     <div class="top"><span>과거 일곱 시기</span><span class="num" id="cardCount">1 / 7</span></div>
-    <p class="why"><span id="guideN">일곱 장</span> 가운데 기억에 맞는 쪽을 고르시면 됩니다. 위쪽은 봄·여름 쪽, 아래쪽은 가을·겨울 쪽이에요. 연도가 가물가물하면 큰 글씨로 적힌 '시절 이름'부터 떠올려 보세요.</p>
+    <p class="why"><span id="guideN">일곱 장</span> 가운데 기억에 맞는 쪽을 고르시면 됩니다. 각 시기마다 두 가지 흐름 중 내 기억과 더 가까운 쪽을 골라 주세요. 위쪽이 A 흐름, 아래쪽이 B 흐름입니다. 연도가 가물가물하면 큰 글씨로 적힌 '시절 이름'부터 떠올려 보세요.</p>
     <div class="dots" id="dots"></div>
     <div class="deck"><div class="track" id="track"></div></div>
     <div class="deck-foot">
@@ -508,8 +508,8 @@ table.famtab tr.rest td{background:var(--tint)}
       <p class="line" id="verdictLine"></p>
       <p class="sub" id="verdictSub"></p>
       <div class="toggle" id="flowToggle">
-        <button type="button" data-flow="A" aria-pressed="false">봄·여름 쪽</button>
-        <button type="button" data-flow="B" aria-pressed="true">가을·겨울 쪽</button>
+        <button type="button" data-flow="A" aria-pressed="false">A 흐름</button>
+        <button type="button" data-flow="B" aria-pressed="true">B 흐름</button>
       </div>
       <div id="ovlBox"></div>
     </div>
@@ -517,8 +517,8 @@ table.famtab tr.rest td{background:var(--tint)}
     <figure class="ring">
       <svg id="ring" viewBox="0 0 320 320" role="img" aria-label="60년 24절기 원형과 현재 위치"></svg>
       <figcaption class="legend">
-        <span class="lbA"><i></i><span id="legA"><b>봄·여름</b> 안쪽 실선</span></span>
-        <span class="lbB"><i></i><span id="legB"><b>가을·겨울</b> 바깥 점선</span></span>
+        <span class="lbA"><i></i><span id="legA"><b>A 흐름</b> 안쪽 실선</span></span>
+        <span class="lbB"><i></i><span id="legB"><b>B 흐름</b> 바깥 점선</span></span>
         <span class="lbNow"><i></i>지금</span>
         <span class="lbBirth"><i></i>태어난 지점</span>
       </figcaption>
@@ -592,10 +592,10 @@ table.famtab tr.rest td{background:var(--tint)}
             </div>
           </div>
           <div class="field">
-            <span class="label">상대가 아는 쪽 <span class="opt">모르면 그대로 두세요</span></span>
+            <span class="label">상대의 흐름 <span class="opt">모르면 그대로 두세요</span></span>
             <div class="seg" id="famFlowSeg">
-              <button type="button" data-famflow="A" aria-pressed="true">봄·여름 쪽</button>
-              <button type="button" data-famflow="B" aria-pressed="false">가을·겨울 쪽</button>
+              <button type="button" data-famflow="A" aria-pressed="true">A 흐름</button>
+              <button type="button" data-famflow="B" aria-pressed="false">B 흐름</button>
             </div>
           </div>
           <p class="err" id="famErr"></p>
@@ -1306,7 +1306,9 @@ function ganji(year){ return GAN[mod(year - 4, 10)] + JI[mod(year - 4, 12)]; }
 function termIndex(p){ var k = Math.floor(mod(p, CYCLE) / SEASON); return Math.min(NSEA - 1, Math.max(0, k)); }
 function termOf(i){ return TERMS[mod(i, NSEA)]; }
 function grpOf(i){ return Math.floor(mod(i, NSEA) / 6); }
-function flowLabel(f){ return f === 'A' ? '봄·여름 쪽' : '가을·겨울 쪽'; }
+function flowLabel(f){ return f === 'A' ? 'A 흐름' : 'B 흐름'; }
+/* 흐름 이름은 계절을 뜻하지 않는다. 지금이 봄·여름인지 가을·겨울인지는 계산된 현재 위치로만 말한다. */
+function seasonGroupLabel(idx){ return grpOf(idx) < 2 ? '봄·여름' : '가을·겨울'; }
 /* 1~99까지 고유어 수 (한 달째·마흔아홉 살·열일곱 해) */
 function koNum(n){
   n = Math.floor(n);
@@ -2238,8 +2240,8 @@ function buildDeck(){
         youngNote +
       '</div>' +
       '<div class="pairs">' +
-        '<div class="pair a"><span class="tag">봄·여름 쪽</span><span class="txt"><span class="tn">' + esc(ta.n) + ' · ' + esc(termNick(k.ia)) + '</span>' + esc(ta.feel) + '</span></div>' +
-        '<div class="pair b"><span class="tag">가을·겨울 쪽</span><span class="txt"><span class="tn">' + esc(tb.n) + ' · ' + esc(termNick(k.ib)) + '</span>' + esc(tb.feel) + '</span></div>' +
+        '<div class="pair a"><span class="tag">A 흐름</span><span class="txt"><span class="tn">' + esc(ta.n) + ' · ' + esc(termNick(k.ia)) + '</span>' + esc(ta.feel) + '</span></div>' +
+        '<div class="pair b"><span class="tag">B 흐름</span><span class="txt"><span class="tn">' + esc(tb.n) + ' · ' + esc(termNick(k.ib)) + '</span>' + esc(tb.feel) + '</span></div>' +
       '</div>' +
       '<div class="answers">' +
         '<button type="button" data-ans="A">위쪽 느낌이었다</button>' +
@@ -2483,15 +2485,15 @@ function paintCompare(c, flow){
   document.getElementById('cmpBlk').innerHTML =
     '<p class="kicker">두 흐름 비교</p><h2>두 흐름이 갈리는 곳</h2>' +
     '<table class="cmp"><colgroup><col style="width:32%"><col style="width:34%"><col style="width:34%"></colgroup>' +
-    '<thead><tr><th>시기</th><th>봄·여름 쪽</th><th>가을·겨울 쪽</th></tr></thead>' +
+    '<thead><tr><th>시기</th><th>A 흐름</th><th>B 흐름</th></tr></thead>' +
     '<tbody>' + rows + '</tbody></table>' +
     '<p class="tbl-note">표시한 두 줄이 가장 크게 갈립니다. 애매하면 이 두 줄만 보세요.</p>' +
     '<div class="overlap"><p class="kicker">어느 쪽을 골라도 겹치는 것</p>' +
     '<h2>어느 쪽이어도 지금 할 일은 같습니다</h2>' +
     '<p class="tbl-note">두 흐름의 지금 위치는 정반대인데, 지금 필요한 것은 겹칩니다. ' + era.one + ' 기준입니다.</p>' +
     '<div class="duo">' +
-      '<div class="mini a"><span class="t">봄·여름 쪽 · ' + ta.n + ' · ' + esc(termNick(iA)) + '</span><span class="p">' + esc(ta.one) + '</span>' + esc(ta.d) + '</div>' +
-      '<div class="mini b"><span class="t">가을·겨울 쪽 · ' + tb.n + ' · ' + esc(termNick(iB)) + '</span><span class="p">' + esc(tb.one) + '</span>' + esc(tb.d) + '</div>' +
+      '<div class="mini a"><span class="t">' + flowLabel('A') + ' · 지금 ' + ta.n + ' (' + seasonGroupLabel(iA) + ')</span><span class="p">' + esc(ta.one) + '</span>' + esc(ta.d) + '</div>' +
+      '<div class="mini b"><span class="t">' + flowLabel('B') + ' · 지금 ' + tb.n + ' (' + seasonGroupLabel(iB) + ')</span><span class="p">' + esc(tb.one) + '</span>' + esc(tb.d) + '</div>' +
     '</div>' +
     '<div class="shared">' +
       '<div>크게 벌이지 않습니다. 큰 빚과 큰 투자, 갑작스러운 일 벌이기는 두 흐름 모두에서 지금 할 일이 아닙니다.</div>' +
@@ -2562,14 +2564,15 @@ function buildResult(){
   var line, sub;
   if (state.skip){
     line = '두 흐름을 나란히 보여드립니다';
-    sub = '아직 지나온 시기가 짧아 스스로 고르지 않고, 봄·여름 쪽과 가을·겨울 쪽을 함께 보여드려요. 아래에서 두 흐름을 나란히 읽어 보세요.';
+    sub = '아직 지나온 시기가 짧아 스스로 고르지 않고, A 흐름과 B 흐름의 지금 계절을 함께 보여드려요. 아래에서 두 흐름을 나란히 읽어 보세요.';
   } else if (v.overlap){
     line = '당신은 두 흐름이 겹치는 구간에 있습니다 — 둘 다 놓고 보여드릴게요.';
-    sub = '잘 모르겠다고 고른 장이 ' + koNum(v.u) + ' 장이거나 두 쪽이 똑같이 나왔습니다. 두 흐름에서 지금 할 일이 겹치므로, 아래에서 두 흐름을 함께 보실 수 있습니다.';
+    sub = '잘 모르겠다고 고른 장이 ' + koNum(v.u) + ' 장이거나 두 쪽이 똑같이 나왔습니다. A 흐름으로 보면 지금은 ' + TERMS[c.iA].n + '(' + seasonGroupLabel(c.iA) + '), B 흐름으로 보면 지금은 ' + TERMS[c.iB].n + '(' + seasonGroupLabel(c.iB) + ')입니다. 두 흐름에서 지금 할 일이 겹치므로, 아래에서 두 흐름을 함께 보실 수 있습니다.';
   } else {
     var matchN = (v.flow === 'A' ? v.a : v.b);
-    line = '당신은 ' + flowLabel(v.flow) + ' 흐름입니다 — ' + koNum(total) + ' 장 가운데 ' + koNum(matchN) + ' 장이 그랬다고 하셨어요.';
-    sub = '저희가 고른 것이 아니라, 당신이 고른 답을 그대로 옮겼습니다. 한 장이라도 다르면 위에서 바꿔 보세요.';
+    var nowIdx = (v.flow === 'A' ? c.iA : c.iB);
+    line = "당신은 지금 '" + seasonGroupLabel(nowIdx) + "'을 지나는 흐름입니다";
+    sub = koNum(total) + ' 장 가운데 ' + koNum(matchN) + ' 장을 ' + flowLabel(v.flow) + '으로 고르셨어요. ' + flowLabel(v.flow) + '으로 보면 지금은 ' + TERMS[nowIdx].n + ', ' + GRP[grpOf(nowIdx)] + '의 ' + (mod(nowIdx, 6) + 1) + '번째 계절입니다. 저희가 고른 것이 아니라, 당신이 고른 답을 그대로 옮겼습니다. 한 장이라도 다르면 위에서 바꿔 보세요.';
   }
   document.getElementById('verdictLine').textContent = line;
   document.getElementById('verdictSub').textContent = sub;
@@ -2578,7 +2581,11 @@ function buildResult(){
     : ''));
 
   var tw = document.getElementById('flowToggle').querySelectorAll('button');
-  for (var i = 0; i < tw.length; i++) tw[i].setAttribute('aria-pressed', tw[i].getAttribute('data-flow') === state.flow ? 'true' : 'false');
+  for (var i = 0; i < tw.length; i++){
+    var tf = tw[i].getAttribute('data-flow');
+    tw[i].textContent = flowLabel(tf) + ' · 지금 ' + TERMS[tf === 'A' ? c.iA : c.iB].n;
+    tw[i].setAttribute('aria-pressed', tf === state.flow ? 'true' : 'false');
+  }
 
   paintAll(c);
   paintBasis(c);
@@ -2601,22 +2608,22 @@ function bothFlowsHtml(c){
       rows += '<li><b>' + pe.ages + '</b> ' + esc(pt.n) + ' · ' + esc(pt.feel) + '</li>';
     }
     return '<div class="mini ' + (isA ? 'a' : 'b') + '">' +
-      '<span class="t">' + flowLabel(flow) + ' · 지금 ' + esc(t.n) + ' (' + koNum(months) + ' 달째 · ' + era.ages + ')</span>' +
+      '<span class="t">' + flowLabel(flow) + ' · 지금 ' + esc(t.n) + ' · ' + seasonGroupLabel(idx) + ' (' + koNum(months) + ' 달째 · ' + era.ages + ')</span>' +
       '<span class="p">' + esc(t.one) + ' · ' + esc(termNick(idx)) + '</span>' +
       '<div>' + esc(t.now) + '</div>' +
       '<div class="demand"><p class="ck">지금 나를 지켜 주는 한 가지</p>' + esc(t.care) + '</div>' +
       '<p class="ck">지난 세 계절</p><ul class="bothpast">' + rows + '</ul>' +
     '</div>';
   }
-  return '<p class="kicker">두 흐름 나란히 보기</p><h2>봄·여름 쪽과 가을·겨울 쪽을 함께 읽어 보세요</h2>' +
+  return '<p class="kicker">두 흐름 나란히 보기</p><h2>A 흐름과 B 흐름을 함께 읽어 보세요</h2>' +
     '<p class="tbl-note">판별을 건너뛰었으니 어느 쪽이 맞다고 정하지 않고, 두 흐름의 지금과 지난 세 계절을 나란히 보여드립니다. 위 버튼으로 두 흐름을 바꿔 보며 읽어 보세요.</p>' +
     '<div class="duo bothflow">' + flowCard('A') + flowCard('B') + '</div>';
 }
 
 function paintAll(c){
   var la = document.getElementById('legA'), lb = document.getElementById('legB');
-  if (la) la.innerHTML = '<b>봄·여름</b> 안쪽 실선';
-  if (lb) lb.innerHTML = '<b>가을·겨울</b> 바깥 점선';
+  if (la) la.innerHTML = '<b>A 흐름</b> 안쪽 실선';
+  if (lb) lb.innerHTML = '<b>B 흐름</b> 바깥 점선';
   var skip = !!state.skip;
   var bothEl = document.getElementById('bothBlk');
   if (bothEl){
@@ -3291,7 +3298,7 @@ function famCompute(logEv){
         '<span><b>서로 받쳐 줄 시기</b> — 한쪽이 가을·겨울인 해: ' + esc(yearListText(supp)) + '</span>' +
         '<span><b>함께 쉬어 가는 시기</b> — 둘 다 가을·겨울인 해: ' + esc(yearListText(rest)) + '</span>' +
       '</div>' +
-      '<p class="tbl-note">둘 다 봄·여름인 해에는 함께 밀어붙이고, 한쪽이 가을·겨울인 해에는 그 사람의 속도를 맞춰 주는 쪽이 좋습니다. 점수나 궁합 등급은 매기지 않습니다. ' + esc(relName) + '의 쪽은 판별 전이라 ' + esc(flowLabel(fam.flow)) + '으로 놓고 보았으니, 다르게 아시면 위에서 바꿔 보세요.</p>' +
+      '<p class="tbl-note">둘 다 봄·여름인 해에는 함께 밀어붙이고, 한쪽이 가을·겨울인 해에는 그 사람의 속도를 맞춰 주는 쪽이 좋습니다. 점수나 궁합 등급은 매기지 않습니다. ' + esc(relName) + '의 흐름은 판별 전이라 ' + esc(flowLabel(fam.flow)) + '으로 놓고 보았으니, 다르게 아시면 위에서 바꿔 보세요.</p>' +
     '</div>';
   famShown = true;
   if (logEv) EV.log('family_compare', { rel: fam.rel || null, other_flow: fam.flow });
