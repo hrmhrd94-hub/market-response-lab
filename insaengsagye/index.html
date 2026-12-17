@@ -556,7 +556,7 @@ table.famtab tr.rest td{background:var(--tint)}
     </div>
     <p class="claim" id="claimLine">지난 <span id="claimSpan">스무 해</span> 중, 유독 힘들었던 해가 있으시죠. 그 해가 어느 계절이었는지 먼저 짚어 드립니다.</p>
     <p class="why">사람의 흐름은 60년마다 봄·여름·가을·겨울을 한 바퀴 돕니다. 그중 인생의 큰 전환이 겹쳤던 시절 일곱 개만 짚으면, 지금 내가 어느 계절에 와 있는지 바로 보입니다.</p>
-    <p class="declare" id="declareLine">계산으로는 둘 중 하나를 정하지 못합니다. 대신 당신이 겪은 일이 정합니다. <span id="declareN">일곱 장</span> 중 기억에 맞는 쪽을 골라 주세요.</p>
+    <p class="declare" id="declareLine">당신의 운명은 당신의 인생경험으로 결정됩니다. <span id="declareN">일곱 단계</span>에 대한 질문 중 당신의 기억에 맞는 쪽을 선택해 주세요.</p>
 
     <div class="sheet">
       <div class="field">
@@ -2414,7 +2414,7 @@ function paintStep1(showErr){
   for (var di = 0; di < totalCards; di++) if (state.ans[di]) done++;
   elStart.textContent = (totalCards > 0 && done >= totalCards) ? '결과 다시 보기' : (done > 0 ? '판별 이어서 하기' : '판별 시작');
   document.getElementById('todayTop').textContent = nowLabel();
-  /* 첫 화면 문구의 '스무 해·일곱 장'은 실제 카드가 덮는 범위로 맞춘다 */
+  /* 첫 화면 문구의 '스무 해·일곱 단계'와 카드 화면의 '일곱 장'은 실제 카드가 덮는 범위로 맞춘다 */
   var claimSpan = document.getElementById('claimSpan');
   var declareN = document.getElementById('declareN');
   var guideN = document.getElementById('guideN');
@@ -2423,11 +2423,11 @@ function paintStep1(showErr){
   if (cn0 && cn0.cards && cn0.cards.length){
     var yrs = Math.max(1, nowParts().y - cn0.cards[0].y0);
     if (claimSpan) claimSpan.textContent = koYears(yrs);
-    if (declareN) declareN.textContent = koNum(cn0.cards.length) + ' 장';
+    if (declareN) declareN.textContent = koNum(cn0.cards.length) + ' 단계';
     if (guideN) guideN.textContent = koNum(cn0.cards.length) + ' 장';
   } else {
     if (claimSpan) claimSpan.textContent = '스무 해';
-    if (declareN) declareN.textContent = '일곱 장';
+    if (declareN) declareN.textContent = '일곱 단계';
     if (guideN) guideN.textContent = '일곱 장';
   }
 }
