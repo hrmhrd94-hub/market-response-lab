@@ -251,6 +251,17 @@ textarea.fb-memo{resize:vertical;line-height:1.55;min-height:66px}
 .fb-save{padding:10px 16px;border:1px solid var(--ink);border-radius:2px;font-size:13.5px}
 .fb-save:active{background:var(--tint)}
 .fb-skip{font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hair)}
+.fb-detail{margin-top:14px;padding:15px 14px 13px;border:1px solid var(--ink);border-left:3px solid var(--now);border-radius:2px;background:var(--tint);animation:fbpop .42s cubic-bezier(.2,.7,.2,1) both}
+.fb-detail:focus{outline:none}
+@keyframes fbpop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fb-detail .fb-ask{font-size:15px;line-height:1.55;font-weight:600;letter-spacing:-.005em}
+.fb-detail .fb-chips{margin-top:11px}
+.fb-detail .fb-c{background:var(--card);color:var(--ink);border-color:var(--hair)}
+.fb-detail .fb-c[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper);font-weight:600}
+.fb-detail .fb-memo{margin-top:12px;background:var(--card);padding:10px 12px;border:1px solid var(--hair);border-radius:2px}
+.fb-detail .fb-memo:focus{border-color:var(--ink)}
+.fb-live{font-size:12px;line-height:1.5;color:var(--muted);margin-top:7px;min-height:18px}
+.fb-live.on{color:var(--ink);font-weight:600}
 .fb-thanks{font-size:13.5px;line-height:1.65;color:var(--muted)}
 .fb-sum{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:6px}
 .fb-id{font-size:10.5px;letter-spacing:.04em;color:var(--muted);opacity:.62;margin-top:3px;font-variant-numeric:tabular-nums}
@@ -284,9 +295,14 @@ textarea.fb-memo{resize:vertical;line-height:1.55;min-height:66px}
   -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
 /* ── 3단계 주제 선택 · 4단계 답 카드 ── */
-.tpick{margin-top:34px}
+section.tpick{margin-top:46px;padding:22px 16px 18px;border:1px solid var(--ink);border-radius:2px;background:var(--card)}
+.tpick .kicker{color:var(--warmink);font-weight:600}
+.tpick h2{font-size:22px}
+.tpick-lead{font-size:14px;line-height:1.65;color:var(--muted);margin-top:9px}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tpick .tchips{gap:9px;margin-top:16px}
 .tchip{padding:10px 14px;border:1px solid var(--hair);border-radius:999px;font-size:14px;color:var(--ink);background:var(--card)}
+.tpick .tchip{padding:11px 15px;border-color:var(--ink);font-weight:600}
 .tchip:active{background:var(--tint);border-color:var(--ink)}
 .testbadge{display:inline-block;margin:10px 0 0;font-size:11.5px;letter-spacing:.02em;color:var(--muted);border:1px solid var(--hair);border-radius:2px;padding:4px 8px;width:fit-content}
 .testbadge.on{color:var(--now);border-color:var(--now)}
@@ -454,16 +470,18 @@ h2.paid{font-size:21px;margin-top:8px;line-height:1.45}
     <section class="blk" id="bothBlk" hidden></section>
     <section class="blk" id="curBlk"></section>
     <div class="fb" id="fbCur"></div>
-    <section class="blk tpick" id="topicPick">
-      <p class="kicker">지금 가장 궁금한 것은?</p>
-      <h2>하나를 고르면 그 주제의 답이 유료 리포트에 열립니다</h2>
-      <div class="tchips" id="topicChips"></div>
-      <p class="tbl-note">질문과 ‘확인할 것 1가지’는 무료로 보여 드립니다. 결론과 나머지 답은 유료 리포트에서 열립니다.</p>
-    </section>
     <section class="blk" id="pastBlk"></section>
     <div class="fb" id="fbPast"></div>
     <section class="blk" id="cmpBlk"></section>
     <section class="blk" id="flipBlk"></section>
+
+    <section class="blk tpick" id="topicPick">
+      <p class="kicker">지금 가장 궁금한 것은?</p>
+      <h2>지금 내 시기에 이직·돈·연애·이사는 어떻게 해야 할까요?</h2>
+      <p class="tpick-lead">궁금한 주제 하나를 골라 보세요. 질문과 ‘확인할 것 1가지’는 무료로 보여 드립니다. 결론과 나머지 답은 유료 리포트에서 열립니다.</p>
+      <div class="tchips" id="topicChips"></div>
+      <p class="tbl-note">6개 주제 가운데 하나를 누르면 그 주제의 지금 답이 열립니다. 테스트 기간에는 6개 주제 × 60년 전체를 무료로 볼 수 있습니다.</p>
+    </section>
 
     <details class="basis" id="basis">
       <summary>근거와 한계</summary>
@@ -615,9 +633,9 @@ var TERMS = [
   body:'준비만 하던 시간을 끝내고 실제로 돈을 벌고 사람을 만나는 시기입니다. 마지막 비상금까지 써야 할 만큼 빠듯할 수 있지만, 여기서부터 상황이 나아지기 시작합니다. 체면을 내려놓고 직접 만나 팔고 요청하는 사람이 기회를 잡습니다.',
   c:['준비만 하다가 때를 놓치는 것.','체면 때문에 요청할 것을 요청하지 못하는 것.'],
   d:'할 일 하나를 정해 밖에서 사람 3명을 만나고, 첫 판매나 첫 요청을 실제로 하는 것입니다.',
-  feel:'준비만 하던 시간을 끝내고 실제로 밖에 나가 사람을 만나고 일을 벌이기 시작했다',
-  now:'가장 빠듯하게 느껴질 수 있는 때예요. 하지만 여기서부터 일이 풀리기 시작하니, 체면을 내려놓고 직접 나가 사람을 만나 보세요.',
-  care:'할 일 하나를 정해 밖에서 사람 3명을 만나고, 첫 판매나 첫 요청을 실제로 해 보세요.',
+  feel:'오래 참아 온 일을 드디어 남 앞에 내놓았고, 아직 작은 규모라도 내 이름을 걸고 첫 결과를 시험받았다',
+  now:'오래 참아 온 일을 드디어 남 앞에 내놓고 첫 결과를 시험받는 시기예요. 아직은 작은 규모여도 내 이름을 걸고 시작해야 다음 길이 열리니, 체면은 잠시 접고 직접 사람을 만나 팔고 부탁해 보세요.',
+  care:'이번 주에 직접 만날 사람 3명을 적어 두고, 오늘 안에 첫 판매나 첫 부탁을 실제로 해 보세요.',
   warm:'오래 준비만 하느라 답답했던 시간을 잘 버텨 냈어요. 이제 직접 나설 때가 왔으니, 체면은 잠시 내려놓고 마음 편히 첫걸음을 내디뎌 보세요.'},
  {n:'소만', one:'일이 실제로 풀리는 쪽과 막히는 쪽이 갈리기 시작하는 때',
   body:'이때부터 세상이 내게 반응하기 시작하고, 오래 연락이 없던 사람에게서도 연락이 옵니다. 60년 가운데 좋은 시기는 여기서부터 시작되지만, 잘 풀리는 쪽과 막히는 쪽이 갈리므로 풀리는 쪽에 힘을 모아야 합니다. 단, 생활비 6개월 치는 손대지 않고 지켜 두세요.',
@@ -1302,7 +1320,11 @@ function noteInputStart(how){
 
 var FB_LABEL = { ok:'딱 맞다', vague:'애매하다', no:'안 맞았다' };
 var FB_REASONS = ['시기가 다름', '느낌이 반대', '말이 두루뭉실함', '이미 아는 말'];
+var FB_REASONS_OK = ['시기가 딱 맞다', '내 상황과 맞다', '겪은 일이 그대로다', '표현이 구체적이다'];
+var FB_ASK = '어떤 부분이 특히 맞았거나 애매했는지 한 가지만 골라 주실래요?';
 var FB_THANKS = '기록해 두었습니다. 다음 설명을 다듬는 데 반영됩니다.';
+function fbReasonsFor(verdict){ return verdict === 'ok' ? FB_REASONS_OK : FB_REASONS; }
+function cleanMemo(v){ return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 140); }
 
 function fbKey(id){ return 'insaeng_fb_' + id; }
 function fbRead(id){ return lsGetJson(fbKey(id)); }
@@ -1320,18 +1342,43 @@ function fbBrief(rec){
 }
 
 function fbDetailHtml(rec){
+  var reasons = fbReasonsFor(rec.verdict);
   var chips = '';
-  for (var i = 0; i < FB_REASONS.length; i++){
-    var on = (rec.reasons || []).indexOf(FB_REASONS[i]) >= 0;
-    chips += '<button type="button" class="fb-c" data-fbc="' + esc(FB_REASONS[i]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(FB_REASONS[i]) + '</button>';
+  for (var i = 0; i < reasons.length; i++){
+    var on = (rec.reasons || []).indexOf(reasons[i]) >= 0;
+    chips += '<button type="button" class="fb-c" data-fbc="' + esc(reasons[i]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(reasons[i]) + '</button>';
   }
-  return '<p class="fb-q">어느 부분이 달랐나요?</p>' +
-    '<div class="fb-chips">' + chips + '</div>' +
+  return '<div class="fb-detail" tabindex="-1">' +
+    '<p class="fb-ask">' + esc(FB_ASK) + '</p>' +
+    '<div class="fb-chips" role="group" aria-label="이유 선택">' + chips + '</div>' +
     '<textarea class="fb-memo" rows="3" maxlength="140" placeholder="한 줄로 적어 주셔도 됩니다 (선택)" aria-label="한 줄 메모">' + esc(rec.memo || '') + '</textarea>' +
+    '<p class="fb-live" role="status"></p>' +
     '<div class="fb-actions">' +
       '<button type="button" class="fb-save" data-fb-save="1">남기기</button>' +
       '<button type="button" class="fb-skip" data-fb-skip="1">건너뛰기</button>' +
-    '</div>';
+    '</div>' +
+  '</div>';
+}
+
+function fbAskHtml(rec){
+  var v = (rec && rec.verdict) || '';
+  function b(val, label){ return '<button type="button" class="fb-b" data-fbv="' + val + '" aria-pressed="' + (v === val ? 'true' : 'false') + '">' + label + '</button>'; }
+  return '<p class="fb-q">지금 설명이 내 실제 경험과 맞나요?</p>' +
+    '<div class="fb-btns">' + b('ok', '딱 맞다') + b('vague', '애매하다') + b('no', '안 맞았다') + '</div>';
+}
+
+function fbLive(el, msg){
+  var n = el.querySelector('.fb-live');
+  if (!n) return;
+  n.textContent = msg || '';
+  n.classList.toggle('on', !!msg);
+}
+
+function fbFocusDetail(el){
+  var d = el.querySelector('.fb-detail');
+  if (!d) return;
+  try{ if (typeof d.scrollIntoView === 'function') d.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
+  try{ if (typeof d.focus === 'function') d.focus({ preventScroll:true }); }catch(e){}
 }
 
 function fbRender(el, claim){
@@ -1340,16 +1387,11 @@ function fbRender(el, claim){
   el.setAttribute('data-claim', claim.id);
   var rec = fbReopen[claim.id] ? null : fbRead(claim.id);
   if (!rec){
-    el.innerHTML = '<p class="fb-q">지금 설명이 내 실제 경험과 맞나요?</p>' +
-      '<div class="fb-btns">' +
-        '<button type="button" class="fb-b" data-fbv="ok">딱 맞다</button>' +
-        '<button type="button" class="fb-b" data-fbv="vague">애매하다</button>' +
-        '<button type="button" class="fb-b" data-fbv="no">안 맞았다</button>' +
-      '</div>';
+    el.innerHTML = fbAskHtml(null);
     return;
   }
-  if (rec.verdict && rec.verdict !== 'ok' && !rec.done){
-    el.innerHTML = fbDetailHtml(rec);
+  if (!rec.done){
+    el.innerHTML = fbAskHtml(rec) + fbDetailHtml(rec);
     return;
   }
   el.innerHTML = '<p class="fb-thanks">' + esc(FB_THANKS) + '</p>' +
@@ -1369,6 +1411,7 @@ function fbOnClick(ev){
     var v = hit.getAttribute('data-fbv');
     var again = !!rec;
     rec = rec || { reasons:[], memo:'' };
+    if (rec.verdict && rec.verdict !== v) rec.reasons = [];
     rec.claim_id = id;
     rec.verdict = v;
     rec.label = meta.label || '';
@@ -1376,12 +1419,13 @@ function fbOnClick(ev){
     if (meta.rows) rec.rows = meta.rows;
     rec.ts = nowIso();
     rec.n = (rec.n || 0) + 1;
-    rec.done = (v === 'ok');
+    rec.done = false;
     fbWrite(id, rec);
     delete fbReopen[id];
     EV.log('fb_set', { claim_id:id, verdict:v, reason_n:(rec.reasons || []).length, again:again });
     whFeedback(rec, meta, 'verdict');
     fbRender(el, meta);
+    fbFocusDetail(el);
     return;
   }
 
@@ -1395,13 +1439,15 @@ function fbOnClick(ev){
     hit.setAttribute('aria-pressed', ix < 0 ? 'true' : 'false');
     fbWrite(id, rec);
     EV.log('fb_reason', { claim_id:id, reason:c, on:(ix < 0) });
+    whFeedback(rec, meta, 'reason');
+    fbLive(el, rec.reasons.length ? '고른 이유가 바로 저장됐어요.' : '');
     return;
   }
 
   hit = ev.target.closest('button[data-fb-save]');
   if (hit && rec){
     var memoEl = el.querySelector('.fb-memo');
-    rec.memo = memoEl ? String(memoEl.value).replace(/\s+/g, ' ').trim().slice(0, 140) : '';
+    rec.memo = memoEl ? cleanMemo(memoEl.value) : '';
     rec.done = true;
     rec.ts = nowIso();
     fbWrite(id, rec);
@@ -1429,6 +1475,36 @@ function fbOnClick(ev){
   }
 }
 
+/* 메모는 입력하는 대로 저장하고, 칸을 벗어날 때 이벤트로 남긴다. */
+function fbOnInput(ev){
+  var ta = ev.target.closest('.fb-memo');
+  if (!ta) return;
+  var el = ev.currentTarget;
+  var id = el.getAttribute('data-claim');
+  if (!id) return;
+  var rec = fbRead(id);
+  if (!rec || rec.done) return;
+  rec.memo = cleanMemo(ta.value);
+  rec.ts = nowIso();
+  fbWrite(id, rec);
+  fbLive(el, rec.memo ? '메모가 바로 저장됐어요.' : '');
+}
+function fbOnChange(ev){
+  var ta = ev.target.closest('.fb-memo');
+  if (!ta) return;
+  var el = ev.currentTarget;
+  var id = el.getAttribute('data-claim');
+  if (!id) return;
+  var rec = fbRead(id);
+  if (!rec || rec.done) return;
+  rec.memo = cleanMemo(ta.value);
+  rec.ts = nowIso();
+  fbWrite(id, rec);
+  EV.log('fb_memo', { claim_id:id, memo_len:rec.memo.length });
+  whFeedback(rec, meta, 'memo');
+  fbLive(el, rec.memo ? '메모가 저장됐어요.' : '');
+}
+
 function claimNow(c, flow){
   if (!c) return null;
   var isA = flow === 'A';
@@ -1452,7 +1528,11 @@ function initFeedback(){
   var ids = ['fbCur', 'fbPast'];
   for (var i = 0; i < ids.length; i++){
     var el = document.getElementById(ids[i]);
-    if (el) el.addEventListener('click', fbOnClick);
+    if (el){
+      el.addEventListener('click', fbOnClick);
+      el.addEventListener('input', fbOnInput);
+      el.addEventListener('change', fbOnChange);
+    }
   }
 }
 
@@ -1830,6 +1910,7 @@ function paintStep1(showErr){
 
 function clearAnswers(){
   for (var i = 0; i < 7; i++){ state.ans[i] = null; LS.removeItem('ncos.answer.' + i); }
+  trackResultReset();
 }
 elBirth.addEventListener('focus', function(){ noteInputStart('birth'); });
 /* 생년월일은 숫자로 직접 받는다. 8자리가 차면 1985-04-05 모양으로 맞춰 보여 준다. */
@@ -2391,6 +2472,7 @@ function topicCell(ti, idx){ return TOPICS[ti][idx]; }
 /* build_insaengsagye_web.py 가 이 함수 본문을 웹훅 호출로 바꿔 끼운다 */
 function trackTopicView(ti){ whTopicView(ti); }
 function trackReportFeedback(rec, meta){ whFeedback(rec, meta, 'report4'); }
+function trackResultReset(){ whResetComplete(); }
 
 function paintTopicChips(){
   var el = document.getElementById('topicChips');
@@ -2692,7 +2774,7 @@ document.getElementById('paidBack').addEventListener('click', function(){
   EV.log('paywall_back', null);
   setStep(3);
 });
-document.getElementById('resBack').addEventListener('click', function(){ state.skip = false; buildDeck(); goCard(0); setStep(2); });
+document.getElementById('resBack').addEventListener('click', function(){ state.skip = false; trackResultReset(); buildDeck(); goCard(0); setStep(2); });
 document.getElementById('resHome').addEventListener('click', function(){ state.skip = false; setStep(1); });
 
 /* ═══════════ 데이터 수집 웹훅 (Google Apps Script) ═══════════
@@ -2747,12 +2829,16 @@ var WH = (function(){
       return beacon(JSON.stringify(p));
     }catch(e){ return false; }
   }
-  /* 대기열 맨 앞 하나를 fetch로 보내고, 성공하면 지운다. 실패하면 남겨 두었다가 이탈 시 sendBeacon으로 보낸다. */
+  /* 대기열 맨 앞 하나를 fetch로 보내고, 성공하면 지운다. 실패하면 남겨 두었다가 이탈 시 sendBeacon으로 보낸다.
+     한 번에 한 건만 보내도록 잠가 두어, 연달아 보내도 같은 대기열 항목이 여러 번 나가지 않는다. */
+  var flushing = false;
   function flush(){
-    if (!on()) return;
+    if (!on() || flushing) return;
     var q = qread();
     if (!q.length) return;
     var head = q[0];
+    flushing = true;
+    function release(){ flushing = false; }
     try{
       fetch(WEBHOOK_URL, {
         method:'POST', mode:'no-cors', keepalive:true,
@@ -2760,9 +2846,10 @@ var WH = (function(){
         body:head.b
       }).then(function(){
         qwrite(qread().filter(function(x){ return x.id !== head.id; }));
+        release();
         flush();
-      }, function(){});
-    }catch(e){}
+      }, function(){ release(); });
+    }catch(e){ release(); }
   }
 
   return {
@@ -2858,15 +2945,27 @@ function whPartialExit(){
   });
 }
 
-/* 1) 일곱 장 판별을 마치고 결과가 처음 그려질 때 한 건 */
+/* 1) 일곱 장 판별을 마치고 결과가 처음 그려질 때 한 건
+   같은 계산 결과(생년월일·시각·성별·흐름·선택)는 localStorage에 기록해 두어,
+   페이지를 새로 열어 저장된 답으로 결과를 다시 봐도 한 번만 보낸다.
+   입력이 바뀌거나 판별을 다시 시작하면 whResetComplete()가 기록을 지운다. */
+var whScKey = 'insaeng_wh_sc_sent';
+function whResultKey(v){
+  return [state.birth || '', state.birthTime || '', state.sex || '',
+          (v && v.flow) || state.flow || '', (state.skip ? 'S' : 'N'),
+          (state.ans || []).join('')].join('|');
+}
+function whResetComplete(){
+  try{ localStorage.removeItem(whScKey); }catch(e){}
+}
 function whSessionComplete(v){
   if (!WH.enabled()) return;
   whComplete = true;
   whSS('insaeng_wh_done', '1');
-  var key = 'insaeng_wh_sc_' + (state.birth || '') + '|' + state.ans.join('');
+  var key = whResultKey(v);
   try{
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, '1');
+    if (localStorage.getItem(whScKey) === key) return;
+    localStorage.setItem(whScKey, key);
   }catch(e){}
   var c = lastCompute;
   var cards = [], dwell = 0;
@@ -2937,11 +3036,15 @@ function whTopicView(ti){
   }catch(e){ return false; }
 }
 
-/* 2) 피드백(딱 맞다 / 애매하다 / 안 맞았다)을 남길 때 한 건 */
+/* 2) 피드백(딱 맞다 / 애매하다 / 안 맞았다)을 남길 때 한 건
+   같은 claim_id는 마지막 내용 하나만 보낸다. 평가 버튼·사유칩·메모 변경은 보류해 두고,
+   남기기(detail)를 누르면 그때 한 건 보내며, 누르지 않고 페이지를 떠나면 sendBeacon으로 보낸다.
+   Step 4 유료 리포트 피드백(report4)은 바로 보낸다. */
+var whFbPending = {};
 function whFeedback(rec, meta, stage){
   if (!WH.enabled() || !rec) return;
   var c = lastCompute;
-  WH.send({
+  var p = {
     event:'feedback',
     sid:EV.sid,
     at:nowIso(),
@@ -2958,14 +3061,33 @@ function whFeedback(rec, meta, stage){
     memo:rec.memo || '',
     saju:c ? sajuText(c.sj) : null,
     elapsed_ms:WH.since()
-  });
+  };
+  if (stage === 'report4'){ WH.send(p); return; }
+  whFbPending[p.claim_id || ('label:' + (p.label || ''))] = p;
+  if (stage === 'detail') whFlushFeedback();
+}
+function whFlushFeedback(){
+  for (var k in whFbPending){
+    if (Object.prototype.hasOwnProperty.call(whFbPending, k)){
+      WH.send(whFbPending[k]);
+      delete whFbPending[k];
+    }
+  }
+}
+function whBeaconFeedback(){
+  for (var k in whFbPending){
+    if (Object.prototype.hasOwnProperty.call(whFbPending, k)){
+      WH.beaconNow(whFbPending[k]);
+      delete whFbPending[k];
+    }
+  }
 }
 
 WH.since();
-window.addEventListener('pagehide', function(){ whPartialExit(); WH.exit(); });
+window.addEventListener('pagehide', function(){ whPartialExit(); WH.exit(); whBeaconFeedback(); });
 window.addEventListener('pageshow', function(){ whPeSent = false; });
 document.addEventListener('visibilitychange', function(){
-  if (document.visibilityState === 'hidden'){ whPartialExit(); WH.exit(); }
+  if (document.visibilityState === 'hidden'){ whPartialExit(); WH.exit(); whBeaconFeedback(); }
   else { whPeSent = false; }
 });
 
