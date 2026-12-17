@@ -1756,7 +1756,7 @@ function cardEra(i){
   return k.y0 + '~' + k.y1 + ' (' + ageRangeTxt(k) + ')';
 }
 function cardSummaryOf(c){
-  var ch = c.choice === 'A' ? 'A쪽' : c.choice === 'B' ? 'B쪽' : c.choice === 'U' ? '모름' : '답 없음';
+  var ch = c.choice === 'A' ? '위쪽' : c.choice === 'B' ? '아래쪽' : c.choice === 'U' ? '모름' : '답 없음';
   var ms = (typeof c.latency_ms === 'number') ? c.latency_ms : c.dwell_ms;
   var s = ch + ' · ' + (ms / 1000).toFixed(1) + '초';
   if (c.backs) s += ' · 뒤로 ' + c.backs + '번';
@@ -3291,7 +3291,7 @@ function famCompute(logEv){
         '<span><b>서로 받쳐 줄 시기</b> — 한쪽이 가을·겨울인 해: ' + esc(yearListText(supp)) + '</span>' +
         '<span><b>함께 쉬어 가는 시기</b> — 둘 다 가을·겨울인 해: ' + esc(yearListText(rest)) + '</span>' +
       '</div>' +
-      '<p class="tbl-note">둘 다 봄·여름인 해에는 함께 밀어붙이고, 한쪽이 가을·겨울인 해에는 그 사람의 속도를 맞춰 주는 쪽이 좋습니다. 점수나 궁합 등급은 매기지 않습니다. ' + esc(relName) + '의 쪽은 판별 전이라 봄·여름 쪽으로 놓고 보았으니, 다르게 아시면 위에서 바꿔 보세요.</p>' +
+      '<p class="tbl-note">둘 다 봄·여름인 해에는 함께 밀어붙이고, 한쪽이 가을·겨울인 해에는 그 사람의 속도를 맞춰 주는 쪽이 좋습니다. 점수나 궁합 등급은 매기지 않습니다. ' + esc(relName) + '의 쪽은 판별 전이라 ' + esc(flowLabel(fam.flow)) + '으로 놓고 보았으니, 다르게 아시면 위에서 바꿔 보세요.</p>' +
     '</div>';
   famShown = true;
   if (logEv) EV.log('family_compare', { rel: fam.rel || null, other_flow: fam.flow });
