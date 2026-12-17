@@ -367,6 +367,10 @@ h2.paid{font-size:21px;margin-top:8px;line-height:1.45}
 .plan[aria-pressed=true]{background:var(--tint);border-color:var(--ink)}
 .footer{margin-top:42px;padding-top:20px;border-top:1px solid var(--hair);display:grid;gap:7px;font-size:13px;line-height:1.65;color:var(--muted)}
 .backline{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.legal-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;margin-top:34px;padding:16px 0 4px;border-top:1px solid var(--hair2);font-size:12.5px;line-height:1.6;color:var(--muted);text-align:center}
+.legal-foot a{color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hair);white-space:nowrap}
+.legal-foot a:active,.legal-foot a:focus-visible{color:var(--ink)}
+.legal-foot .sep{opacity:.45}
 
 @media (min-width:720px){
   h1{font-size:38px}
@@ -705,6 +709,13 @@ table.famtab tr.rest td{background:var(--tint)}
     </div>
   </section>
 
+  <nav class="legal-foot" id="legalFoot" aria-label="법적 안내 및 고객센터">
+    <a href="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/terms.html" target="_blank" rel="noopener">이용약관</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/support.html" target="_blank" rel="noopener">고객센터·데이터 삭제</a>
+  </nav>
 </main>
 
 <script>
