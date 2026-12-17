@@ -1578,10 +1578,11 @@ function fbDetailHtml(rec){
   '</div>';
 }
 
-function fbAskHtml(rec){
+function fbAskHtml(rec, claim){
   var v = (rec && rec.verdict) || '';
+  var isPast = !!(claim && claim.rows);
   function b(val, label){ return '<button type="button" class="fb-b" data-fbv="' + val + '" aria-pressed="' + (v === val ? 'true' : 'false') + '">' + label + '</button>'; }
-  return '<p class="fb-q">지금 설명이 내 실제 경험과 맞나요?</p>' +
+  return '<p class="fb-q">' + (isPast ? '지난 세 계절 설명이 내 기억과 맞나요?' : '지금 설명이 내 실제 경험과 맞나요?') + '</p>' +
     '<p class="fb-lead">한 번만 눌러 주세요. 다음 설명을 다듬는 데 바로 쓰입니다.</p>' +
     '<div class="fb-btns">' + b('ok', '딱 맞다') + b('vague', '애매하다') + b('no', '안 맞았다') + '</div>';
 }
@@ -1606,11 +1607,11 @@ function fbRender(el, claim){
   el.setAttribute('data-claim', claim.id);
   var rec = fbReopen[claim.id] ? null : fbRead(claim.id);
   if (!rec){
-    el.innerHTML = fbAskHtml(null);
+    el.innerHTML = fbAskHtml(null, claim);
     return;
   }
   if (!rec.done){
-    el.innerHTML = fbAskHtml(rec) + fbDetailHtml(rec);
+    el.innerHTML = fbAskHtml(rec, claim) + fbDetailHtml(rec);
     return;
   }
   el.innerHTML = '<p class="fb-thanks">' + esc(FB_THANKS) + '</p>' +
