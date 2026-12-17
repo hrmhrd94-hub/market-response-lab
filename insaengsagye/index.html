@@ -143,6 +143,25 @@ h1{font-size:33px;line-height:1.26;letter-spacing:-.02em;margin:32px 0 10px}
 .answers button{padding:15px 3px;border:1px solid var(--hair);border-radius:2px;font-size:13.5px;line-height:1.3}
 .answers button:active{background:var(--tint);border-color:var(--ink)}
 .deck-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;min-height:44px}
+/* Step 2 첫 화면: 안내는 두 줄, 카드 1의 두 흐름과 선택 버튼이 한 화면에 들어오도록 밀도를 올린다 */
+.screen[data-step="2"] .why{margin-top:12px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.screen[data-step="2"] .dots{margin:14px 0 10px}
+.screen[data-step="2"] .pairs{margin-top:18px;gap:10px}
+.screen[data-step="2"] .pair{padding:13px 14px 13px 12px}
+.screen[data-step="2"] .answers{padding-top:16px}
+.screen[data-step="2"] .era .anchor{margin-top:6px}
+.screen[data-step="2"] .cardenote{margin-top:6px}
+.screen[data-step="2"] .deck-foot{margin-top:10px}
+/* 좁은 화면(360px대)에서도 두 흐름과 선택 버튼이 첫 화면에 들어오도록 한 단계 더 조이다 */
+@media (max-width:379px){
+  .screen[data-step="2"] .why{margin-top:10px;padding:8px 11px;font-size:13px}
+  .screen[data-step="2"] .dots{margin:12px 0 8px}
+  .screen[data-step="2"] .era .age{font-size:33px}
+  .screen[data-step="2"] .pair{padding:11px 12px 11px 11px}
+  .screen[data-step="2"] .pair .txt{font-size:14.5px;line-height:1.5}
+  .screen[data-step="2"] .answers{padding-top:12px}
+  .screen[data-step="2"] .card{min-height:0}
+}
 
 /* ── 3 ── */
 .verdict{margin-top:24px}
@@ -493,7 +512,7 @@ table.famtab tr.rest td{background:var(--tint)}
   <!-- ═══ Step 2 ═══ -->
   <section class="screen" data-step="2">
     <div class="top"><span>과거 일곱 시기</span><span class="num" id="cardCount">1 / 7</span></div>
-    <p class="why"><span id="guideN">일곱 장</span> 가운데 기억에 맞는 쪽을 고르시면 됩니다. 각 시기마다 두 가지 흐름 중 내 기억과 더 가까운 쪽을 골라 주세요. 위쪽이 A 흐름, 아래쪽이 B 흐름입니다. 연도가 가물가물하면 큰 글씨로 적힌 '시절 이름'부터 떠올려 보세요.</p>
+    <p class="why"><span id="guideN">일곱 장</span> 중 기억에 가까운 쪽을 고르세요. 위가 A 흐름, 아래가 B 흐름입니다.</p>
     <div class="dots" id="dots"></div>
     <div class="deck"><div class="track" id="track"></div></div>
     <div class="deck-foot">
@@ -3409,7 +3428,31 @@ var WH = (function(){
     }catch(e){ return 'isg_dev_local'; }
   }
 
+  /* 테스트·로컬 환경에서는 어떤 이벤트도 보내지 않는다.
+     - 주소에 ?notrack=1 이 붙은 화면
+     - file:// 로 연 화면, http://localhost · http://127.0.0.1 개발 서버
+     앱(WebView)은 localhost 를 앱 자체 주소로 쓰므로 Capacitor 브리지가 있으면 실제 사용으로 본다. */
+  function testEnv(){
+    try{
+      if (typeof location === 'undefined' || !location) return false;
+      var q = String(location.search || '');
+      if (/(^|[?&])notrack=1(&|$)/.test(q)) return true;
+      var proto = String(location.protocol || '');
+      if (proto === 'file:') return true;
+      var host = String(location.hostname || '').toLowerCase();
+      if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]'){
+        var inApp = (proto === 'capacitor:');
+        try{
+          inApp = inApp || !!(window.Capacitor || window.androidBridge ||
+            (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bridge));
+        }catch(e){}
+        return !inApp;
+      }
+    }catch(e){}
+    return false;
+  }
   function on(){
+    if (testEnv()) return false;
     return typeof WEBHOOK_URL === 'string' &&
       WEBHOOK_URL.slice(0, 5) === 'https' &&
       WEBHOOK_URL.indexOf('__APPS_SCRIPT') !== 0;
@@ -3429,31 +3472,51 @@ var WH = (function(){
       return beacon(JSON.stringify(p));
     }catch(e){ return false; }
   }
-  /* 대기열 맨 앞 하나를 fetch로 보내고, 성공하면 지운다. 실패하면 남겨 두었다가 이탈 시 sendBeacon으로 보낸다.
+  /* 대기열 맨 앞 하나를 fetch로 보낸다.
+     같은 항목이 두 번 나가지 않도록, 보내기 전에 대기열에서 먼저 지운다.
+     (예전에는 성공 응답을 받은 뒤에 지웠기 때문에, 응답이 오기 전에 화면을 떠나면
+      이탈 시 sendBeacon이 같은 건을 한 번 더 보내 시트에 2~4줄로 쌓였다.
+      keepalive 요청은 화면을 떠나도 계속 나가므로, 이미 보낸 건은 다시 보내지 않는다.)
+     전송이 실패하면 맨 앞에 되돌려 두었다가 다음 전송이나 이탈 때 sendBeacon으로 보낸다.
      한 번에 한 건만 보내도록 잠가 두어, 연달아 보내도 같은 대기열 항목이 여러 번 나가지 않는다. */
   var flushing = false;
+  function requeue(head){
+    var cur = qread();
+    cur.unshift(head);
+    qwrite(cur);
+  }
   function flush(){
     if (!on() || flushing) return;
     var q = qread();
     if (!q.length) return;
     var head = q[0];
     flushing = true;
-    function release(){ flushing = false; }
+    qwrite(q.slice(1));
+    var lockTimer = null;
+    function release(){
+      flushing = false;
+      if (lockTimer){ try{ clearTimeout(lockTimer); }catch(e){} lockTimer = null; }
+    }
+    /* 응답이 끝내 오지 않아도 다음 건이 막히지 않도록 12초 뒤 잠금을 풀어 준다.
+       (이미 나간 요청은 keepalive 로 계속 가므로 대기열에 되돌리지 않는다 — 중복 방지) */
+    if (typeof setTimeout === 'function'){
+      lockTimer = setTimeout(function(){ release(); flush(); }, 12000);
+    }
     try{
       fetch(WEBHOOK_URL, {
         method:'POST', mode:'no-cors', keepalive:true,
         headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
         body:head.b
       }).then(function(){
-        qwrite(qread().filter(function(x){ return x.id !== head.id; }));
         release();
         flush();
-      }, function(){ release(); });
-    }catch(e){ release(); }
+      }, function(){ requeue(head); release(); });
+    }catch(e){ requeue(head); release(); }
   }
 
   return {
     enabled: on,
+    testEnv: testEnv,
     send: function(p){
       if (!on()) return false;
       if (!p.did) p.did = deviceId();
