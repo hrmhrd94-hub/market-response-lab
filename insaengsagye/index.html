@@ -3443,7 +3443,7 @@ var WH = (function(){
       if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]'){
         var inApp = (proto === 'capacitor:');
         try{
-          inApp = inApp || !!(window.Capacitor || window.androidBridge ||
+          inApp = inApp || !!(window.Capacitor || window.androidBridge || window.__INSAENG_APP__ ||
             (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bridge));
         }catch(e){}
         return !inApp;
