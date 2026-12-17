@@ -549,11 +549,11 @@ table.famtab tr.rest td{background:var(--tint)}
 #uname::placeholder{font-size:14px;font-weight:400;color:var(--muted);opacity:.85}
 .hello{margin-top:4px;font-size:17.5px;line-height:1.6;letter-spacing:-.012em;font-weight:600}
 .part{margin-top:20px;padding-top:17px;border-top:1px solid var(--hair2)}
-.part-k{font-size:12.5px;letter-spacing:.09em;color:var(--muted);margin-bottom:7px}
+.part-k{font-size:12.5px;letter-spacing:.09em;color:var(--muted);margin:20px 0 7px}
+.part .part-k{margin-top:0}
 .part-k b{color:var(--ink);font-weight:600;letter-spacing:0}
 .part-t{font-size:16.5px;line-height:1.75;letter-spacing:-.005em}
 .part ul.nlist{margin-top:2px}
-.part .advice-do{margin-top:11px;padding:13px 14px;background:var(--tint);font-size:15.5px;line-height:1.7}
 .todaycard{margin-top:14px;padding:2px 16px;border:1px solid var(--ink);border-radius:2px;background:var(--card)}
 .tline{display:grid;gap:3px;padding:14px 0;border-top:1px solid var(--hair2)}
 .tline:first-child{border-top:0}
@@ -574,6 +574,7 @@ table.famtab tr.rest td{background:var(--tint)}
 .mbox .mt{font-size:15.5px;font-weight:600;letter-spacing:-.005em;line-height:1.35}
 .mbox .ms{font-size:12px;line-height:1.4;color:var(--muted)}
 .mbox[aria-pressed=true]{border-color:var(--ink);background:var(--tint)}
+.mbox.last{grid-column:1 / -1}
 @media (max-width:359px){ .mbox .mt{font-size:14.5px} .ytabs button{font-size:12px} }
 </style>
 </head>
@@ -633,7 +634,6 @@ table.famtab tr.rest td{background:var(--tint)}
 
     <button type="button" class="btn btn-primary" id="startBtn">판별 시작</button>
     <p class="note">판별은 무료입니다. 값은 앞으로의 이야기에만 붙습니다. 시각을 몰라도 됩니다. 절기가 바뀌는 날에만 한 달쯤 차이가 나고, 성별은 계산과 표기에 함께 쓰입니다.</p>
-    <p class="note">이름은 화면에서 불러 드리는 데만 쓰고 어디로도 보내지 않습니다. 입력하신 생년월일·성별과 판별 선택만 서비스 개선을 위해 저장됩니다.</p>
     <p class="note">이름은 화면에서 불러 드리는 데만 쓰고 어디로도 보내지 않습니다. 입력하신 생년월일·성별과 판별 선택만 서비스 개선을 위해 저장됩니다.</p>
   </section>
 
@@ -800,7 +800,7 @@ table.famtab tr.rest td{background:var(--tint)}
         <button type="button" class="mbox" data-act="topic:1"><span class="mt">사업·부업</span></button>
         <button type="button" class="mbox" data-act="topic:2"><span class="mt">돈·투자</span></button>
         <button type="button" class="mbox" data-act="topic:3"><span class="mt">연애·결혼</span></button>
-        <button type="button" class="mbox" data-act="fam"><span class="mk">둘을 나란히</span><span class="mt">가족·연인 케미</span></button>
+        <button type="button" class="mbox last" data-act="fam"><span class="mk">둘을 나란히</span><span class="mt">가족·연인 케미</span></button>
       </div>
       <p class="tbl-note">광고도 팝업도 없습니다. 누른 것만 열리고, 보신 곳에서 다시 돌아올 수 있습니다.</p>
     </section>
@@ -2928,8 +2928,8 @@ function paintCurrent(c, flow){
     '<p class="cur-lead num">' + esc(spanTxt) + '</p>' +
     (state.name ? '<p class="hello">' + esc(state.name) + '님은 지금 ‘' + esc(termNick(idx)) + '’을 지나고 있어요.</p>' : '') +
     '<p class="part-k"><b>전체 흐름</b> · 총운</p>' +
-    '<p class="body">' + esc(t.now) + '</p>' +
-    '<p class="body">' + esc(t.body) + '</p>';
+    '<p class="part-t">' + esc(t.one) + '</p>' +
+    '<p class="body">' + esc(t.now) + '</p>';
   var moreEl = document.getElementById('curMore');
   if (moreEl){
     moreEl.innerHTML =
@@ -2938,8 +2938,7 @@ function paintCurrent(c, flow){
       '<div class="part"><p class="part-k"><b>주의가 필요한 것</b> · 사람과 돈과 선택</p>' +
       '<ol class="nlist"><li>' + esc(t.c[0]) + '</li><li>' + esc(t.c[1]) + '</li></ol></div>' +
       '<div class="part"><p class="part-k"><b>이 시기의 조언</b> · 마음가짐과 오늘 할 한 가지</p>' +
-      '<p class="part-t">' + esc(t.care) + '</p>' +
-      '<p class="advice-do">' + esc(t.d) + '</p></div>' +
+      '<p class="part-t">' + esc(t.care) + '</p></div>' +
       '<div class="warmbox"><p class="ck">이 시기를 지나는 당신에게</p>' + esc(t.warm) + '</div>';
   }
 }
@@ -3083,8 +3082,7 @@ function paintYear(c, flow, year){
     '<div class="part"><p class="part-k"><b>가장 좋은 것</b></p><p class="part-t">' + esc(t.good) + '</p></div>' +
     '<div class="part"><p class="part-k"><b>주의가 필요한 것</b></p>' +
       '<ol class="nlist"><li>' + esc(t.c[0]) + '</li><li>' + esc(t.c[1]) + '</li></ol></div>' +
-    '<div class="part"><p class="part-k"><b>올해의 조언</b></p><p class="part-t">' + esc(t.care) + '</p>' +
-      '<p class="advice-do">' + esc(t.d) + '</p></div>';
+    '<div class="part"><p class="part-k"><b>올해의 조언</b></p><p class="part-t">' + esc(t.care) + '</p></div>';
 }
 
 /* ─────────── 결과 하단 2열 이어보기 ─────────── */
