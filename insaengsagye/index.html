@@ -2118,6 +2118,8 @@ function saeGuideStep2(){
 /* Step 3 말풍선: 지금 절기의 별명을 그대로 넣어 한 마디 */
 function saeGuideStep3(c, flow){
   if (!c) return '판별을 마치면 지금 네 계절에 맞춰 여기서 이야기해 줄게.';
+  /* 건너뛰었을 때는 두 흐름을 나란히 보여 주므로 한쪽 별명을 말하지 않는다 */
+  if (state.skip) return '두 흐름을 나란히 보여줄게. 아래에서 A 흐름과 B 흐름의 지금 계절을 견줘 보고, 내 고민별 풀이도 눌러 봐!';
   var idx = (flow === 'A') ? c.iA : c.iB;
   var nk = termNick(idx);
   var head = nk ? ('지금은 ' + nk + (/계절$/.test(nk) ? '이야.' : ' 시기야.')) : '지금 계절을 찾았어.';
