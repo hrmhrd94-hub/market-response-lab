@@ -2749,8 +2749,10 @@ function paintAll(c){
 /* 흐름 바꾸기 — 위 토글과 결과 본문 아래 '반대쪽 흐름' 버튼이 같은 함수를 쓴다 */
 function applyFlow(flow, via){
   if (flow !== 'A' && flow !== 'B') return;
+  var prev = state.flow;
   state.flow = flow;
-  EV.log('flow_toggle', { flow:state.flow, via:via || 'toggle' });
+  EV.log('flow_toggle', { flow:state.flow, via:via || 'toggle', from:prev });
+  if (via === 'oppo' && prev !== flow) trackOppoSwitch(prev, flow);
   var tg = document.getElementById('flowToggle');
   if (tg){
     var tw = tg.querySelectorAll('button');
@@ -2781,6 +2783,7 @@ function trackReportFeedback(rec, meta){ whFeedback(rec, meta, 'report4'); }
 function trackResultReset(){ whResetComplete(); }
 function trackCardSave(mode){ whCardSave(mode); }
 function trackShareClick(how){ whShareClick(how); }
+function trackOppoSwitch(fromFlow, toFlow){ whOppoSwitch(fromFlow, toFlow); }
 
 function paintTopicChips(){
   var el = document.getElementById('topicChips');
@@ -3765,6 +3768,28 @@ function whTopicView(ti){
     });
     return true;
   }catch(e){ return false; }
+}
+
+/* 2-2) 결과에서 '반대쪽 흐름 보기' 버튼으로 흐름을 바로 바꿀 때 한 건
+   A/B 전환 강화가 실제로 쓰이는지 재는 값이다. 생년월일·성별 외 개인정보는 없다. */
+function whOppoSwitch(fromFlow, toFlow){
+  if (!WH.enabled()) return;
+  var c = lastCompute;
+  var idx = c ? ((toFlow === 'A') ? c.iA : c.iB) : -1;
+  WH.send({
+    event:'oppo_switch',
+    sid:EV.sid,
+    at:nowIso(),
+    birth:state.birth,
+    birth_time:state.birthTime || null,
+    sex:state.sex,
+    from_flow:fromFlow || null,
+    to_flow:toFlow || null,
+    term:(c && TERMS[idx]) ? TERMS[idx].n : '',
+    term_idx:idx,
+    elapsed_ms:WH.since(),
+    ua:navigator.userAgent
+  });
 }
 
 /* 2) 피드백(딱 맞다 / 애매하다 / 안 맞았다)을 남길 때 한 건
