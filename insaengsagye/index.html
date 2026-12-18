@@ -2916,7 +2916,7 @@ function paintCurrent(c, flow){
   var nxt = TERMS[mod(idx + 1, NSEA)];
   var a0 = Math.floor(start - c.birthY + 1e-6), a1 = Math.floor(start + SEASON - c.birthY + 1e-6);
   var spanTxt = sd.y + '년 ' + sd.m + '월에 시작해 ' + ed.y + '년 ' + ed.m + '월 ' + nxt.n + '까지 이어집니다. ' +
-                ageKorean(a0) + '에서 ' + ageKorean(a1) + ' 살.';
+                ageKorean(a0) + ' 살에서 ' + ageKorean(a1) + ' 살.';
 
   /* 결과 본문(지금 한 줄)까지만 먼저 보여 주고, 바로 아래에서 한 번에 평가를 받는다.
      흔들리기 쉬운 두 가지·지켜 주는 한 가지·위로 문구는 평가 카드 아래(#curMore)에 이어 붙인다. */
