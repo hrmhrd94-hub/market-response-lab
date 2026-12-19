@@ -106,10 +106,15 @@ h1{font-size:33px;line-height:1.26;letter-spacing:-.02em;margin:32px 0 10px}
   font-size:14px;line-height:1.65;letter-spacing:-.005em;color:var(--ink)}
 
 /* ── 2 ── */
-.dots{display:flex;gap:7px;margin:18px 0 14px}
-.dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--hair);background:transparent;transition:background .25s,border-color .25s}
-.dot.done{background:var(--ink);border-color:var(--ink)}
-.dot.cur{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--ink)}
+/* 진행 점: 보이는 점은 7px 그대로 두고, 누를 수 있는 영역만 24px 버튼으로 넓힌다 */
+.dots{display:flex;gap:0;margin:18px 0 14px -8px;padding-left:8px}
+.dot{width:24px;height:24px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;position:relative;cursor:default}
+.dot::before{content:"";display:block;width:7px;height:7px;border-radius:50%;border:1px solid var(--hair);background:transparent;transition:background .25s,border-color .25s;box-sizing:border-box}
+.dot.done::before{background:var(--ink);border-color:var(--ink)}
+.dot.cur::before{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--ink)}
+.dot.reach{cursor:pointer}
+.dot.reach::before{border-color:var(--muted)}
+.dot.reach:active::before{background:var(--ink);border-color:var(--ink)}
 .deck{overflow:hidden}
 .track{display:flex;transition:transform .44s cubic-bezier(.22,.75,.2,1)}
 .card{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;min-height:466px}
@@ -140,12 +145,18 @@ h1{font-size:33px;line-height:1.26;letter-spacing:-.02em;margin:32px 0 10px}
 .pair .txt{font-size:15.5px;line-height:1.58;font-weight:500;letter-spacing:-.01em}
 .pair .tn{display:block;font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:400;margin-bottom:1px}
 .answers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding-top:26px}
-.answers button{padding:15px 3px;border:1px solid var(--hair);border-radius:2px;font-size:13.5px;line-height:1.3}
+.answers button{padding:15px 3px;border:1px solid var(--hair);border-radius:2px;font-size:13.5px;line-height:1.3;position:relative}
 .answers button:active{background:var(--tint);border-color:var(--ink)}
+.answers button.sel{border-color:var(--ink);background:var(--tint);color:var(--ink);font-weight:700}
+.answers button.sel::after{content:"✓";position:absolute;top:4px;right:5px;font-size:10px;line-height:1;font-weight:700}
+/* 되돌아가기: 선택지 3개 바로 아래, 테두리와 48px 터치 영역을 갖춘 이전 단계 버튼 */
+.card-prev{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:14px;padding:12px 14px;border:1px solid var(--ink);border-radius:2px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em}
+.card-prev:active{background:var(--tint)}
+.card-prev[hidden]{display:none}
 .deck-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;min-height:44px}
 /* Step 2 첫 화면: 안내는 두 줄, 카드 1의 두 흐름과 선택 버튼이 한 화면에 들어오도록 밀도를 올린다 */
 .screen[data-step="2"] .why{margin-top:12px;padding:10px 12px;font-size:13.5px;line-height:1.55}
-.screen[data-step="2"] .dots{margin:14px 0 10px}
+.screen[data-step="2"] .dots{margin:14px 0 10px -8px}
 .screen[data-step="2"] .pairs{margin-top:18px;gap:10px}
 .screen[data-step="2"] .pair{padding:13px 14px 13px 12px}
 .screen[data-step="2"] .answers{padding-top:16px}
@@ -155,7 +166,7 @@ h1{font-size:33px;line-height:1.26;letter-spacing:-.02em;margin:32px 0 10px}
 /* 좁은 화면(360px대)에서도 두 흐름과 선택 버튼이 첫 화면에 들어오도록 한 단계 더 조이다 */
 @media (max-width:379px){
   .screen[data-step="2"] .why{margin-top:10px;padding:8px 11px;font-size:13px}
-  .screen[data-step="2"] .dots{margin:12px 0 8px}
+  .screen[data-step="2"] .dots{margin:12px 0 8px -8px}
   .screen[data-step="2"] .era .age{font-size:33px}
   .screen[data-step="2"] .pair{padding:11px 12px 11px 11px}
   .screen[data-step="2"] .pair .txt{font-size:14.5px;line-height:1.5}
@@ -652,8 +663,8 @@ table.famtab tr.rest td{background:var(--tint)}
     <p class="why"><span id="guideN">일곱 장</span> 중 기억에 가까운 쪽을 고르세요. 위가 A 흐름, 아래가 B 흐름입니다.</p>
     <div class="dots" id="dots"></div>
     <div class="deck"><div class="track" id="track"></div></div>
+    <button type="button" class="card-prev" id="cardBack" hidden disabled>← 이전 단계</button>
     <div class="deck-foot">
-      <button type="button" class="btn-ghost" id="cardBack">이전</button>
       <button type="button" class="sae-cta" data-bot-open="1" aria-controls="botPanel">사계에게 물어보기</button>
       <button type="button" class="btn-ghost" id="cardQuit">처음으로</button>
     </div>
@@ -2429,7 +2440,13 @@ function setBodyStep(n){
   }
 })();
 
-/* ─────────── 화면 전환 · 브라우저/WebView 뒤로가기 ─────────── */
+/* ─────────── 화면 전환 · 브라우저/WebView 뒤로가기 ───────────
+   history.state 모양
+     화면 이동:         { insaengStep:n }
+     Step 2 카드 이동:  { insaengStep:2, insaengCard:i }
+   휴대폰 물리 뒤로가기·브라우저 뒤로가기(popstate)는 이 상태를 그대로 읽어
+   직전 화면/직전 카드로 돌아간다. popstate 처리 중(suppress)에는
+   새 기록을 쏘지 않아 뒤로가기가 되돌아오는 루프가 생기지 않는다. */
 var HIST = (function(){
   var ok = false, suppress = false;
   try{
@@ -2438,14 +2455,21 @@ var HIST = (function(){
   }catch(e){ ok = false; }
   return {
     ok: ok,
-    push: function(n){
+    push: function(n, card){
       if (!ok || suppress) return;
-      try{ history.pushState({ insaengStep:n }, ''); }catch(e){}
+      var st = { insaengStep:n };
+      if (n === 2 && typeof card === 'number' && isFinite(card)) st.insaengCard = card;
+      try{ history.pushState(st, ''); }catch(e){}
+    },
+    card: function(i){
+      if (!ok || suppress) return;
+      try{ history.pushState({ insaengStep:2, insaengCard:i }, ''); }catch(e){}
     },
     replace: function(n){
       if (!ok) return;
       try{ history.replaceState({ insaengStep:n }, ''); }catch(e){}
     },
+    busy: function(){ return suppress; },
     onPop: function(fn){
       if (!ok) return;
       try{
@@ -2453,7 +2477,7 @@ var HIST = (function(){
           var st = ev && ev.state;
           var n = (st && st.insaengStep) ? st.insaengStep : 1;
           suppress = true;
-          try{ fn(n); } finally { suppress = false; }
+          try{ fn(n, st); } finally { suppress = false; }
         });
       }catch(e){}
     }
@@ -2466,7 +2490,7 @@ function setStep(n){
   var scr = document.querySelectorAll('.screen');
   for (var i = 0; i < scr.length; i++) scr[i].classList.toggle('on', scr[i].getAttribute('data-step') === String(n));
   window.scrollTo(0, 0);
-  if (prev !== n) HIST.push(n);
+  if (prev !== n) HIST.push(n, n === 2 ? state.card : undefined);
   markStep(n);
   setBodyStep(n);
   paintGuide();
@@ -2733,11 +2757,13 @@ var elDots = document.getElementById('dots');
 var elCount = document.getElementById('cardCount');
 var deckCards = [];
 var cardShownAt = 0, cardShownI = -1;
+var cardMax = 0;   /* 이번 판별에서 도달한 가장 먼 카드 인덱스 (진행 점 이동 범위) */
 var fbMeta = {}, fbReopen = {};
 
 function buildDeck(){
   var c = computeNow(); if (!c) return;
   deckCards = c.cards;
+  cardMax = 0;
   var html = '';
   for (var i = 0; i < c.cards.length; i++){
     var k = c.cards[i];
@@ -2762,9 +2788,9 @@ function buildDeck(){
         '<div class="pair b"><span class="tag">B 흐름</span><span class="txt"><span class="tn">' + esc(tb.n) + ' · ' + esc(termNick(k.ib)) + '</span>' + esc(tb.feel) + '</span></div>' +
       '</div>' +
       '<div class="answers">' +
-        '<button type="button" data-ans="A">위쪽 느낌이었다</button>' +
-        '<button type="button" data-ans="B">아래쪽 느낌이었다</button>' +
-        '<button type="button" data-ans="U">잘 모르겠다</button>' +
+        '<button type="button" data-ans="A" aria-pressed="false">위쪽 느낌이었다</button>' +
+        '<button type="button" data-ans="B" aria-pressed="false">아래쪽 느낌이었다</button>' +
+        '<button type="button" data-ans="U" aria-pressed="false">잘 모르겠다</button>' +
       '</div>' +
     '</article>';
   }
@@ -2774,16 +2800,36 @@ function buildDeck(){
   for (var j = 0; j < arts.length; j++) arts[j].style.flex = '0 0 ' + (100 / c.cards.length) + '%';
 
   var dots = '';
-  for (var d = 0; d < c.cards.length; d++) dots += '<span class="dot" data-d="' + d + '"></span>';
+  for (var d = 0; d < c.cards.length; d++) dots += '<button type="button" class="dot" data-d="' + d + '" aria-label="' + (d + 1) + '장 질문으로 이동" aria-disabled="true"></button>';
   elDots.innerHTML = dots;
   var skipEl = document.getElementById('skipDeck');
   if (skipEl) skipEl.hidden = !(c.ageGroup === 'teen' || c.cards.length < 7);
   cardShownI = -1;
 }
 
+/* 누를 수 있는 진행 점의 끝: 지금까지 도달한 최고 카드(또는 답을 남긴 카드)까지 */
+function cardReachMax(){
+  var m = Math.max(cardMax || 0, state.card || 0);
+  for (var q = 0; q < state.ans.length; q++){ if (state.ans[q] && q > m) m = q; }
+  return m;
+}
+/* 지나온 카드에 남긴 답을 버튼에 표시한다 */
+function paintCardChoice(i){
+  var cards = elTrack.querySelectorAll('.card');
+  if (!cards[i]) return;
+  var bs = cards[i].querySelectorAll('button[data-ans]');
+  var sel = state.ans[i] || '';
+  for (var a = 0; a < bs.length; a++){
+    var on = bs[a].getAttribute('data-ans') === sel;
+    bs[a].classList.toggle('sel', on);
+    bs[a].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+
 function goCard(i){
   var total = deckCards.length || 7;
   var next = Math.min(Math.max(0, i), total - 1);
+  var prevCard = state.card;
   var t = Date.now();
   if (cardShownI >= 0 && next !== cardShownI && !state.ans[cardShownI]){
     var away = cardShownI;
@@ -2792,20 +2838,47 @@ function goCard(i){
     EV.log('card_exit', { card:away, n:away + 1, dwell_ms:spent });
   }
   state.card = next;
+  if (next > cardMax) cardMax = next;
   elTrack.style.transform = 'translateX(' + (-state.card * (100 / total)) + '%)';
   elCount.textContent = (state.card + 1) + ' / ' + total;
+  var reachMax = cardReachMax();
   var ds = elDots.querySelectorAll('.dot');
   for (var k = 0; k < ds.length; k++){
+    var reach = (k <= reachMax);
     ds[k].classList.toggle('done', !!state.ans[k]);
     ds[k].classList.toggle('cur', k === state.card);
+    ds[k].classList.toggle('reach', reach && k !== state.card);
+    ds[k].setAttribute('aria-disabled', reach ? 'false' : 'true');
   }
-  document.getElementById('cardBack').style.visibility = state.card === 0 ? 'hidden' : 'visible';
+  var backEl = document.getElementById('cardBack');
+  if (backEl){
+    var atFirst = (state.card === 0);
+    backEl.hidden = atFirst;
+    backEl.disabled = atFirst;
+  }
+  paintCardChoice(next);
   cardShownI = next;
   cardShownAt = t;
   cardTouch(next, function(r){ r.views = (r.views || 0) + 1; if (!r.first_at) r.first_at = nowIso(); });
   EV.log('card_view', { card:next, n:next + 1, of:total, choice:(state.ans[next] || null) });
+  /* Step 2에서 카드를 옮길 때만 기록을 하나 쌓는다(setStep 전환·popstate 복원 중에는 쌓지 않음) */
+  if (state.step === 2 && next !== prevCard && !HIST.busy()) HIST.card(next);
   paintGuide();
 }
+
+/* 진행 점 터치 → 이미 도달한 단계 질문으로 바로 이동해 답을 다시 고른다 */
+elDots.addEventListener('click', function(ev){
+  var b = (ev && ev.target && ev.target.closest) ? ev.target.closest('.dot') : null;
+  if (!b || !deckCards.length) return;
+  var i = parseInt(b.getAttribute('data-d'), 10);
+  if (!(i >= 0) || i >= deckCards.length) return;
+  if (i === state.card) return;
+  if (i > cardReachMax()) return;   /* 아직 도달하지 않은 단계는 열지 않는다 */
+  var from = state.card;
+  cardTouch(from, function(r){ if (i < from) r.backs = (r.backs || 0) + 1; });
+  EV.log('card_jump', { from:from, to:i });
+  goCard(i);
+});
 
 elTrack.addEventListener('click', function(ev){
   var b = ev.target.closest('button[data-ans]'); if (!b) return;
@@ -2815,6 +2888,7 @@ elTrack.addEventListener('click', function(ev){
   var prev = state.ans[i];
   var spent = (cardShownI === i) ? Math.max(0, Date.now() - cardShownAt) : 0;
   saveAnswer(i, choice);
+  paintCardChoice(i);
   var rec = cardTouch(i, function(r){
     if (prev && prev !== choice) r.changes = (r.changes || 0) + 1;
     r.choice = choice;
@@ -4591,7 +4665,18 @@ paintStep1();
 initFeedback();
 initLog();
 HIST.replace(1);
-HIST.onPop(function(n){ setStep(n); });
+HIST.onPop(function(n, st){
+  if (n === 2){
+    /* 카드 기록(insaengCard)이 있으면 그 카드로, 없으면 첫 카드로 돌아간다 */
+    if (!deckCards.length){ try{ buildDeck(); }catch(e){} }
+    if (!deckCards.length){ setStep(1); return; }
+    var idx = (st && typeof st.insaengCard === 'number' && isFinite(st.insaengCard)) ? st.insaengCard : 0;
+    if (state.step !== 2){ setStep(2); goCard(idx); }
+    else if (state.card !== idx){ goCard(idx); }
+  } else {
+    setStep(n);
+  }
+});
 </script>
 </body>
 </html>
