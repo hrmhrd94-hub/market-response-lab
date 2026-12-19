@@ -643,7 +643,7 @@ table.famtab tr.rest td{background:var(--tint)}
 .mbox[aria-pressed=true]{border-color:var(--ink);background:var(--tint)}
 .mbox.last{grid-column:1 / -1}
 @media (max-width:359px){ .mbox .mt{font-size:14.5px} .ytabs button{font-size:12px} }
-/* ── 결과 요약 헤더 · 상단 4개 퀵 메뉴 탭 ── */
+/* ── 결과 요약 헤더 · 상단 5개 퀵 메뉴 탭(지금 내 계절 · 타고난 나 · 2027 신년운세 · 오늘의 한 줄 · 고민별 풀이) ── */
 .reshead{margin-top:18px;padding:15px 2px 2px;border-top:1px solid var(--hair)}
 .rh-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .rh-who{font-size:13px;font-weight:600;letter-spacing:-.005em;color:var(--ink)}
@@ -657,10 +657,13 @@ table.famtab tr.rest td{background:var(--tint)}
 .rh-why>summary::after{content:"보기";margin-left:5px}
 .rh-why[open]>summary::after{content:"접기"}
 .rh-why .sub{font-size:13px;line-height:1.62;color:var(--muted);margin-top:4px}
-.qtabs{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 0;padding:8px 0 9px;background:var(--paper);border-bottom:1px solid var(--hair)}
-.qtab{min-height:46px;padding:7px 1px;border:1px solid var(--hair);border-radius:10px;font-size:11.5px;line-height:1.25;letter-spacing:-.03em;font-weight:500;color:var(--muted);background:var(--card);display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+/* 상단 5개 퀵 메뉴 탭: 좁은 화면에서 3+2 두 줄로 고르게 펴고, 터치 높이 42px, sticky는 여백을 줄여 컴팩트하게 */
+.qtabs{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 0;padding:5px 0 6px;background:var(--paper);border-bottom:1px solid var(--hair)}
+.qtab{flex:1 1 calc((100% - 8px)/3);min-width:0;min-height:42px;padding:5px 2px;border:1px solid var(--hair);border-radius:10px;font-size:12px;line-height:1.2;letter-spacing:-.04em;font-weight:500;color:var(--muted);background:var(--card);display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
 .qtab[aria-selected="true"],.qtab.on{border-color:var(--ink);background:var(--ink);color:var(--paper);font-weight:600}
 .qtab:active{opacity:.86}
+@media (max-width:359px){ .qtabs{gap:3px} .qtab{flex-basis:calc((100% - 6px)/3);font-size:11px;letter-spacing:-.05em} }
+#quickTabs,#whoBlk,#bigBlk,#nowBlk,#yearKeyBlk,#todayBlk,#topicPick,#famBlk{scroll-margin-top:104px}
 .qpanel{display:none}
 .qpanel.on{display:block}
 .qpanel[hidden]{display:none}
@@ -813,9 +816,10 @@ table.famtab tr.rest td{background:var(--tint)}
       </details>
     </header>
 
-    <!-- 상단 4개 퀵 메뉴 탭: 첫 화면 안에 한눈에 들어오게 -->
+    <!-- 상단 5개 퀵 메뉴 탭: 지금 내 계절 · 타고난 나 · 2027 신년운세 · 오늘의 한 줄 · 고민별 풀이 -->
     <nav class="qtabs" id="quickTabs" role="tablist" aria-label="결과 메뉴">
       <button type="button" class="qtab on" role="tab" id="qtabSeason" data-qtab="season" aria-selected="true" aria-controls="qpanelSeason">지금 내 계절</button>
+      <button type="button" class="qtab" role="tab" id="qtabWho" data-qtab="who" aria-selected="false" aria-controls="qpanelWho">타고난 나</button>
       <button type="button" class="qtab" role="tab" id="qtabYear" data-qtab="year" aria-selected="false" aria-controls="qpanelYear" aria-label="2027 신년운세">2027 신년운세</button>
       <button type="button" class="qtab" role="tab" id="qtabToday" data-qtab="today" aria-selected="false" aria-controls="qpanelToday">오늘의 한 줄</button>
       <button type="button" class="qtab" role="tab" id="qtabTopics" data-qtab="topics" aria-selected="false" aria-controls="qpanelTopics">고민별 풀이</button>
@@ -823,35 +827,6 @@ table.famtab tr.rest td{background:var(--tint)}
 
     <!-- 탭 1: 지금 내 계절 -->
     <div class="qpanel on" id="qpanelSeason" data-qpanel="season" role="tabpanel" aria-labelledby="qtabSeason">
-      <section class="blk whoblk" id="whoBlk" aria-label="나는 어떤 사람인가">
-        <p class="kicker">나는 어떤 사람인가</p>
-        <h2 id="whoHead"></h2>
-        <div class="who-five">
-          <div class="who-sec" id="whoTalent">
-            <h3 class="who-h"><span class="who-n">1</span>타고난 기질</h3>
-            <p class="who-trait" id="whoTrait"></p>
-            <div class="who-lines" id="whoTalentExtra"></div>
-          </div>
-          <div class="who-sec" id="whoWork">
-            <h3 class="who-h"><span class="who-n">2</span>어울리는 직업·일</h3>
-            <div class="who-fit" id="whoFit"></div>
-          </div>
-          <div class="who-sec" id="whoMoney">
-            <h3 class="who-h"><span class="who-n">3</span>타고난 재물운</h3>
-            <div class="who-lines" id="whoMoneyBody"></div>
-          </div>
-          <div class="who-sec" id="whoLove">
-            <h3 class="who-h"><span class="who-n">4</span>연애·대인관계운</h3>
-            <div class="who-lines" id="whoLoveBody"></div>
-          </div>
-          <div class="who-sec" id="whoSamjae">
-            <h3 class="who-h"><span class="who-n">5</span>삼재·조심할 시기</h3>
-            <div class="who-lines" id="whoSamjaeBody"></div>
-          </div>
-        </div>
-        <p class="tbl-note" id="whoNote">생년월일의 해·달·일 여섯 글자와 태어난 계절로 읽은 다섯 가지 결이에요. 태어난 시각을 몰라도 여섯 글자로 풀었고, 같은 날 태어나도 지나온 경험에 따라 다르게 드러날 수 있어요.</p>
-      </section>
-
     <section class="blk elderblk" id="bigBlk" aria-label="큰 계절로 한눈에 보기" hidden></section>
 
       <div id="nowBlk">
@@ -895,7 +870,40 @@ table.famtab tr.rest td{background:var(--tint)}
     <section class="blk" id="cmpBlk"></section>
     </div>
 
-    <!-- 탭 2: 2027 신년운세 -->
+    <!-- 탭 2: 타고난 나 — 나는 어떤 사람인가 5가지 전용 메뉴 -->
+    <div class="qpanel" id="qpanelWho" data-qpanel="who" role="tabpanel" aria-labelledby="qtabWho" hidden>
+      <section class="blk whoblk" id="whoBlk" aria-label="나는 어떤 사람인가">
+        <p class="kicker">나는 어떤 사람인가</p>
+        <h2 id="whoHead"></h2>
+        <div class="who-five">
+          <div class="who-sec" id="whoTalent">
+            <h3 class="who-h"><span class="who-n">1</span>타고난 기질</h3>
+            <p class="who-trait" id="whoTrait"></p>
+            <div class="who-lines" id="whoTalentExtra"></div>
+          </div>
+          <div class="who-sec" id="whoWork">
+            <h3 class="who-h"><span class="who-n">2</span>어울리는 직업·일</h3>
+            <div class="who-fit" id="whoFit"></div>
+          </div>
+          <div class="who-sec" id="whoMoney">
+            <h3 class="who-h"><span class="who-n">3</span>타고난 재물운</h3>
+            <div class="who-lines" id="whoMoneyBody"></div>
+          </div>
+          <div class="who-sec" id="whoLove">
+            <h3 class="who-h"><span class="who-n">4</span>연애·대인관계운</h3>
+            <div class="who-lines" id="whoLoveBody"></div>
+          </div>
+          <div class="who-sec" id="whoSamjae">
+            <h3 class="who-h"><span class="who-n">5</span>삼재·조심할 시기</h3>
+            <div class="who-lines" id="whoSamjaeBody"></div>
+          </div>
+        </div>
+        <p class="tbl-note" id="whoNote">생년월일의 해·달·일 여섯 글자와 태어난 계절로 읽은 다섯 가지 결이에요. 태어난 시각을 몰라도 여섯 글자로 풀었고, 같은 날 태어나도 지나온 경험에 따라 다르게 드러날 수 있어요.</p>
+      </section>
+
+    </div>
+
+    <!-- 탭 3: 2027 신년운세 -->
     <div class="qpanel" id="qpanelYear" data-qpanel="year" role="tabpanel" aria-labelledby="qtabYear" hidden>
       <section class="blk yearkey" id="yearKeyBlk" aria-label="2027년 올해 잡을 것과 조심할 것">
         <p class="kicker">2027 신년운세 · 올해 꼭 챙길 것</p>
@@ -914,7 +922,7 @@ table.famtab tr.rest td{background:var(--tint)}
     </section>
     </div>
 
-    <!-- 탭 3: 오늘의 한 줄 -->
+    <!-- 탭 4: 오늘의 한 줄 -->
     <div class="qpanel" id="qpanelToday" data-qpanel="today" role="tabpanel" aria-labelledby="qtabToday" hidden>
     <section class="blk todayblk" id="todayBlk" aria-label="오늘의 계절 한 줄">
       <p class="kicker">오늘의 계절 한 줄</p>
@@ -931,7 +939,7 @@ table.famtab tr.rest td{background:var(--tint)}
       </section>
     </div>
 
-    <!-- 탭 4: 고민별 풀이 -->
+    <!-- 탭 5: 고민별 풀이 -->
     <div class="qpanel" id="qpanelTopics" data-qpanel="topics" role="tabpanel" aria-labelledby="qtabTopics" hidden>
     <section class="blk tpick" id="topicPick">
       <p class="kicker">지금 가장 궁금한 것은?</p>
@@ -1029,6 +1037,7 @@ table.famtab tr.rest td{background:var(--tint)}
       <h2>여기서 끝이 아니라, 궁금한 것부터 눌러 보세요</h2>
       <div class="mgrid" id="moreGrid">
         <button type="button" class="mbox wide" data-act="year:2027"><span class="mk">새해 첫 풀이</span><span class="mt">2027 신년운세</span><span class="ms">그 해 내 계절을 네 부분으로</span></button>
+        <button type="button" class="mbox wide" data-act="who"><span class="mk">타고난 나 5가지</span><span class="mt">타고난 나</span><span class="ms">타고난 기질 · 어울리는 직업·일 · 재물운 · 연애·대인관계 · 삼재</span></button>
         <button type="button" class="mbox" data-act="today"><span class="mk">매일 바뀜</span><span class="mt">오늘의 계절 한 줄</span></button>
         <button type="button" class="mbox" data-act="span60"><span class="mk">한 번에 보기</span><span class="mt">평생 60년 흐름</span></button>
         <button type="button" class="mbox" data-act="year:2026"><span class="mk">지난해</span><span class="mt">다시 보는 2026년</span></button>
@@ -3842,8 +3851,8 @@ function markMore(act){
   var bs = g.querySelectorAll('button[data-act]');
   for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-act') === act ? 'true' : 'false');
 }
-/* 상단 4개 퀵 메뉴 탭 전환: 지금 내 계절 · 2027 신년운세 · 오늘의 한 줄 · 고민별 풀이 */
-var QTAB_PANEL = { season:'qpanelSeason', year:'qpanelYear', today:'qpanelToday', topics:'qpanelTopics' };
+/* 상단 5개 퀵 메뉴 탭 전환: 지금 내 계절 · 타고난 나 · 2027 신년운세 · 오늘의 한 줄 · 고민별 풀이 */
+var QTAB_PANEL = { season:'qpanelSeason', who:'qpanelWho', year:'qpanelYear', today:'qpanelToday', topics:'qpanelTopics' };
 function setQTab(name, via){
   if (!QTAB_PANEL[name]) name = 'season';
   var prev = state.qtab || 'season';
@@ -3857,7 +3866,7 @@ function setQTab(name, via){
       bs[i].classList.toggle('on', on);
     }
   }
-  var keys = ['season', 'year', 'today', 'topics'];
+  var keys = ['season', 'who', 'year', 'today', 'topics'];
   for (var k = 0; k < keys.length; k++){
     var p = document.getElementById(QTAB_PANEL[keys[k]]);
     if (!p) continue;
@@ -3880,7 +3889,11 @@ function openYear(y){
 }
 function moreAct(act){
   if (!act) return;
-  if (act === 'today'){
+  if (act === 'who'){
+    setQTab('who', 'more');
+    markMore('who');
+    scrollToEl(document.getElementById('whoBlk'));
+  } else if (act === 'today'){
     setQTab('today', 'more');
     if (lastCompute) paintToday(lastCompute, state.flow);
     markMore('today');
