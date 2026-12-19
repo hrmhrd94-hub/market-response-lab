@@ -713,6 +713,34 @@ table.famtab tr.rest td{background:var(--tint)}
 .blk.saeask{margin-top:36px}
 .saeask-b{margin-top:16px}
 .common{display:block}
+/* ── 약속 3줄(Step 1 첫 화면) ── */
+.promise{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 7px;margin:2px 0 16px;padding:10px 10px;
+  border:1px solid var(--ink);border-radius:2px;background:var(--warmbg);font-size:13.5px;line-height:1.45;
+  font-weight:700;letter-spacing:-.02em;color:var(--ink);text-align:center}
+.promise b{font-weight:700;white-space:nowrap}
+.promise .pd{color:var(--warmink);font-weight:700}
+@media (max-width:379px){ .promise{font-size:12.5px;gap:2px 6px;padding:9px 8px} }
+/* ── 결과 첫 화면(지금 내 계절) 상단: 오늘의 한 줄 ── */
+.qpanel>.todaystrip:first-child{margin-top:16px}
+.todaystrip{display:block;width:100%;text-align:left;padding:13px 15px 12px;border:1px solid var(--ink);border-radius:2px;
+  background:var(--warmbg);min-height:44px}
+.todaystrip:active{opacity:.86}
+.ts-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ts-top b{font-size:11.5px;letter-spacing:.1em;color:var(--warmink);font-weight:700}
+.ts-date{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ts-line{display:block;margin-top:4px;font-size:15.5px;line-height:1.55;font-weight:600;letter-spacing:-.012em;color:var(--ink)}
+.ts-go{display:block;margin-top:6px;font-size:12px;line-height:1.4;color:var(--warmink);font-weight:600}
+/* ── 결과 하단: 일관성 증명 ── */
+.blk.proofblk{margin-top:36px;padding:18px 16px 16px;border:1px solid var(--ink);border-radius:2px;background:var(--card)}
+.proofblk .kicker{color:var(--warmink);font-weight:600}
+.proofblk h2{font-size:21px;line-height:1.42}
+.proof-ver{display:inline-block;margin-top:10px;padding:4px 9px;border:1px solid var(--hair);border-radius:2px;background:var(--tint);
+  font-size:12.5px;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums}
+.proof-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.proof-b{min-height:46px;padding:12px 6px;border:1px solid var(--ink);border-radius:2px;background:var(--card);
+  font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.proof-b:first-child{background:var(--ink);color:var(--paper)}
+.proof-b:active{opacity:.86}
 </style>
 </head>
 <body>
@@ -722,6 +750,7 @@ table.famtab tr.rest td{background:var(--tint)}
   <section class="screen on" data-step="1">
     <div class="top"><span>내 인생의 봄 · 여름 · 가을 · 겨울</span><span class="num" id="todayTop">2026.12</span></div>
     <h1>인생사계</h1>
+    <p class="promise" id="promise3" aria-label="회원가입 없음 · 광고 없음 · 태어난 시간 몰라도 됩니다"><b>회원가입 없음</b><span class="pd" aria-hidden="true">·</span><b>광고 없음</b><span class="pd" aria-hidden="true">·</span><b>태어난 시간 몰라도 됩니다</b></p>
     <div class="guide" id="guide1">
       <button type="button" class="guide-face" data-bot-open="1" aria-label="사계에게 물어보기" aria-controls="botPanel" aria-expanded="false"><svg class="sae" viewBox="0 0 64 64"><path d="M32.6 16.5c-.6-4.6.6-8 3.4-10.5 2.6 2.6 3.4 5.8 2.6 9.3" fill="none" stroke="var(--spring)" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 6.2c3.6.2 6.2 2.4 6.4 5.8-3.6.6-6.4-1.8-6.4-5.8Z" fill="var(--spring)"/><circle cx="32" cy="35" r="20.5" fill="var(--sae)" stroke="var(--ink)" stroke-width="2"/><circle cx="25.2" cy="33" r="2.2" fill="var(--ink)"/><circle cx="38.8" cy="33" r="2.2" fill="var(--ink)"/><ellipse cx="20.8" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><ellipse cx="43.2" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><path d="M28.6 38.4c1.8 2.2 5 2.2 6.8 0" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><circle cx="23.4" cy="47.4" r="1.9" fill="var(--spring)"/><circle cx="29.1" cy="47.4" r="1.9" fill="var(--summer)"/><circle cx="34.9" cy="47.4" r="1.9" fill="var(--autumn)"/><circle cx="40.6" cy="47.4" r="1.9" fill="var(--winter)"/></svg></button>
       <div class="sae-say"><p id="guideSay1">안녕! 나는 사계야. 생일만 알려주면 네 인생이 지금 어느 계절인지 같이 찾아줄게.</p><button type="button" class="sae-cta" data-bot-open="1" aria-controls="botPanel">사계에게 물어보기</button></div>
@@ -827,6 +856,11 @@ table.famtab tr.rest td{background:var(--tint)}
 
     <!-- 탭 1: 지금 내 계절 -->
     <div class="qpanel on" id="qpanelSeason" data-qpanel="season" role="tabpanel" aria-labelledby="qtabSeason">
+    <button type="button" class="todaystrip" id="todayStrip" aria-controls="qpanelToday">
+      <span class="ts-top"><b>오늘의 한 줄</b><span class="ts-date" id="todayStripDate"></span></span>
+      <span class="ts-line" id="todayStripLine"></span>
+      <span class="ts-go">오늘의 세 줄 더 보기 →</span>
+    </button>
     <section class="blk elderblk" id="bigBlk" aria-label="큰 계절로 한눈에 보기" hidden></section>
 
       <div id="nowBlk">
@@ -1049,6 +1083,20 @@ table.famtab tr.rest td{background:var(--tint)}
         <button type="button" class="mbox last" data-act="fam"><span class="mk">둘을 나란히</span><span class="mt">가족·연인 케미</span></button>
       </div>
       <p class="tbl-note">광고도 팝업도 없습니다. 누른 것만 열리고, 보신 곳에서 다시 돌아올 수 있습니다.</p>
+    </section>
+
+    <section class="blk proofblk" id="proofBlk" aria-label="일관성 증명">
+      <p class="kicker">일관성 증명</p>
+      <h2>같은 생년월일이면 언제든 같은 문장으로 다시 열립니다</h2>
+      <p class="proof-ver" id="proofVer">계산 v0.1 · 해석 v0.1 · 프로토타입</p>
+      <p class="tbl-note">이 결과는 생년월일·태어난 시각·지나온 일곱 시기에 대한 답만으로 계산합니다. 날짜가 바뀌면 ‘오늘의 한 줄’은 바뀌지만, 같은 생년월일과 같은 답이면 지금 내 계절을 풀어 드리는 문장은 그대로입니다.</p>
+      <div class="proof-btns">
+        <button type="button" class="proof-b" id="reopenBtn">다시 열기</button>
+        <button type="button" class="proof-b" id="copyLinkBtn">링크 복사</button>
+      </div>
+      <p class="share-msg" id="proofMsg" role="status"></p>
+      <p class="share-url" id="proofUrlBox" hidden></p>
+      <p class="tbl-note">링크에는 생년월일이 들어 있으니 나만 다시 열 때 쓰세요. 다른 사람에게 보낼 때는 위의 ‘가족·지인에게 보내기’를 눌러 주세요.</p>
     </section>
 
     <details class="basis" id="basis">
@@ -3323,6 +3371,7 @@ elStart.addEventListener('click', function(){
   }
   var cn = computeNow();
   var total = (cn && cn.cards) ? cn.cards.length : 0;
+  clearResultHash();
   if (total === 0){
     state.skip = true;
     buildResult(); setStep(3); return;
@@ -3779,6 +3828,25 @@ function paintToday(c, flow){
   var note = document.getElementById('todayNote');
   if (note) note.textContent = '오늘 날짜와 지금 ' + flowLabel(flow) + '의 절기를 함께 놓아 고른 세 줄입니다. 날짜가 바뀌면 내용도 바뀝니다.';
 }
+/* 결과 첫 화면(지금 내 계절 탭) 상단의 ‘오늘의 한 줄’ 1문장 — 누르면 오늘의 한 줄 탭으로 간다 */
+function paintTodayStrip(c, flow){
+  var lineEl = document.getElementById('todayStripLine');
+  if (!lineEl) return;
+  if (!c){ lineEl.textContent = ''; return; }
+  var x = todayLines(c, flow);
+  var dateEl = document.getElementById('todayStripDate');
+  if (dateEl) dateEl.textContent = x.date.replace(/-/g, '.');
+  lineEl.textContent = x.cond;
+  var strip = document.getElementById('todayStrip');
+  if (strip) strip.setAttribute('aria-label', '오늘의 한 줄: ' + x.cond + ' — 눌러서 오늘의 세 줄 보기');
+}
+function openTodayTab(via){
+  if (!lastCompute) return;
+  setQTab('today', via || 'strip');
+  paintToday(lastCompute, state.flow);
+  scrollToEl(document.getElementById('todayBlk'));
+  EV.log('today_strip_open', { flow:state.flow, via:via || 'strip' });
+}
 
 /* ─────────── 해마다 보는 내 계절 (2026 · 2027 · 2028) ─────────── */
 function axisOfFlow(c, flow){ return (flow === 'A') ? c.axisA : c.axisB; }
@@ -3944,6 +4012,8 @@ function moreAct(act){
     if (!b) return;
     setQTab(b.getAttribute('data-qtab'), 'tap');
   });
+  var ts = document.getElementById('todayStrip');
+  if (ts) ts.addEventListener('click', function(){ openTodayTab('strip'); });
   var sp = document.getElementById('spanEntry');
   if (sp) sp.addEventListener('click', function(ev){
     var b = ev.target.closest('button[data-span]');
@@ -4200,6 +4270,7 @@ function paintAll(c){
   paintResHead(c);
   paintWho(c);
   paintToday(c, state.flow);
+  paintTodayStrip(c, state.flow);
   paintBigSeason(c, state.flow);
   paintTopicRec(c, state.flow);
   paintShareQuick(c, state.flow);
@@ -4694,12 +4765,13 @@ document.getElementById('paidBack').addEventListener('click', function(){
   EV.log('paywall_back', null);
   setStep(3);
 });
-document.getElementById('resBack').addEventListener('click', function(){ state.skip = false; trackResultReset(); buildDeck(); goCard(0); setStep(2); });
-document.getElementById('resHome').addEventListener('click', function(){ state.skip = false; setStep(1); });
+document.getElementById('resBack').addEventListener('click', function(){ state.skip = false; clearResultHash(); trackResultReset(); buildDeck(); goCard(0); setStep(2); });
+document.getElementById('resHome').addEventListener('click', function(){ state.skip = false; clearResultHash(); setStep(1); });
 
 /* ─────────── 다음 계절 예고 · 공유 카드 · 가족·연인 나란히 보기 ─────────── */
 var SHARE_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/';
 var SHARE_TITLE = '인생사계';
+var CARD_QUESTION = '2027년, 내 계절은 어디쯤일까요?';
 var lastCardUrl = null;
 var famShown = false;
 var fam = { rel:'', sex:'male', cal:'solar', leap:false, flow:'A', birthRaw:'' };
@@ -4753,7 +4825,8 @@ function canvasWrapLines(g, text, maxW){
   return lines;
 }
 
-/* 1080×1350 세로 요약 카드. 생년월일·시각·성별·이름은 넣지 않는다. */
+/* 1080×1350 세로 요약 카드. 생년월일·시각·성별·이름은 넣지 않는다.
+   질문형 제목(CARD_QUESTION)과 계절 별명(TERM_NICKS)을 카드 위쪽에 선명하게 고정한다. */
 function drawShareCard(c, flow){
   var cv = document.getElementById('shareCanvas');
   if (!cv || typeof cv.getContext !== 'function') return null;
@@ -4765,6 +4838,7 @@ function drawShareCard(c, flow){
   var cols = ['#93A88B', '#C08A62', '#9A7350', '#7E8C97'];
   var gidx = grpOf(x.idx);
   var ink = '#1C1A17', muted = '#6B655C', hair = 'rgba(28,26,23,.22)', tint = 'rgba(28,26,23,.045)';
+  var warm = '#8A5632', warmbg = 'rgba(192,138,98,.14)';
   var serif = '"Hahmlet","Noto Serif KR","Noto Serif CJK KR",Georgia,serif';
   var sans = '"Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
 
@@ -4775,23 +4849,28 @@ function drawShareCard(c, flow){
 
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   g.fillStyle = ink;
-  g.font = '600 54px ' + serif;
-  g.fillText('인생사계', 104, 168);
+  g.font = '600 50px ' + serif;
+  g.fillText('인생사계', 104, 158);
   g.fillStyle = muted;
-  g.font = '400 27px ' + sans;
-  g.fillText('내 인생의 봄 · 여름 · 가을 · 겨울', 104, 216);
+  g.font = '400 25px ' + sans;
+  g.fillText('내 인생의 봄 · 여름 · 가을 · 겨울', 104, 200);
+
+  /* 질문형 제목: 카드 첫머리에 질문을 고정한다 */
+  g.fillStyle = warm;
+  g.font = '600 36px ' + serif;
+  g.fillText(CARD_QUESTION, 104, 262);
 
   for (var s = 0; s < 4; s++){
     var cx = 124 + s * 236;
-    g.beginPath(); g.arc(cx, 330, 20, 0, Math.PI * 2);
+    g.beginPath(); g.arc(cx, 334, 20, 0, Math.PI * 2);
     g.fillStyle = cols[s]; g.globalAlpha = (s === gidx ? 1 : 0.32); g.fill(); g.globalAlpha = 1;
     if (s === gidx){
-      g.beginPath(); g.arc(cx, 330, 30, 0, Math.PI * 2);
+      g.beginPath(); g.arc(cx, 334, 30, 0, Math.PI * 2);
       g.strokeStyle = cols[s]; g.lineWidth = 3; g.stroke();
     }
     g.fillStyle = (s === gidx ? ink : muted);
     g.font = (s === gidx ? '600 34px ' : '400 30px ') + sans;
-    g.fillText(GRP[s], cx + 46, 342);
+    g.fillText(GRP[s], cx + 46, 346);
   }
   g.strokeStyle = hair; g.lineWidth = 2;
   g.beginPath(); g.moveTo(104, 412); g.lineTo(W - 104, 412); g.stroke();
@@ -4800,18 +4879,31 @@ function drawShareCard(c, flow){
   g.fillText('지금, 나의 계절', 104, 482);
   g.fillStyle = ink; g.font = '600 96px ' + serif;
   g.fillText(x.term, 104, 592);
-  g.fillStyle = '#8A5632'; g.font = '600 40px ' + serif;
-  g.fillText('‘' + x.nick + '’', 104, 660);
+
+  /* 계절 별명(TERM_NICKS)을 강조 띠에 크게 고정한다. 길면 띠 안에 들어오게 글자 크기를 줄인다. */
+  g.fillStyle = warmbg;
+  g.fillRect(104, 614, W - 208, 84);
+  g.fillStyle = warm;
+  g.fillRect(104, 614, 5, 84);
+  var nickTxt = '‘' + x.nick + '’';
+  var nfs = 44;
+  g.font = '600 ' + nfs + 'px ' + serif;
+  while (nfs > 24 && g.measureText(nickTxt).width > W - 252){
+    nfs -= 2;
+    g.font = '600 ' + nfs + 'px ' + serif;
+  }
+  g.fillStyle = warm;
+  g.fillText(nickTxt, 128, 614 + (84 + nfs * 0.72) / 2);
   g.fillStyle = muted; g.font = '400 28px ' + sans;
-  g.fillText(x.season + '의 ' + x.ord, 104, 706);
+  g.fillText(x.season + '의 ' + x.ord, 104, 736);
 
   g.fillStyle = tint;
-  g.fillRect(104, 754, W - 208, 272);
+  g.fillRect(104, 766, W - 208, 260);
   g.fillStyle = muted; g.font = '600 24px ' + sans;
-  g.fillText('지금 한 줄', 140, 806);
+  g.fillText('지금 한 줄', 140, 814);
   g.fillStyle = ink; g.font = '500 35px ' + sans;
   var lines = canvasWrapLines(g, x.line, W - 280);
-  for (var li = 0; li < lines.length && li < 3; li++) g.fillText(lines[li], 140, 868 + li * 50);
+  for (var li = 0; li < lines.length && li < 3; li++) g.fillText(lines[li], 140, 874 + li * 50);
 
   g.strokeStyle = hair; g.lineWidth = 2;
   g.beginPath(); g.moveTo(104, 1064); g.lineTo(W - 104, 1064); g.stroke();
@@ -4917,6 +5009,141 @@ function shareTestLink(){
   }
   showShareUrl('아래 링크를 길게 눌러 복사해 보내 주세요.');
 }
+
+/* ─────────── 일관성 증명: 같은 생년월일·같은 버전이면 같은 문장 ───────────
+   결과 본문은 생년월일·시각·성별·판별 답·흐름만으로 계산한다. 그 값을 링크(#r=)에 담아 두면
+   같은 버전에서 언제든 같은 문장으로 다시 열 수 있다. 링크 값은 서버로 보내지지 않는 주소 조각(#)에 담는다. */
+var RESULT_LINK_PREFIX = '#r=';
+function resultLinkPayload(){
+  if (!lastCompute || !state.birth) return null;
+  var ans = '', i, x;
+  for (i = 0; i < 7; i++){ x = state.ans[i]; ans += (x === 'A' || x === 'B' || x === 'U') ? x : '-'; }
+  return { b:state.birth, t:state.birthTime || '', s:state.sex === 'female' ? 'f' : 'm',
+           c:state.cal === 'lunar' ? 'l' : 's', l:state.leap ? 1 : 0, a:ans,
+           f:state.flow === 'A' ? 'A' : 'B', k:state.skip ? 1 : 0 };
+}
+function encodeResultLink(p){
+  p = p || resultLinkPayload();
+  if (!p) return '';
+  try{ return SHARE_URL + RESULT_LINK_PREFIX + encodeURIComponent(JSON.stringify(p)); }catch(e){ return ''; }
+}
+function parseResultLink(raw){
+  try{
+    var p = JSON.parse(decodeURIComponent(String(raw || '')));
+    if (!p || typeof p !== 'object' || typeof p.b !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(p.b)) return null;
+    return p;
+  }catch(e){ return null; }
+}
+function pageHashStr(){
+  try{
+    if (typeof location !== 'undefined' && location && typeof location.hash === 'string') return location.hash;
+    if (typeof window !== 'undefined' && window && window.location && typeof window.location.hash === 'string') return window.location.hash;
+  }catch(e){}
+  return '';
+}
+function resultLinkFromHash(){
+  var h = pageHashStr();
+  var i = h.indexOf(RESULT_LINK_PREFIX);
+  if (i < 0) return null;
+  return parseResultLink(h.slice(i + RESULT_LINK_PREFIX.length));
+}
+function clearResultHash(){
+  try{
+    if (!(pageHashStr().indexOf(RESULT_LINK_PREFIX) >= 0)) return;
+    if (typeof history !== 'undefined' && history && typeof history.replaceState === 'function' &&
+        typeof location !== 'undefined' && location){
+      history.replaceState(history.state || null, '', location.pathname + location.search);
+    }
+  }catch(e){}
+}
+function applyResultLinkState(p){
+  if (!p || typeof p.b !== 'string') return false;
+  var prev = { cal:state.cal, leap:state.leap, birth:state.birth, sex:state.sex, birthTime:state.birthTime,
+               ans:state.ans.slice(0), flow:state.flow, skip:state.skip };
+  state.cal = (p.c === 'l') ? 'lunar' : 'solar';
+  state.leap = !!p.l;
+  state.birth = normalizeBirthForMode(p.b) || '';
+  state.sex = (p.s === 'f' || p.s === 'female') ? 'female' : 'male';
+  state.birthTime = normalizeTime(p.t, true) || '';
+  var a = String(p.a || ''), i, ch;
+  for (i = 0; i < 7; i++){ ch = a.charAt(i); state.ans[i] = (ch === 'A' || ch === 'B' || ch === 'U') ? ch : null; }
+  state.flow = (p.f === 'A') ? 'A' : 'B';
+  state.skip = (p.k === 1 || p.k === true);
+  var ok = !!state.birth && validate() === '' && !!computeNow();
+  if (!ok){
+    state.cal = prev.cal; state.leap = prev.leap; state.birth = prev.birth; state.sex = prev.sex;
+    state.birthTime = prev.birthTime; state.ans = prev.ans; state.flow = prev.flow; state.skip = prev.skip;
+    return false;
+  }
+  try{
+    LS.setItem('ncos.cal', state.cal === 'lunar' ? 'lunar' : 'solar');
+    LS.setItem('ncos.leap', state.leap ? '1' : '0');
+    LS.setItem('ncos.birth', state.birth);
+    LS.setItem('ncos.sex', state.sex);
+    LS.setItem('ncos.birthtime', state.birthTime || '');
+    for (i = 0; i < 7; i++){
+      if (state.ans[i]) LS.setItem('ncos.answer.' + i, state.ans[i]);
+      else LS.removeItem('ncos.answer.' + i);
+    }
+  }catch(e){}
+  return true;
+}
+function showRestoredFromLink(p, via){
+  if (!p) return false;
+  state.skip = (p.k === 1 || p.k === true);
+  var want = (p.f === 'A') ? 'A' : 'B';
+  buildResult();
+  if (!lastCompute) return false;
+  if (!state.skip && state.flow !== want){
+    state.flow = want;
+    paintAll(lastCompute);
+    renderPaid(lastCompute);
+    paintGuide();
+  }
+  setStep(3);
+  EV.log(via === 'boot' ? 'result_link_open' : 'result_reopen', { flow:state.flow });
+  return true;
+}
+function setProofMsg(text, on){
+  var el = document.getElementById('proofMsg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('on', !!on);
+}
+function reopenResult(){
+  var p = resultLinkPayload();
+  if (!p || !applyResultLinkState(p)){ setProofMsg('다시 열 결과를 찾지 못했어요.'); return; }
+  paintStep1();
+  if (!showRestoredFromLink(p, 'reopen')){ setProofMsg('결과를 다시 열지 못했어요.'); return; }
+  setProofMsg('같은 생년월일과 같은 답으로 다시 계산했어요. 같은 문장 그대로 열렸습니다.', true);
+  scrollToEl(document.getElementById('resHead'));
+}
+function copyResultLink(){
+  var link = encodeResultLink();
+  if (!link){ setProofMsg('아직 복사할 결과 링크가 없어요.'); return; }
+  var box = document.getElementById('proofUrlBox');
+  if (box){ box.hidden = true; box.textContent = ''; }
+  EV.log('result_link_copy', { flow:state.flow });
+  var showBox = function(){
+    if (box){ box.hidden = false; box.textContent = link; }
+    setProofMsg('아래 링크를 길게 눌러 복사해 주세요. 링크에는 생년월일이 들어 있습니다.', false);
+  };
+  if (typeof navigator !== 'undefined' && navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+    try{
+      navigator.clipboard.writeText(link).then(function(){
+        setProofMsg('결과 다시 열기 링크를 복사했어요. 같은 생년월일·같은 버전이면 같은 문장으로 열립니다.', true);
+      }, function(){ showBox(); });
+      return;
+    }catch(e){}
+  }
+  showBox();
+}
+(function initProof(){
+  var rb = document.getElementById('reopenBtn');
+  if (rb) rb.addEventListener('click', reopenResult);
+  var cb = document.getElementById('copyLinkBtn');
+  if (cb) cb.addEventListener('click', copyResultLink);
+})();
 
 /* ── 가족·연인 흐름 나란히 보기 (상대 생년월일은 화면 계산에만 쓴다) ── */
 function parseFamBirth(raw, cal, leap){
@@ -5554,6 +5781,8 @@ document.addEventListener('visibilitychange', function(){
 
 /* ─────────── 시작 ─────────── */
 loadState();
+var _bootLink = resultLinkFromHash();
+var _bootLinkOk = _bootLink ? applyResultLinkState(_bootLink) : false;
 paintTopicChips();
 setQTab(state.qtab || 'season', 'init');
 paintStep1();
@@ -5572,6 +5801,7 @@ HIST.onPop(function(n, st){
     setStep(n);
   }
 });
+if (_bootLinkOk) showRestoredFromLink(_bootLink, 'boot');
 </script>
 </body>
 </html>
