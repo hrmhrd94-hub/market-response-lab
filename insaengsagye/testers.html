@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>인생사계 · 플레이스토어 테스터 참여 (15초)</title>
+<meta name="description" content="링크 두 개만 차례로 누르면 끝. 회원가입 없음 · 광고 없음 · 2주 동안 삭제하지 말고 가끔 열어 주시면 됩니다.">
+<meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130F" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="인생사계 · 플레이스토어 테스터 참여 (15초)">
+<meta property="og:description" content="회원가입 없음 · 광고 없음 · 2주 동안 삭제하지 말고 가끔 열어 주시면 됩니다">
+<meta property="og:url" content="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/testers.html">
+<meta property="og:site_name" content="인생사계">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 인생사계 테스터 참여 안내 (15초 2탭)
+   앱·공개 웹과 같은 한지·먹·단풍 색을 쓰고, 외부 폰트·스크립트 없이 오프라인에서도 동작한다. */
+:root{
+  --paper:#F7F4EE; --card:#FFFDF8; --ink:#1F1B16; --muted:#665F55;
+  --accent:#B45309; --accent-ink:#FFFBF5; --accent-tint:#F3E4D3;
+  --hair:rgba(31,27,22,.14); --hair2:rgba(31,27,22,.07);
+  --warm-bg:rgba(180,83,9,.075); --warm-line:rgba(180,83,9,.42);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16130F; --card:#1F1B16; --ink:#F1ECE3; --muted:#A9A195;
+    --accent:#D98A3D; --accent-ink:#1A140E; --accent-tint:#2A2016;
+    --hair:rgba(241,236,227,.16); --hair2:rgba(241,236,227,.08);
+    --warm-bg:rgba(217,138,61,.12); --warm-line:rgba(217,138,61,.5);
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.65; letter-spacing:-.004em;
+  word-break:keep-all; overflow-wrap:anywhere; -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(180deg, var(--warm-bg) 0, transparent 240px);
+  background-repeat:no-repeat;
+}
+h1,h2,p,figure,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+a{-webkit-tap-highlight-color:transparent}
+.serif,h1,h2{font-family:Hahmlet,"Noto Serif KR",Georgia,serif;font-weight:600}
+
+.wrap{
+  max-width:480px; margin:0 auto;
+  padding: calc(14px + env(safe-area-inset-top))
+           calc(22px + env(safe-area-inset-right))
+           calc(36px + env(safe-area-inset-bottom))
+           calc(22px + env(safe-area-inset-left));
+}
+
+.top{
+  display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  font-size:11.5px; letter-spacing:.14em; color:var(--muted);
+  padding-bottom:11px; border-bottom:1px solid var(--hair);
+}
+.top .brand{font-family:Hahmlet,"Noto Serif KR",Georgia,serif;font-size:15.5px;letter-spacing:.04em;color:var(--ink);text-decoration:none;font-weight:600}
+
+header.intro{padding-top:19px}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.17em;color:var(--accent)}
+h1{
+  margin-top:7px; font-size:26px; line-height:1.32; letter-spacing:-.022em;
+}
+h1 .sec{color:var(--accent);white-space:nowrap}
+h1 .keep{white-space:nowrap}
+.promise{
+  margin-top:10px; font-size:15px; line-height:1.6; color:var(--ink);
+}
+.promise .sep{color:var(--muted);padding:0 1px}
+.promise b{font-weight:600}
+
+/* ── 2탭 버튼 ── */
+.steps{margin-top:19px;display:flex;flex-direction:column;gap:13px}
+.step{display:flex;flex-direction:column}
+.btn{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  width:100%; min-height:62px; padding:15px 18px;
+  border-radius:3px; text-decoration:none; color:inherit;
+  font-size:19px; font-weight:700; letter-spacing:-.012em; line-height:1.3;
+  box-shadow:0 1px 0 rgba(31,27,22,.08);
+  transition:transform .08s ease, filter .15s ease;
+}
+.btn:active{transform:translateY(1px);filter:brightness(.95)}
+.btn .lbl{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.btn .no{font-size:12.5px;font-weight:600;letter-spacing:.09em;opacity:.8}
+.btn .dot{opacity:.6;font-weight:400;margin:0 -2px}
+.btn .arrow{flex:none;font-size:19px;line-height:1;opacity:.9;font-weight:400}
+.btn-1{background:var(--ink);color:var(--paper)}
+.btn-2{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 0 rgba(140,62,5,.22)}
+
+.hint{
+  margin-top:8px; padding:0 2px;
+  font-size:13.5px; line-height:1.55; color:var(--muted);
+}
+.hint b{color:var(--ink);font-weight:600}
+
+/* ── 주의 박스 ── */
+.warn{
+  margin-top:16px; display:flex; align-items:flex-start; gap:10px;
+  padding:12px 14px; border:1px solid var(--warm-line); border-left:3px solid var(--accent);
+  border-radius:2px; background:var(--warm-bg);
+  font-size:14px; line-height:1.55; color:var(--ink);
+}
+.warn .mark{
+  flex:none; width:20px; height:20px; margin-top:1px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--accent); color:var(--accent-ink);
+  font-size:12.5px; font-weight:800; line-height:1;
+}
+.warn b{font-weight:700;color:var(--accent)}
+
+/* ── 접힌 아래 안내 ── */
+.more{margin-top:30px;padding-top:20px;border-top:1px solid var(--hair)}
+.more h2{font-size:17px;line-height:1.4;letter-spacing:-.01em}
+.more ul{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.more li{
+  position:relative; padding-left:15px; font-size:14px; line-height:1.65; color:var(--muted);
+}
+.more li::before{
+  content:""; position:absolute; left:2px; top:.66em; width:5px; height:5px;
+  border-radius:50%; background:var(--accent); opacity:.75;
+}
+.more li b{color:var(--ink);font-weight:600}
+.more li code, .urlbox code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px; background:var(--hair2); padding:1px 5px; border-radius:2px;
+  word-break:normal; overflow-wrap:normal;
+}
+.urlbox{
+  margin-top:14px; padding:12px 14px; border:1px solid var(--hair); border-radius:2px; background:var(--card);
+  font-size:12.5px; line-height:1.7; color:var(--muted);
+}
+.urlbox b{display:block;font-size:11.5px;letter-spacing:.1em;color:var(--muted);font-weight:600;margin-bottom:6px}
+.urlbox div + div{margin-top:6px}
+.urlbox a{color:var(--ink);text-decoration-color:var(--hair);text-underline-offset:3px}
+
+footer{
+  margin-top:26px; padding-top:14px; border-top:1px solid var(--hair);
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 14px;
+  font-size:12px; line-height:1.6; color:var(--muted);
+}
+footer nav{display:flex; gap:12px; flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hair)}
+footer a:hover{color:var(--ink)}
+
+@media (min-width:520px){
+  .wrap{padding-top:26px}
+  h1{font-size:29px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a class="brand" href="./">인생사계</a>
+    <span>테스터 참여 안내</span>
+  </div>
+
+  <header class="intro">
+    <p class="kicker">PLAY STORE 비공개 테스트</p>
+    <h1>인생사계 · 플레이스토어 <span class="keep">테스터 참여</span> <span class="sec">(15초)</span></h1>
+    <p class="promise"><b>회원가입 없음</b> <span class="sep">·</span> <b>광고 없음</b> <span class="sep">·</span> 2주 동안 삭제하지 말고 가끔 열어 주시면 됩니다</p>
+  </header>
+
+  <ol class="steps">
+    <li class="step">
+      <a class="btn btn-1" href="https://groups.google.com/g/insaengsagye-testers" target="_blank" rel="noopener">
+        <span class="lbl"><span class="no">1단계</span><span class="dot">·</span><span>그룹 가입</span></span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+      <p class="hint">오른쪽/위 <b>'그룹 가입'</b> 버튼만 누르세요</p>
+    </li>
+    <li class="step">
+      <a class="btn btn-2" href="https://play.google.com/apps/testing/com.insaengsagye.app" target="_blank" rel="noopener">
+        <span class="lbl"><span class="no">2단계</span><span class="dot">·</span><span>테스터 되기 &amp; 설치</span></span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+      <p class="hint">① 누른 뒤 <b>1~2분 후</b> 눌러 <b>'테스터 되기'</b> → <b>'Google Play에서 다운로드'</b></p>
+    </li>
+  </ol>
+
+  <aside class="warn" role="note">
+    <span class="mark" aria-hidden="true">!</span>
+    <p>반드시 <b>휴대폰 Play 스토어에 로그인된 Google 계정과 같은 계정</b>으로 열어 주세요!</p>
+  </aside>
+
+  <section class="more">
+    <h2>안 될 때 · 알아 두면 좋은 것</h2>
+    <ul>
+      <li><b>②를 눌렀는데 '테스터 되기'가 안 보여요</b> — ① 그룹 가입 후 1~2분 기다렸다가 다시 눌러 주세요. 이미 그룹에 가입되어 있으면 ①은 건너뛰고 ②만 누르면 됩니다.</li>
+      <li><b>다른 계정으로 열렸어요</b> — 휴대폰 Play 스토어에 로그인된 Google 계정과 같은 계정으로 열어야 '테스터 되기'가 보입니다.</li>
+      <li><b>버튼이 안 열려요</b> — 브라우저 주소창에 아래 주소를 직접 넣어 열어 주세요.</li>
+      <li><b>설치한 뒤에는</b> 2주 동안 앱을 지우지 말고 가끔 한 번씩 열어 주시면 됩니다. Google Play 비공개 테스트는 테스터 12명 이상이 14일 동안 참여해야 정식 출시를 신청할 수 있습니다. 테스트가 끝나면 지우셔도 됩니다.</li>
+    </ul>
+    <div class="urlbox">
+      <b>주소 직접 열기</b>
+      <div>① 그룹 가입 · <a href="https://groups.google.com/g/insaengsagye-testers" target="_blank" rel="noopener"><code>groups.google.com/g/insaengsagye-testers</code></a></div>
+      <div>② 테스터 되기 · <a href="https://play.google.com/apps/testing/com.insaengsagye.app" target="_blank" rel="noopener"><code>play.google.com/apps/testing/<wbr>com.insaengsagye.app</code></a></div>
+    </div>
+  </section>
+
+  <footer>
+    <nav aria-label="안내 링크">
+      <a href="./">인생사계</a>
+      <a href="support.html" target="_blank" rel="noopener">고객센터</a>
+      <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+    </nav>
+    <span>문의 hrmhrd94@gmail.com</span>
+  </footer>
+
+</div>
+</body>
+</html>
