@@ -5,15 +5,7 @@
   --spring:#93A88B; --summer:#C08A62; --autumn:#9A7350; --winter:#7E8C97;
   --now:#B4472E; --hair:rgba(28,26,23,.16); --tint:rgba(28,26,23,.035);
   --warmbg:rgba(192,138,98,.10); --warmline:rgba(192,138,98,.50); --warmink:#8A5632;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --paper:#151412; --card:#1E1C19; --ink:#EDE8DE; --muted:#A29C91;
-    --spring:#9DB296; --summer:#CB9A73; --autumn:#B78F68; --winter:#93A2AD;
-    --now:#D4654B; --hair:rgba(237,232,222,.17); --tint:rgba(237,232,222,.045);
-    --warmbg:rgba(203,154,115,.12); --warmline:rgba(203,154,115,.50); --warmink:#D9AE88;
-  }
+  color-scheme: light only;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}

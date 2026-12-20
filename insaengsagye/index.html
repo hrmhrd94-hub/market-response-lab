@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#FAF7F0">
 <title>인생사계</title>
 <meta name="description" content="생년월일과 지나온 일곱 시기로 지금 내가 어느 계절에 있는지 확인해 보세요.">
-<meta name="theme-color" content="#FAF7F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
+<!-- color-scheme·theme-color 는 원본 index.html <head>의 라이트 고정 값(#FAF7F0)을 그대로 쓴다 -->
 <!-- 카카오톡·SNS 링크 미리보기 -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="인생사계 — 내 인생의 봄·여름·가을·겨울">
@@ -26,16 +27,7 @@
   --now:#B4472E;
   --hair:rgba(28,26,23,.16); --hair2:rgba(28,26,23,.07); --tint:rgba(28,26,23,.035);
   --warmbg:rgba(192,138,98,.10); --warmline:rgba(192,138,98,.50); --warmink:#8A5632;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --paper:#151412; --card:#1E1C19; --ink:#EDE8DE; --muted:#A29C91;
-    --spring:#9DB296; --summer:#CB9A73; --autumn:#B78F68; --winter:#93A2AD;
-    --now:#D4654B;
-    --hair:rgba(237,232,222,.17); --hair2:rgba(237,232,222,.08); --tint:rgba(237,232,222,.045);
-    --warmbg:rgba(203,154,115,.12); --warmline:rgba(203,154,115,.50); --warmink:#D9AE88;
-  }
+  color-scheme: light only;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -542,7 +534,6 @@ table.famtab tr.rest td{background:var(--tint)}
 
 /* ── 사계: 안내 캐릭터 · 말풍선 · 물어보기 ── */
 :root{ --sae:#FFFCF4; }
-@media (prefers-color-scheme: dark){ :root{ --sae:#2C2925; } }
 .sae{display:block;width:100%;height:100%}
 .guide{display:flex;gap:10px;align-items:flex-start;margin-top:16px}
 .guide-face{flex:0 0 40px;width:40px;height:40px;padding:0;border:0;background:none;color:inherit;
