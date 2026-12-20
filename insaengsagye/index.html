@@ -755,8 +755,8 @@ table.famtab tr.rest td{background:var(--tint)}
       <button type="button" class="guide-face" data-bot-open="1" aria-label="사계에게 물어보기" aria-controls="botPanel" aria-expanded="false"><svg class="sae" viewBox="0 0 64 64"><path d="M32.6 16.5c-.6-4.6.6-8 3.4-10.5 2.6 2.6 3.4 5.8 2.6 9.3" fill="none" stroke="var(--spring)" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 6.2c3.6.2 6.2 2.4 6.4 5.8-3.6.6-6.4-1.8-6.4-5.8Z" fill="var(--spring)"/><circle cx="32" cy="35" r="20.5" fill="var(--sae)" stroke="var(--ink)" stroke-width="2"/><circle cx="25.2" cy="33" r="2.2" fill="var(--ink)"/><circle cx="38.8" cy="33" r="2.2" fill="var(--ink)"/><ellipse cx="20.8" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><ellipse cx="43.2" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><path d="M28.6 38.4c1.8 2.2 5 2.2 6.8 0" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><circle cx="23.4" cy="47.4" r="1.9" fill="var(--spring)"/><circle cx="29.1" cy="47.4" r="1.9" fill="var(--summer)"/><circle cx="34.9" cy="47.4" r="1.9" fill="var(--autumn)"/><circle cx="40.6" cy="47.4" r="1.9" fill="var(--winter)"/></svg></button>
       <div class="sae-say"><p id="guideSay1">안녕! 나는 사계야. 생일만 알려주면 네 인생이 지금 어느 계절인지 같이 찾아줄게.</p><button type="button" class="sae-cta" data-bot-open="1" aria-controls="botPanel">사계에게 물어보기</button></div>
     </div>
-    <p class="claim" id="claimLine">지난 <span id="claimSpan">스무 해</span> 중, 유독 힘들었던 해가 있으시죠. 그 해가 어느 계절이었는지 먼저 짚어 드립니다.</p>
-    <p class="why">인생의 큰 흐름은 60년을 주기로 봄·여름·가을·겨울을 지나 한 바퀴씩 돕니다. 그중 인생의 큰 전환이 겹쳤던 시절 일곱 개만 확인되면, 지금 내가 어느 계절에 와 있는지를 알 수 있습니다.</p>
+    <p class="claim" id="claimLine">살아온 지난 세월 중 유독 힘들었던 시기가 있으시죠. 그 시기가 어느 계절이고 왜 힘든지를 먼저 짚어 드립니다.</p>
+    <p class="why">인생은 나이가 아니라 계절로 흐르기 때문에, 10대여도 겨울을 지나고 60대여도 봄이 올 수 있습니다. 생년월일만으로 단정하지 않고 지난 세월의 기억을 먼저 여쭤보는 것도, 지금 내가 어느 계절에 서 있는지 정확히 짚어 드리기 위해서예요.</p>
     <p class="declare" id="declareLine">당신의 운명은 당신의 인생경험으로 결정됩니다. <span id="declareN">일곱 단계</span>에 대한 질문 중 당신의 기억에 맞는 쪽을 선택해 주세요.</p>
 
     <div class="sheet">
@@ -3232,19 +3232,15 @@ function paintStep1(showErr){
   for (var di = 0; di < totalCards; di++) if (state.ans[di]) done++;
   elStart.textContent = (totalCards > 0 && done >= totalCards) ? '결과 다시 보기' : (done > 0 ? '판별 이어서 하기' : '판별 시작');
   document.getElementById('todayTop').textContent = nowLabel();
-  /* 첫 화면 문구의 '스무 해·일곱 단계'와 카드 화면의 '일곱 장'은 실제 카드가 덮는 범위로 맞춘다 */
-  var claimSpan = document.getElementById('claimSpan');
+  /* 첫 화면 문구의 '일곱 단계'와 카드 화면의 '일곱 장'은 실제 카드 수로 맞춘다 */
   var declareN = document.getElementById('declareN');
   var guideN = document.getElementById('guideN');
   var cn0 = null;
   try{ cn0 = computeNow(); }catch(e){ cn0 = null; }
   if (cn0 && cn0.cards && cn0.cards.length){
-    var yrs = Math.max(1, nowParts().y - cn0.cards[0].y0);
-    if (claimSpan) claimSpan.textContent = koYears(yrs);
     if (declareN) declareN.textContent = koNum(cn0.cards.length) + ' 단계';
     if (guideN) guideN.textContent = koNum(cn0.cards.length) + ' 장';
   } else {
-    if (claimSpan) claimSpan.textContent = '스무 해';
     if (declareN) declareN.textContent = '일곱 단계';
     if (guideN) guideN.textContent = '일곱 장';
   }
