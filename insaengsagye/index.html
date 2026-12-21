@@ -732,6 +732,27 @@ table.famtab tr.rest td{background:var(--tint)}
   font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .proof-b:first-child{background:var(--ink);color:var(--paper)}
 .proof-b:active{opacity:.86}
+/* ── v13: 사계 한 줄 · 카드1 안내 · 겹침 두 줄 · 주제 퀵칩 · 캘린더 저장 · 가족 카드 ── */
+.ts-sae{display:flex;align-items:flex-start;gap:9px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--hair)}
+.ts-sae .sae{width:34px;height:34px;flex:0 0 34px}
+.ts-sae-txt{font-size:13.5px;line-height:1.55;color:var(--ink);font-weight:500}
+.ts-sae-txt b{color:var(--warmink);font-weight:700;margin-right:2px}
+.reshead .rh-term .rh-two{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+.rh-two .sep{color:var(--muted)}
+.cardenote.card1note{margin-top:6px;padding:7px 10px;border:1px dashed var(--hair);border-radius:2px;background:var(--warmbg);color:var(--ink)}
+.ovl-ask{margin-top:12px;padding:11px 13px;border-left:3px solid var(--warmink);background:var(--warmbg);font-size:13.5px;line-height:1.6;color:var(--ink)}
+.blk.tquick{margin-top:26px}
+.tquick .tchips{margin-top:12px}
+.tchip.tq{text-align:left;font-weight:600;border-color:var(--ink);line-height:1.35;min-height:44px}
+.nextblk .ics-btn{display:block;width:100%;min-height:48px;margin-top:12px}
+.ics-msg{margin-top:8px}
+.fam-share{margin-top:16px}
+.fam-share .btn{width:100%;min-height:48px}
+.fam-prev{margin-top:12px;display:flex;justify-content:center}
+.fam-prev canvas{width:100%;max-width:280px;height:auto;display:block;border:1px solid var(--hair);border-radius:2px;background:#FAF7F0}
+.fam-out .log-dl{margin-top:8px}
+.fam-out .share-msg{margin-top:8px}
+.sharequick .sq-btns .sq-b[data-sq="lock"]{grid-column:1 / -1}
 </style>
 </head>
 <body>
@@ -847,12 +868,16 @@ table.famtab tr.rest td{background:var(--tint)}
 
     <!-- 탭 1: 지금 내 계절 -->
     <div class="qpanel on" id="qpanelSeason" data-qpanel="season" role="tabpanel" aria-labelledby="qtabSeason">
-    <button type="button" class="todaystrip" id="todayStrip" aria-controls="qpanelToday">
+    <button type="button" class="todaystrip" id="todayStrip" aria-controls="qpanelToday" aria-label="오늘의 한 줄 — 사계의 말과 오늘 세 줄 더 보기">
       <span class="ts-top"><b>오늘의 한 줄</b><span class="ts-date" id="todayStripDate"></span></span>
       <span class="ts-line" id="todayStripLine"></span>
+      <span class="ts-sae"><span class="ts-sae-face" id="todayStripSaeFace" aria-hidden="true"><svg class="sae" viewBox="0 0 64 64"><path d="M32.6 16.5c-.6-4.6.6-8 3.4-10.5 2.6 2.6 3.4 5.8 2.6 9.3" fill="none" stroke="var(--spring)" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 6.2c3.6.2 6.2 2.4 6.4 5.8-3.6.6-6.4-1.8-6.4-5.8Z" fill="var(--spring)"/><circle cx="32" cy="35" r="20.5" fill="var(--sae)" stroke="var(--ink)" stroke-width="2"/><circle cx="25.2" cy="33" r="2.2" fill="var(--ink)"/><circle cx="38.8" cy="33" r="2.2" fill="var(--ink)"/><ellipse cx="20.8" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><ellipse cx="43.2" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><path d="M28.6 38.4c1.8 2.2 5 2.2 6.8 0" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><circle cx="23.4" cy="47.4" r="1.9" fill="var(--spring)"/><circle cx="29.1" cy="47.4" r="1.9" fill="var(--summer)"/><circle cx="34.9" cy="47.4" r="1.9" fill="var(--autumn)"/><circle cx="40.6" cy="47.4" r="1.9" fill="var(--winter)"/></svg></span><span class="ts-sae-txt"><b>사계</b> <span id="todayStripSae"></span></span></span>
       <span class="ts-go">오늘의 세 줄 더 보기 →</span>
     </button>
     <section class="blk elderblk" id="bigBlk" aria-label="큰 계절로 한눈에 보기" hidden></section>
+
+      <section class="blk" id="pastBlk"></section>
+      <div class="fb" id="fbPast"></div>
 
       <div id="nowBlk">
         <section class="blk" id="curBlk"></section>
@@ -888,10 +913,15 @@ table.famtab tr.rest td{background:var(--tint)}
       <div id="nextBody"></div>
     </section>
 
+    <section class="blk tquick" id="seasonTopics" aria-label="지금 가장 궁금한 주제 여섯 가지">
+      <p class="kicker">지금 가장 궁금한 것은?</p>
+      <h2>지금 내 시기, 이직·돈·연애·이사는 어떻게 해야 할까요?</h2>
+      <div class="tchips" id="seasonTopicChips" role="group" aria-label="주제 질문 선택"></div>
+      <p class="tbl-note">하나를 누르면 그 주제의 질문과 ‘확인할 것 1가지’를 바로 보여 드려요. 다른 주제도 1탭으로 볼 수 있어요.</p>
+    </section>
+
     <section class="blk" id="flipBlk"></section>
 
-    <section class="blk" id="pastBlk"></section>
-    <div class="fb" id="fbPast"></div>
     <section class="blk" id="cmpBlk"></section>
     </div>
 
@@ -972,13 +1002,13 @@ table.famtab tr.rest td{background:var(--tint)}
       <p class="tpick-lead">궁금한 주제 하나를 골라 보세요. 질문과 ‘확인할 것 1가지’는 무료로 보여 드립니다. 결론과 나머지 답은 유료 리포트에서 열립니다.</p>
       <div class="trec" id="topicRec" aria-label="지금 제일 궁금할 주제 하나 추천"></div>
       <div class="tchips" id="topicChips"></div>
-      <p class="tbl-note">6개 주제 가운데 하나를 누르면 그 주제의 지금 답이 열립니다. 테스트 기간에는 6개 주제 × 60년 전체를 무료로 볼 수 있습니다.</p>
+      <p class="tbl-note">6개 주제 가운데 하나를 누르면 그 주제의 지금 답이 열립니다. 출시 기념 기간에는 6개 주제 × 60년 전체를 무료로 볼 수 있습니다.</p>
     </section>
 
       <section class="blk spanentry" id="spanEntry" aria-label="평생 60년 흐름과 한눈표">
         <p class="kicker">전체 흐름 한 번에 보기</p>
         <h2>평생 60년 흐름과 한눈표로 크게 보기</h2>
-        <p class="tbl-note">6개 주제를 60년 타임라인과 한눈표로 한 번에 견줘 볼 수 있어요. 테스트 기간에는 전체가 열려 있습니다.</p>
+        <p class="tbl-note">6개 주제를 60년 타임라인과 한눈표로 한 번에 견줘 볼 수 있어요. 출시 기념 기간에는 전체가 열려 있습니다.</p>
         <div class="spanbtns">
           <button type="button" class="span-b primary" data-span="60">평생 60년 흐름 · 한눈표 보기</button>
           <button type="button" class="span-b" data-span="30">30년 흐름 · 한눈표 보기</button>
@@ -1051,7 +1081,7 @@ table.famtab tr.rest td{background:var(--tint)}
           </div>
           <p class="err" id="famErr"></p>
           <button type="button" class="btn btn-primary fam-btn" id="famCalcBtn">두 흐름 나란히 보기</button>
-          <p class="note">입력한 상대의 생년월일은 이 화면에서 계산할 때만 쓰고, 서버로 보내거나 저장하지 않습니다. 상대의 동의를 받은 뒤 넣어 주세요.</p>
+          <p class="note">상대 생년월일은 이 기기에서만 계산되고 어디로도 보내지 않습니다. 상대의 동의를 받은 뒤 넣어 주세요.</p>
         </div>
         <div id="famOut"></div>
       </details>
@@ -1079,7 +1109,7 @@ table.famtab tr.rest td{background:var(--tint)}
     <section class="blk proofblk" id="proofBlk" aria-label="일관성 증명">
       <p class="kicker">일관성 증명</p>
       <h2>같은 생년월일이면 언제든 같은 문장으로 다시 열립니다</h2>
-      <p class="proof-ver" id="proofVer">계산 v0.1 · 해석 v0.1 · 프로토타입</p>
+      <p class="proof-ver" id="proofVer">계산 v0.1 · 해석 v0.1</p>
       <p class="tbl-note">이 결과는 생년월일·태어난 시각·지나온 일곱 시기에 대한 답만으로 계산합니다. 날짜가 바뀌면 ‘오늘의 한 줄’은 바뀌지만, 같은 생년월일과 같은 답이면 지금 내 계절을 풀어 드리는 문장은 그대로입니다.</p>
       <div class="proof-btns">
         <button type="button" class="proof-b" id="reopenBtn">다시 열기</button>
@@ -1111,7 +1141,7 @@ table.famtab tr.rest td{background:var(--tint)}
   <!-- ═══ Step 4 ═══ -->
   <section class="screen" data-step="4">
     <div class="top"><span>유료 리포트</span><span class="num" id="paidTop">2026.12</span></div>
-    <p class="testbadge on" id="testBadge">테스트 기간 전체 공개 · 출시 시 유료 리포트 영역</p>
+    <p class="testbadge on" id="testBadge">출시 기념 300분께 유료 리포트 영역을 무료로 엽니다</p>
     <div class="ttabs" id="topicTabs" role="tablist" aria-label="주제 선택"></div>
     <p class="question" id="topicQ"></p>
     <p class="tsub" id="topicTerm"></p>
@@ -1127,30 +1157,6 @@ table.famtab tr.rest td{background:var(--tint)}
     <div class="timeline" id="timeline"></div>
     <div id="allTopics"></div>
 
-    <div class="testrow">
-      <button type="button" class="testbtn" id="unlockBtn" aria-pressed="false">결제 전 잠금 화면으로 보기</button>
-      <span class="note" id="unlockNote" style="margin:0">테스트 기간에는 전체 내용을 무료로 공개합니다. 결제는 연결되어 있지 않습니다.</span>
-    </div>
-
-    <div class="plans" id="plans">
-      <button type="button" class="plan" data-plan="intro" aria-pressed="false">
-        <span class="nm"><span>입문</span><span></span></span>
-        <span class="pr num">9,900<small>원</small></span>
-        <span class="ds">고른 주제 1개 — 지금 답 1장과 다음 전환점 1개.</span>
-      </button>
-      <button type="button" class="plan rec-plan" data-plan="deep" aria-pressed="true">
-        <span class="nm"><span>심화</span><span class="rec">추천</span></span>
-        <span class="pr num">19,900<small>원</small></span>
-        <span class="ds">고른 주제 전체 답 + 나머지 5개 요약, 10년·30년 타임라인, 24절기 지도와 PDF.</span>
-      </button>
-      <button type="button" class="plan" data-plan="atlas" aria-pressed="false">
-        <span class="nm"><span>연표</span><span></span></span>
-        <span class="pr num">34,900<small>원</small></span>
-        <span class="ds">6개 주제 × 60년 전체. 평생 60년 연표와 6개 주제를 모두 풀고 내보내기와 1년 뒤 갱신까지.</span>
-      </button>
-    </div>
-    <p class="note" id="planNote">심화가 기본값입니다. 1회 결제 · 자동 갱신 없음 · 7일 내 전액 환불.</p>
-
     <div class="footer">
       <span>당신 인생이 지금 어느 흐름에 있는지 읽어 드립니다.</span>
       <span>당신이 겪은 일이 지금의 흐름을 정합니다.</span>
@@ -1158,7 +1164,7 @@ table.famtab tr.rest td{background:var(--tint)}
     </div>
 
     <section class="fb4" id="fbBox4" aria-label="유료 리포트 피드백">
-      <p class="fb4-kicker">유료 리포트 의견</p>
+      <p class="fb4-kicker">이 리포트 의견</p>
       <p class="fb4-q">이 유료 리포트, 실제 상황에 얼마나 도움이 됐나요?</p>
       <div class="fb-btns" role="group" aria-label="도움 정도">
         <button type="button" class="fb-b" data-fb4v="ok" aria-pressed="false">딱 맞다</button>
@@ -1179,7 +1185,7 @@ table.famtab tr.rest td{background:var(--tint)}
     </section>
     <div class="backline">
       <button type="button" class="btn-ghost" id="paidBack">결과로 돌아가기</button>
-      <span class="note" style="margin:0">계산 v0.1 · 해석 v0.1 · 프로토타입</span>
+      <span class="note" style="margin:0">계산 v0.1 · 해석 v0.1</span>
     </div>
   </section>
 
@@ -1729,6 +1735,16 @@ function ageBandTxt(age){
   if (age >= 70) return '70대 이상';
   return (Math.floor(age / 10) * 10) + '대';
 }
+/* 두 흐름이 겹치는 판정(모름 3장 이상 또는 A=B)인지 — 헤더·요약 카드에서 두 절기를 함께 보여 줄 때 쓴다 */
+function overlapNow(c){
+  if (!c || state.skip) return false;
+  var n = (c.cards && c.cards.length) ? c.cards.length : 7;
+  var a = 0, b = 0, u = 0;
+  for (var i = 0; i < n; i++){
+    if (state.ans[i] === 'A') a++; else if (state.ans[i] === 'B') b++; else u++;
+  }
+  return (u >= 3) || (a === b);
+}
 function paintResHead(c){
   if (!c) return;
   var who = document.getElementById('rhWho');
@@ -1741,6 +1757,12 @@ function paintResHead(c){
   if (state.skip){
     if (tag) tag.textContent = '두 흐름';
     if (tl) tl.innerHTML = 'A 흐름 <b>' + esc(TERMS[c.iA].n) + '</b> · B 흐름 <b>' + esc(TERMS[c.iB].n) + '</b> — 두 흐름을 나란히 보고 있어요';
+    return;
+  }
+  /* 겹침 구간: 한 절기로 단정하지 않고 A 흐름 / B 흐름 두 줄로 나란히 쓴다 */
+  if (overlapNow(c)){
+    if (tag) tag.textContent = '두 흐름 겹침';
+    if (tl) tl.innerHTML = '<span class="rh-two"><span>A 흐름 <b>' + esc(TERMS[c.iA].n) + '</b></span><span class="sep" aria-hidden="true">/</span><span>B 흐름 <b>' + esc(TERMS[c.iB].n) + '</b></span></span>';
     return;
   }
   var isA = state.flow === 'A';
@@ -2425,8 +2447,8 @@ function fbDetailHtml(rec){
     var on = (rec.reasons || []).indexOf(reasons[i]) >= 0;
     chips += '<button type="button" class="fb-c" data-fbc="' + esc(reasons[i]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(reasons[i]) + '</button>';
   }
-  return '<details class="fb-more">' +
-    '<summary>이유 한 가지만 남길까요? (선택)</summary>' +
+  return '<details class="fb-more"' + (rec.verdict === 'no' ? ' open' : '') + '>' +
+    '<summary>' + (rec.verdict === 'no' ? '이유 한 가지를 꼭 골라 주세요' : '이유 한 가지만 남길까요? (선택)') + '</summary>' +
     '<div class="fb-detail" tabindex="-1">' +
     '<p class="fb-ask">' + esc(FB_ASK) + '</p>' +
     '<div class="fb-chips" role="group" aria-label="이유 선택">' + chips + '</div>' +
@@ -2445,7 +2467,7 @@ function fbAskHtml(rec, claim){
   var isPast = !!(claim && claim.rows);
   function b(val, label){ return '<button type="button" class="fb-b" data-fbv="' + val + '" aria-pressed="' + (v === val ? 'true' : 'false') + '">' + label + '</button>'; }
   return '<p class="fb-q">' + (isPast ? '지난 세 계절 설명이 내 기억과 맞나요?' : '지금 설명이 내 실제 경험과 맞나요?') + '</p>' +
-    '<p class="fb-lead">한 번만 눌러 주세요. 다음 설명을 다듬는 데 바로 쓰입니다.</p>' +
+    '<p class="fb-lead">당신과 맞았나요? 한 번만 눌러 주시면 다음 판이 더 정확해져요.</p>' +
     '<div class="fb-btns">' + b('ok', '딱 맞다') + b('vague', '애매하다') + b('no', '안 맞았다') + '</div>';
 }
 
@@ -2508,7 +2530,12 @@ function fbOnClick(ev){
     whFeedback(rec, meta, 'verdict');
     if (typeof paintOppo === 'function') paintOppo(lastCompute, state.flow);
     fbRender(el, meta);
-    if (v === 'no' || v === 'vague'){
+    if (v === 'no'){
+      /* ‘안 맞았다’를 고르면 이유 칩을 한 가지 꼭 고르도록 상세 칸을 펼쳐 둔다 */
+      var dno = el.querySelector('.fb-more');
+      if (dno) dno.open = true;
+      fbFocusDetail(el);
+    } else if (v === 'vague'){
       var ob = document.getElementById('oppoBlk');
       try{ if (ob && typeof ob.scrollIntoView === 'function') ob.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
     } else {
@@ -2534,6 +2561,12 @@ function fbOnClick(ev){
 
   hit = ev.target.closest('button[data-fb-save]');
   if (hit && rec){
+    if (rec.verdict === 'no' && !(rec.reasons && rec.reasons.length)){
+      fbLive(el, '안 맞았다면 이유를 한 가지 골라 주세요.');
+      var dsv = el.querySelector('.fb-more');
+      if (dsv) dsv.open = true;
+      return;
+    }
     var memoEl = el.querySelector('.fb-memo');
     rec.memo = memoEl ? cleanMemo(memoEl.value) : '';
     rec.done = true;
@@ -2547,6 +2580,12 @@ function fbOnClick(ev){
 
   hit = ev.target.closest('button[data-fb-skip]');
   if (hit && rec){
+    if (rec.verdict === 'no' && !(rec.reasons && rec.reasons.length)){
+      fbLive(el, '안 맞았다면 이유를 한 가지 골라 주세요.');
+      var dsk = el.querySelector('.fb-more');
+      if (dsk) dsk.open = true;
+      return;
+    }
     rec.done = true;
     rec.ts = nowIso();
     fbWrite(id, rec);
@@ -3409,6 +3448,8 @@ function buildDeck(){
     var cardK = (c.cards.length === 7)
       ? ('일곱 장 가운데 ' + (i+1) + '장')
       : ('짧은 판별 ' + (i+1) + ' / ' + c.cards.length + '장');
+    /* 첫 장은 기억이 흐릿하기 쉬워, 모름을 눌러도 괜찮다고 먼저 안심시킨다 */
+    var firstNote = (i === 0) ? '<p class="cardenote card1note">기억이 흐릿해도 괜찮아요. 잘 떠오르지 않으면 ‘잘 모르겠다’를 눌러도 판별이 그대로 이어집니다.</p>' : '';
     var youngNote = (k.a0 <= 24) ? '<p class="cardenote">돈이나 직장 이야기가 아니어도 괜찮아요. 학업·진로·대인관계·집안 분위기로 떠올려 보세요.</p>' : '';
     var adultNote = '';
     if (k.a0 > 24){
@@ -3424,6 +3465,7 @@ function buildDeck(){
         '<span class="era-top"><b class="age num">' + ageTxt + '</b>' +
         '<em class="yrs num">' + k.y0 + '~' + k.y1 + '년</em></span>' +
         '<b class="anchor">' + esc(anc.title) + '</b>' +
+        firstNote +
         youngNote +
         adultNote +
       '</div>' +
@@ -3690,6 +3732,7 @@ function paintCurrent(c, flow){
     '<p class="pos-span num">' + GRP[g] + '의 ' + (mod(idx,6)+1) + '번째 계절 · ' + flowLabel(flow) + '</p>' +
     '<p class="cur-lead num">' + esc(spanTxt) + '</p>' +
     '<p class="cur-cycle">인생은 15년 봄, 15년 여름, 15년 가을, 15년 겨울을 지나 다시 봄으로 돌아갑니다.</p>' +
+    (overlapNow(c) ? '<p class="ovl-ask">A 흐름으로 보면 <b>' + esc(TERMS[c.iA].n) + '</b>, B 흐름으로 보면 <b>' + esc(TERMS[c.iB].n) + '</b>입니다. 두 흐름이 겹치는 구간이라 어느 한쪽으로 단정하지 않았어요. 지금 내 체감에 가까운 쪽은 어느 쪽인가요? 아래 버튼으로 바꿔 보세요.</p>' : '') +
     (state.name ? '<p class="hello">' + esc(state.name) + '님은 지금 ‘' + esc(termNick(idx)) + '’을 지나고 있어요.</p>' : '') +
     '<p class="part-k"><b>전체 흐름</b> · 총운</p>' +
     '<p class="part-t">' + esc(t.one) + '</p>' +
@@ -3824,8 +3867,11 @@ function paintTodayStrip(c, flow){
   var dateEl = document.getElementById('todayStripDate');
   if (dateEl) dateEl.textContent = x.date.replace(/-/g, '.');
   lineEl.textContent = x.cond;
+  /* 사계 캐릭터가 오늘의 한 줄을 직접 말한다 */
+  var saeEl = document.getElementById('todayStripSae');
+  if (saeEl) saeEl.textContent = x.sae || '';
   var strip = document.getElementById('todayStrip');
-  if (strip) strip.setAttribute('aria-label', '오늘의 한 줄: ' + x.cond + ' — 눌러서 오늘의 세 줄 보기');
+  if (strip) strip.setAttribute('aria-label', '오늘의 한 줄 — 사계의 말과 오늘 세 줄 더 보기');
 }
 function openTodayTab(via){
   if (!lastCompute) return;
@@ -4041,8 +4087,8 @@ function paintOppo(c, flow){
 
 function paintPast(c, flow){
   var list = flow === 'A' ? c.pastA : c.pastB;
-  var html = '<p class="kicker">지난 세 계절</p><h2>왜 그 시절이 그랬는지</h2>' +
-    '<p class="tbl-note">이 흐름으로 읽으면 지난 구간은 이렇게 놓입니다. 기억과 맞는지 견주어 보세요.</p><div class="past">';
+  var html = '<p class="kicker">지난 세 계절 먼저 맞춰 보기</p><h2>왜 그 시절이 그랬는지</h2>' +
+    '<p class="tbl-note">이 흐름으로 읽으면 지난 구간은 이렇게 놓입니다. 기억과 맞는지 먼저 견주어 보고, 아래에서 ‘딱 맞다·애매하다·안 맞았다’를 한 번만 눌러 주세요.</p><div class="past">';
   for (var i = 0; i < list.length; i++){
     var s = list[i], t = TERMS[s.idx];
     var era = eraText(s.start, s.end, c.birthY);
@@ -4119,7 +4165,7 @@ function paintBasis(c){
   var n = nowParts();
   var sj = c.sj;
   document.getElementById('basisBody').innerHTML =
-    '<p>계산 v0.1 (프로토타입) / 해석 v0.1 / ' + n.y + '-' + (n.m<10?'0':'') + n.m + '-' + (n.d<10?'0':'') + n.d + ' 기준.</p>' +
+    '<p>계산 v0.1 / 해석 v0.1 / ' + n.y + '-' + (n.m<10?'0':'') + n.m + '-' + (n.d<10?'0':'') + n.d + ' 기준.</p>' +
     '<p>태어난 사주는 ' + esc(sajuText(sj)) + '입니다. 일간 ' + c.che.gan + '과 월지 ' + JI[c.che.mb] + '로 체를 정하고, ' +
     '음양이 다를 때는 연간·성별로 지지를 한 칸 옮깁니다' + (c.che.dir ? ' (이번에는 ' + c.che.dir + '행)' : ' (음양이 같아 그대로)') + '. ' +
     '체 ' + c.che.name + eunParticle(c.che.name) + ' 놓이는 해를 A, 30년 반대쪽 ' + c.che.pair + eulParticle(c.che.pair) + ' B로 봅니다. ' +
@@ -4375,6 +4421,7 @@ function paintShareQuick(c, flow){
   el.innerHTML = '<p class="sq-lead">지금 <b>' + esc(TERMS[idx].n) + '</b> 계절, 카드 한 장으로 남기고 가족·지인에게 보내 보세요.</p>' +
     '<div class="sq-btns">' +
       '<button type="button" class="sq-b" data-sq="save">내 계절 카드 저장</button>' +
+      '<button type="button" class="sq-b" data-sq="lock">잠금화면 카드 저장</button>' +
       '<button type="button" class="sq-b primary" data-sq="share">가족·지인에게 보내기</button>' +
     '</div>';
 }
@@ -4386,6 +4433,9 @@ function trackCardSave(mode){ whCardSave(mode); }
 function trackShareClick(how){ whShareClick(how); }
 function trackOppoSwitch(fromFlow, toFlow){ whOppoSwitch(fromFlow, toFlow); }
 function trackCardJump(from, to){ whCardJump(from, to); }
+function trackIcsSave(term, idx, days){ whIcsSave(term, idx, days); }
+function trackFamilyCompare(rel, otherFlow){ whFamilyCompare(rel, otherFlow); }
+function trackFamCardSave(rel, otherFlow){ whFamCardSave(rel, otherFlow); }
 
 function paintTopicChips(){
   var el = document.getElementById('topicChips');
@@ -4396,6 +4446,28 @@ function paintTopicChips(){
   }
   el.innerHTML = html;
 }
+/* ‘지금 내 계절’ 탭 nextBlk 바로 뒤에 놓는 질문형 6대 주제 칩 (고민별 풀이 탭까지 가지 않아도 바로 열기) */
+var TOPIC_QUESTIONS = ['지금 이직해도 될까요?', '지금 사업·부업을 시작해도 될까요?', '지금 돈을 써도 될까요?', '지금 연애·결혼을 서둘러도 될까요?', '지금 이사해도 될까요?', '지금 시험·자격에 도전해도 될까요?'];
+function paintSeasonTopicChips(){
+  var el = document.getElementById('seasonTopicChips');
+  if (!el) return;
+  var html = '';
+  for (var i = 0; i < TOPIC_NAMES.length; i++){
+    html += '<button type="button" class="tchip tq" data-topic="' + i + '">' + esc(TOPIC_QUESTIONS[i] || TOPIC_NAMES[i]) + '</button>';
+  }
+  el.innerHTML = html;
+}
+(function initSeasonTopics(){
+  var el = document.getElementById('seasonTopicChips');
+  if (!el) return;
+  el.addEventListener('click', function(ev){
+    var b = (ev.target && ev.target.closest) ? ev.target.closest('button[data-topic]') : null;
+    if (!b) return;
+    var ti = parseInt(b.getAttribute('data-topic'), 10);
+    EV.log('season_topic_chip', { topic:TOPIC_NAMES[ti], topic_id:TOPIC_IDS[ti] });
+    selectTopic(ti, 'season_chip');
+  });
+})();
 
 function selectTopic(ti, via){
   if (!(ti >= 0 && ti < TOPIC_NAMES.length)) ti = 0;
@@ -4465,18 +4537,12 @@ function paintTlTabs(){
   for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-selected', b[i].getAttribute('data-span') === cur ? 'true' : 'false');
 }
 
+/* 출시용 무료 빌드(launch-free): 유료 리포트 영역은 항상 열려 있고, 잠금 토글과 가격표는 두지 않는다.
+   state.unlocked 기본값 true를 그대로 쓴다. (유료 빌드 v1.1.0에서 잠금·결제 연동) */
 function syncUnlockUi(){
   var on = !!state.unlocked;
   var tb = document.getElementById('testBadge');
   if (tb) tb.classList.toggle('on', on);
-  var btn = document.getElementById('unlockBtn');
-  if (btn){
-    btn.textContent = on ? '결제 전 잠금 화면으로 보기' : '전체 공개 화면으로 보기';
-    btn.setAttribute('aria-pressed', on ? 'false' : 'true');
-  }
-  document.getElementById('unlockNote').textContent = on
-    ? '테스트 기간에는 전체 내용을 무료로 공개합니다. 결제는 연결되어 있지 않습니다.'
-    : '결제 전 잠금 화면 미리보기입니다. 결론과 나머지 칸, 타임라인이 가려집니다.';
 }
 
 /* ── 4단계 유료 리포트 피드백 카드 ── */
@@ -4723,26 +4789,7 @@ document.getElementById('tlTabs').addEventListener('click', function(ev){
   if (lastCompute) renderPaid(lastCompute);
 });
 
-document.getElementById('unlockBtn').addEventListener('click', function(){
-  state.unlocked = !state.unlocked;
-  var pv = lsGetJson('insaeng_paid.preview') || { n:0, first_at:null, last_at:null };
-  pv.n = (pv.n || 0) + 1;
-  pv.last_at = nowIso();
-  if (!pv.first_at) pv.first_at = pv.last_at;
-  pv.open = state.unlocked;
-  lsSetJson('insaeng_paid.preview', pv);
-  EV.log('paid_preview_click', { open:state.unlocked, n:pv.n, topic:TOPIC_NAMES[state.topic] });
-  if (lastCompute) renderPaid(lastCompute);
-  else syncUnlockUi();
-});
-
-document.getElementById('plans').addEventListener('click', function(ev){
-  var b = ev.target.closest('.plan'); if (!b) return;
-  var all = this.querySelectorAll('.plan');
-  for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i] === b ? 'true' : 'false');
-  state.plan = b.getAttribute('data-plan');
-  EV.log('plan_select', { plan:state.plan });
-});
+/* launch-free: 잠금 토글(#unlockBtn)과 가격표(#plans)가 없으므로 클릭 핸들러도 두지 않는다. */
 
 document.getElementById('toPaid').addEventListener('click', function(){
   EV.log('paywall_view', { flow:state.flow, topic:TOPIC_NAMES[state.topic] });
@@ -4760,6 +4807,7 @@ var SHARE_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye
 var SHARE_TITLE = '인생사계';
 var CARD_QUESTION = '2027년, 내 계절은 어디쯤일까요?';
 var lastCardUrl = null;
+var lastFamCard = null;
 var famShown = false;
 var fam = { rel:'', sex:'male', cal:'solar', leap:false, flow:'A', birthRaw:'' };
 var FAM_KIND_LABEL = { up:'함께 오르는 시기', supp:'서로 받쳐 줄 시기', rest:'함께 쉬어 가는 시기' };
@@ -4778,8 +4826,73 @@ function paintNext(c, flow){
       '<p class="next-one">' + esc(n.term.one) + '</p>' +
       '<p class="next-meta num">남은 기간 ' + n.days + '일 · ' + n.y + '년 ' + n.m + '월까지</p>' +
     '</div>' +
-    '<p class="tbl-note">시작 연·월과 남은 날은 오늘 날짜와 계산값으로 셈한 것입니다. 날짜가 바뀌면 남은 날도 함께 바뀝니다.</p>';
+    '<p class="tbl-note">시작 연·월과 남은 날은 오늘 날짜와 계산값으로 셈한 것입니다. 날짜가 바뀌면 남은 날도 함께 바뀝니다.</p>' +
+    '<button type="button" class="btn btn-outline ics-btn" data-ics="1">다음 계절 시작일을 내 캘린더에 저장 (.ics)</button>' +
+    '<p class="ics-msg note" role="status"></p>' +
+    '<a class="log-dl ics-dl" id="icsDlLink" download="insaeng-next-season.ics">저장이 열리지 않으면 여기를 눌러 주세요</a>';
 }
+
+/* ── P1-1: 다음 계절 시작일을 달력 앱에 종일 일정으로 넣는 .ics 파일 ──
+   계절 이름·별명·한 줄만 담고 생년월일·이름·시각은 넣지 않는다. 서버·권한 없이 내려받기만 한다. */
+function icsEsc(t){
+  return String(t || '').replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\r?\n/g, '\\n');
+}
+function nextIcsText(c, flow){
+  var n = nextSeasonOf(c, flow);
+  var ymd = String(n.y) + pad2(n.m) + pad2(n.d);
+  var end = decToDate(n.start + 1 / 365.2425);
+  var endYmd = end.y + pad2(end.m) + pad2(end.d);
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Insaengsagye//01 KO',
+    'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    'UID:insaeng-' + n.idx + '-' + ymd + '@insaengsagye',
+    'DTSTAMP:' + nowIso().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+    'DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + endYmd,
+    'SUMMARY:' + icsEsc('인생사계 · ' + n.term.n + ' 시작'),
+    'DESCRIPTION:' + icsEsc(n.nick + ' — ' + n.term.one),
+    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc('내일부터 ' + n.term.n),
+    'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+function saveNextIcs(){
+  if (!lastCompute) return false;
+  var c = lastCompute, flow = state.flow;
+  var n = nextSeasonOf(c, flow);
+  var txt = nextIcsText(c, flow);
+  var ymd = String(n.y) + pad2(n.m) + pad2(n.d);
+  var name = 'insaeng-next-season-' + ymd + '.ics';
+  var url = '';
+  try{
+    if (typeof Blob === 'function' && typeof URL !== 'undefined' && URL && typeof URL.createObjectURL === 'function'){
+      url = URL.createObjectURL(new Blob([txt], { type:'text/calendar;charset=utf-8' }));
+    }
+  }catch(e){ url = ''; }
+  var host = document.getElementById('nextBody');
+  var a = host ? host.querySelector('.ics-dl') : null;
+  if (a && url){
+    a.href = url;
+    a.setAttribute('download', name);
+    a.textContent = '저장이 열리지 않으면 여기를 눌러 주세요 (' + name + ')';
+    a.classList.add('on');
+    try{ a.click(); }catch(e){}
+  }
+  var msg = host ? host.querySelector('.ics-msg') : null;
+  if (msg){
+    msg.textContent = url
+      ? ('다음 계절 ' + n.term.n + ' 시작일(' + n.y + '년 ' + n.m + '월 ' + n.d + '일)을 캘린더 파일로 만들었어요. 생년월일은 들어가지 않습니다.')
+      : '이 환경에서는 캘린더 파일을 바로 열 수 없어요.';
+    msg.classList.toggle('on', !!url);
+  }
+  EV.log('ics_save', { term:n.term.n, term_idx:n.idx, days:n.days, flow:flow });
+  trackIcsSave(n.term.n, n.idx, n.days);
+  return true;
+}
+(function initNextIcs(){
+  var nb = document.getElementById('nextBody');
+  if (!nb) return;
+  nb.addEventListener('click', function(ev){
+    var b = (ev.target && ev.target.closest) ? ev.target.closest('button[data-ics]') : null;
+    if (b) saveNextIcs();
+  });
+})();
 
 function cardTexts(c, flow){
   var isA = flow === 'A';
@@ -4907,7 +5020,61 @@ function drawShareCard(c, flow){
   g.textAlign = 'right';
   g.fillText('hrmhrd94-hub.github.io/market-response-lab/insaengsagye', W - 104, 1274);
   g.textAlign = 'left';
+  cv.setAttribute('aria-label', '내 계절 요약 카드 미리보기');
   return x;
+}
+
+/* 1080×1350 잠금화면용 카드(P0-5 ②): 다음 계절 시작일·별명·지킬 한 줄만 담는다. 생년월일·이름 없음. */
+function drawLockCard(c, flow){
+  var cv = document.getElementById('shareCanvas');
+  if (!cv || typeof cv.getContext !== 'function') return null;
+  var g = cv.getContext('2d');
+  if (!g) return null;
+  var W = 1080, H = 1350;
+  cv.width = W; cv.height = H;
+  var n = nextSeasonOf(c, flow);
+  var idx = mod(n.idx, NSEA);
+  var gidx = grpOf(idx);
+  var cols = ['#93A88B', '#C08A62', '#9A7350', '#7E8C97'];
+  var ink = '#1C1A17', muted = '#6B655C', hair = 'rgba(28,26,23,.22)', tint = 'rgba(28,26,23,.045)', warm = '#8A5632', warmbg = 'rgba(192,138,98,.14)';
+  var serif = '"Hahmlet","Noto Serif KR","Noto Serif CJK KR",Georgia,serif';
+  var sans = '"Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+  g.fillStyle = '#FAF7F0'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = hair; g.lineWidth = 3; g.strokeRect(56, 56, W - 112, H - 112);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = ink; g.font = '600 50px ' + serif; g.fillText('인생사계', 104, 158);
+  g.fillStyle = muted; g.font = '400 25px ' + sans; g.fillText('잠금화면 카드 · 다음 계절을 미리 적어 두었어요', 104, 200);
+
+  g.beginPath(); g.arc(124, 288, 20, 0, Math.PI * 2); g.fillStyle = cols[gidx]; g.fill();
+  g.fillStyle = muted; g.font = '600 30px ' + sans; g.fillText('다음 계절', 162, 299);
+  g.fillStyle = ink; g.font = '600 132px ' + serif; g.fillText(n.term.n, 104, 452);
+
+  g.fillStyle = warmbg; g.fillRect(104, 486, W - 208, 96);
+  g.fillStyle = warm; g.fillRect(104, 486, 5, 96);
+  var nickTxt = '‘' + n.nick + '’';
+  var nfs = 44;
+  g.font = '600 ' + nfs + 'px ' + serif;
+  while (nfs > 24 && g.measureText(nickTxt).width > W - 260){ nfs -= 2; g.font = '600 ' + nfs + 'px ' + serif; }
+  g.fillStyle = warm;
+  g.fillText(nickTxt, 132, 486 + (96 + nfs * 0.72) / 2);
+
+  g.fillStyle = muted; g.font = '600 26px ' + sans; g.fillText('시작일', 104, 668);
+  g.fillStyle = ink; g.font = '600 72px ' + serif; g.fillText(n.y + '년 ' + n.m + '월 ' + n.d + '일', 104, 752);
+  g.fillStyle = muted; g.font = '400 30px ' + sans; g.fillText('오늘부터 ' + n.days + '일 뒤 · 이날부터 ‘' + n.term.n + '’ 계절이 시작돼요', 104, 806);
+
+  g.fillStyle = tint; g.fillRect(104, 860, W - 208, 300);
+  g.fillStyle = muted; g.font = '600 25px ' + sans; g.fillText('지킬 한 줄', 140, 916);
+  g.fillStyle = ink; g.font = '500 40px ' + sans;
+  var lines = canvasWrapLines(g, n.term.one, W - 280);
+  for (var li = 0; li < lines.length && li < 3; li++) g.fillText(lines[li], 140, 990 + li * 58);
+
+  g.fillStyle = muted; g.font = '400 22px ' + sans;
+  g.fillText('생년월일 없이 계절만 담았어요', 104, 1256);
+  g.font = '400 17px ' + sans; g.textAlign = 'right';
+  g.fillText('hrmhrd94-hub.github.io/market-response-lab/insaengsagye', W - 104, 1256);
+  g.textAlign = 'left';
+  cv.setAttribute('aria-label', '잠금화면 카드 미리보기 — 다음 계절 시작일과 별명');
+  return { term:n.term.n, days:n.days, y:n.y, m:n.m, d:n.d };
 }
 
 function paintShare(c, flow){
@@ -4956,6 +5123,36 @@ function saveShareCard(){
   EV.log('card_save', { flow:state.flow, term:info.term, how:'png' });
   trackCardSave('png');
   setShareMsg('카드 이미지를 만들었어요 (' + name + '). 저장 창이 뜨지 않으면 아래 보이는 글자를 눌러 주세요.', true);
+}
+
+function saveLockCard(){
+  if (!lastCompute) return;
+  var cv = document.getElementById('shareCanvas');
+  var info = null;
+  try{ info = drawLockCard(lastCompute, state.flow); }catch(e){ info = null; }
+  if (!cv || !info){ setShareMsg('이 환경에서는 잠금화면 카드를 만들 수 없어요.'); return; }
+  var name = 'insaeng-lock-' + stampNow() + '.png';
+  var url = '';
+  try{ if (typeof cv.toDataURL === 'function') url = cv.toDataURL('image/png'); }catch(e){ url = ''; }
+  if (!url || url.indexOf('data:image/png') !== 0){
+    setShareMsg('잠금화면 카드를 만들지 못했어요. 화면의 카드를 길게 눌러 저장해 주세요.');
+    return;
+  }
+  var link = document.getElementById('cardDlLink');
+  try{
+    if (link){
+      link.href = url;
+      link.setAttribute('download', name);
+      link.textContent = '잠금화면 카드 저장 창이 열리지 않으면 여기를 눌러 주세요 (' + name + ')';
+      link.classList.add('on');
+      link.click();
+    }
+  }catch(e){}
+  EV.log('card_save', { flow:state.flow, term:info.term, how:'lock' });
+  trackCardSave('lock');
+  setShareMsg('잠금화면 카드를 만들었어요 (' + name + '). 다음 계절 ' + info.term + ' 시작일(' + info.y + '년 ' + info.m + '월 ' + info.d + '일)이 들어 있습니다.', true);
+  var box = document.getElementById('shareUrlBox');
+  if (box) box.hidden = true;
 }
 
 function showShareUrl(text){
@@ -5178,6 +5375,17 @@ function yearListText(list){
   if (!list.length) return '이번 10년 안에는 없습니다';
   return list.map(function(y){ return y + '년'; }).join(', ');
 }
+/* 카드에는 연속된 해를 묶어 짧게: 2026~2035년 */
+function yearRangeText(list){
+  if (!list.length) return '이번 10년 안에는 없습니다';
+  var out = [], s = list[0], p = list[0];
+  for (var i = 1; i < list.length; i++){
+    if (list[i] === p + 1){ p = list[i]; }
+    else { out.push(s === p ? String(s) : s + '~' + p); s = list[i]; p = list[i]; }
+  }
+  out.push(s === p ? String(s) : s + '~' + p);
+  return out.join(', ') + '년';
+}
 
 function famCompute(logEv){
   var outEl = document.getElementById('famOut');
@@ -5200,12 +5408,13 @@ function famCompute(logEv){
   var myNowIdx = myFlow === 'A' ? me.iA : me.iB;
   var otNowIdx = fam.flow === 'A' ? oc.iA : oc.iB;
   var relName = fam.rel || '상대';
-  var rows = '', up = [], supp = [], rest = [];
+  var rows = '', up = [], supp = [], rest = [], rowsData = [];
   for (var k = 0; k < 10; k++){
     var yr = n.y + k;
     var my = famYearTerm(myAxis, yr), ot = famYearTerm(otAxis, yr);
     var kind = famKind(my.grp, ot.grp);
     if (kind === 'up') up.push(yr); else if (kind === 'supp') supp.push(yr); else rest.push(yr);
+    rowsData.push({ yr:yr, my:my.term.n, ot:ot.term.n, kind:kind });
     rows += '<tr class="' + kind + '"><td class="y num">' + yr + '년</td>' +
             '<td>' + esc(my.term.n) + '</td>' +
             '<td>' + esc(ot.term.n) + '</td>' +
@@ -5227,10 +5436,128 @@ function famCompute(logEv){
         '<span><b>함께 쉬어 가는 시기</b> — 둘 다 가을·겨울인 해: ' + esc(yearListText(rest)) + '</span>' +
       '</div>' +
       '<p class="tbl-note">둘 다 봄·여름인 해에는 함께 밀어붙이고, 한쪽이 가을·겨울인 해에는 그 사람의 속도를 맞춰 주는 쪽이 좋습니다. 점수나 궁합 등급은 매기지 않습니다. ' + esc(relName) + '의 흐름은 판별 전이라 ' + esc(flowLabel(fam.flow)) + '으로 놓고 보았으니, 다르게 아시면 위에서 바꿔 보세요.</p>' +
+      '<div class="fam-share">' +
+        '<button type="button" class="btn btn-outline" id="famShareBtn">두 사람의 10년 계절 카드로 저장</button>' +
+        '<p class="share-msg" role="status"></p>' +
+        '<a class="log-dl fam-dl" download="insaeng-family.png">저장이 열리지 않으면 여기를 눌러 주세요</a>' +
+        '<div class="fam-prev"><canvas id="famCanvas" width="1080" height="1350" role="img" aria-label="두 사람의 10년 계절 카드 미리보기"></canvas></div>' +
+      '</div>' +
     '</div>';
   famShown = true;
-  if (logEv) EV.log('family_compare', { rel: fam.rel || null, other_flow: fam.flow });
+  lastFamCard = { relName:relName, myFlow:myFlow, otFlow:fam.flow, myIdx:myNowIdx, otIdx:otNowIdx, rows:rowsData, up:up, supp:supp, rest:rest };
+  var fcv = outEl.querySelector('#famCanvas');
+  if (fcv) drawFamCard(fcv, lastFamCard);
+  if (logEv){
+    EV.log('family_compare', { rel: fam.rel || null, other_flow: fam.flow });
+    trackFamilyCompare(fam.rel || null, fam.flow);
+  }
   return true;
+}
+
+/* 가족·연인 10년 계절 카드(1080×1350 한지 톤). 생년월일·나이·성별·이름은 넣지 않는다. */
+function drawFamCard(cv, info){
+  if (!cv || typeof cv.getContext !== 'function' || !info) return false;
+  var g = cv.getContext('2d');
+  if (!g) return false;
+  var W = 1080, H = 1350;
+  cv.width = W; cv.height = H;
+  var ink = '#1C1A17', muted = '#6B655C', hair = 'rgba(28,26,23,.22)', warm = '#8A5632';
+  var serif = '"Hahmlet","Noto Serif KR","Noto Serif CJK KR",Georgia,serif';
+  var sans = '"Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+  var cols = ['#93A88B', '#C08A62', '#9A7350', '#7E8C97'];
+  var kindFill = { up:'rgba(147,168,139,.16)', supp:'rgba(192,138,98,.14)', rest:'rgba(28,26,23,.05)' };
+  g.fillStyle = '#FAF7F0'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = hair; g.lineWidth = 3; g.strokeRect(56, 56, W - 112, H - 112);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = ink; g.font = '600 50px ' + serif; g.fillText('인생사계', 104, 158);
+  g.fillStyle = muted; g.font = '400 25px ' + sans; g.fillText('가족·연인 흐름 나란히 · 점수와 궁합 등급 없음', 104, 200);
+  g.fillStyle = warm; g.font = '600 40px ' + serif; g.fillText('우리 두 사람의 10년 계절', 104, 262);
+
+  g.strokeStyle = hair; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(104, 296); g.lineTo(W - 104, 296); g.stroke();
+
+  /* 두 사람의 지금 계절 */
+  function who(y, label, idx){
+    g.beginPath(); g.arc(122, y - 9, 15, 0, Math.PI * 2); g.fillStyle = cols[grpOf(idx)]; g.fill();
+    g.fillStyle = ink; g.font = '600 34px ' + serif; g.fillText(label + ' · ' + TERMS[idx].n, 152, y);
+    g.fillStyle = muted; g.font = '400 24px ' + sans; g.fillText(termNick(idx), 152, y + 32);
+  }
+  who(365, '나', info.myIdx);
+  who(447, info.relName, info.otIdx);
+
+  /* 10년 표 */
+  g.fillStyle = muted; g.font = '600 22px ' + sans;
+  g.fillText('연도', 112, 528); g.fillText('나', 292, 528); g.fillText(info.relName, 500, 528); g.fillText('두 사람의 흐름', 742, 528);
+  g.strokeStyle = hair; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(104, 544); g.lineTo(W - 104, 544); g.stroke();
+  var top = 546, rowH = 50;
+  for (var i = 0; i < info.rows.length; i++){
+    var r = info.rows[i], y0 = top + i * rowH;
+    g.fillStyle = kindFill[r.kind] || kindFill.rest;
+    g.fillRect(104, y0, W - 208, rowH - 6);
+    g.fillStyle = ink; g.font = '600 25px ' + sans; g.fillText(r.yr + '년', 112, y0 + 31);
+    g.fillStyle = ink; g.font = '500 26px ' + sans; g.fillText(r.my, 292, y0 + 31);
+    g.fillText(r.ot, 500, y0 + 31);
+    g.fillStyle = muted; g.font = '600 22px ' + sans; g.fillText(FAM_KIND_LABEL[r.kind], 742, y0 + 31);
+  }
+
+  var sy = top + info.rows.length * rowH + 30;
+  g.strokeStyle = hair; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(104, sy - 20); g.lineTo(W - 104, sy - 20); g.stroke();
+  var sumRows = [['함께 오르는 시기', info.up], ['서로 받쳐 줄 시기', info.supp], ['함께 쉬어 가는 시기', info.rest]];
+  for (var sr = 0; sr < sumRows.length; sr++){
+    var yS = sy + 22 + sr * 38;
+    g.fillStyle = warm; g.font = '600 24px ' + sans;
+    g.fillText(sumRows[sr][0], 104, yS);
+    g.fillStyle = ink;
+    var sumTxt = yearRangeText(sumRows[sr][1]);
+    var sfs = 24;
+    g.font = '500 ' + sfs + 'px ' + sans;
+    while (sfs > 16 && g.measureText(sumTxt).width > W - 104 - 372){ sfs -= 2; g.font = '500 ' + sfs + 'px ' + sans; }
+    g.fillText(sumTxt, 372, yS);
+  }
+
+  g.fillStyle = muted; g.font = '400 21px ' + sans;
+  g.fillText('생년월일·나이·성별 없이 계절만 담았어요 · 점수나 궁합 등급은 매기지 않습니다', 104, 1236);
+  g.font = '400 17px ' + sans;
+  g.fillText('hrmhrd94-hub.github.io/market-response-lab/insaengsagye', 104, 1270);
+  g.textAlign = 'left';
+  cv.setAttribute('aria-label', '두 사람의 10년 계절 카드 미리보기');
+  return true;
+}
+function setFamMsg(text, on){
+  var outEl = document.getElementById('famOut');
+  var msg = outEl ? outEl.querySelector('.share-msg') : null;
+  if (!msg) return;
+  msg.textContent = text || '';
+  msg.classList.toggle('on', !!on);
+}
+function saveFamCard(){
+  if (!lastFamCard || !lastCompute) return;
+  var outEl = document.getElementById('famOut');
+  var cv = outEl ? outEl.querySelector('#famCanvas') : null;
+  if (!cv){ setFamMsg('카드를 만들 수 없어요.'); return; }
+  drawFamCard(cv, lastFamCard);
+  var name = 'insaeng-family-' + stampNow() + '.png';
+  var url = '';
+  try{ if (typeof cv.toDataURL === 'function') url = cv.toDataURL('image/png'); }catch(e){ url = ''; }
+  if (!url || url.indexOf('data:image/png') !== 0){
+    setFamMsg('카드 이미지를 만들지 못했어요. 화면의 카드를 길게 눌러 저장해 주세요.');
+    return;
+  }
+  var a = outEl.querySelector('.fam-dl');
+  try{
+    if (a){
+      a.href = url;
+      a.setAttribute('download', name);
+      a.textContent = '저장 창이 열리지 않으면 여기를 눌러 주세요 (' + name + ')';
+      a.classList.add('on');
+      a.click();
+    }
+  }catch(e){}
+  EV.log('fam_card_save', { rel: lastFamCard.relName, other_flow: lastFamCard.otFlow });
+  trackFamCardSave(lastFamCard.relName, lastFamCard.otFlow);
+  setFamMsg('두 사람의 10년 계절 카드를 만들었어요 (' + name + '). 생년월일은 담지 않았습니다.', true);
 }
 
 (function initShare(){
@@ -5247,7 +5574,9 @@ function famCompute(logEv){
     var b = ev.target.closest('button[data-sq]'); if (!b) return;
     var how = b.getAttribute('data-sq');
     EV.log('share_quick', { how:how, flow:state.flow });
-    if (how === 'save') saveShareCard(); else shareTestLink();
+    if (how === 'save') saveShareCard();
+    else if (how === 'lock') saveLockCard();
+    else shareTestLink();
   });
 })();
 
@@ -5303,6 +5632,11 @@ function famCompute(logEv){
   if (fb) fb.addEventListener('input', function(){ fam.birthRaw = fb.value; });
   var cb = document.getElementById('famCalcBtn');
   if (cb) cb.addEventListener('click', function(){ famCompute(true); });
+  var fo = document.getElementById('famOut');
+  if (fo) fo.addEventListener('click', function(ev){
+    var b = (ev.target && ev.target.closest) ? ev.target.closest('#famShareBtn') : null;
+    if (b) saveFamCard();
+  });
 })();
 
 /* ═══════════ 데이터 수집 웹훅 (Google Apps Script) ═══════════
@@ -5760,6 +6094,50 @@ function whShareClick(how){
   });
 }
 
+/* 4) v13: 다음 계절 캘린더 저장(.ics) · 가족·연인 비교 · 가족 카드 저장.
+   .ics 이벤트에는 계절 이름·남은 날만 담고 생년월일·이름은 보내지 않는다.
+   가족 비교에는 호칭·상대 흐름만 담고 상대 생년월일은 절대 보내지 않는다. */
+function whIcsSave(term, idx, days){
+  if (!WH.enabled()) return;
+  WH.send({
+    event:'ics_save',
+    sid:EV.sid,
+    at:nowIso(),
+    term:term || '',
+    term_idx:(typeof idx === 'number') ? idx : -1,
+    days:(typeof days === 'number') ? days : null,
+    flow:state.flow || null,
+    elapsed_ms:WH.since(),
+    ua:navigator.userAgent
+  });
+}
+function whFamilyCompare(rel, otherFlow){
+  if (!WH.enabled()) return;
+  WH.send({
+    event:'family_compare',
+    sid:EV.sid,
+    at:nowIso(),
+    rel:rel || null,
+    other_flow:otherFlow || null,
+    flow:state.flow || null,
+    elapsed_ms:WH.since(),
+    ua:navigator.userAgent
+  });
+}
+function whFamCardSave(rel, otherFlow){
+  if (!WH.enabled()) return;
+  WH.send({
+    event:'family_card_save',
+    sid:EV.sid,
+    at:nowIso(),
+    rel:rel || null,
+    other_flow:otherFlow || null,
+    flow:state.flow || null,
+    elapsed_ms:WH.since(),
+    ua:navigator.userAgent
+  });
+}
+
 WH.since();
 window.addEventListener('pagehide', function(){ whPartialExit(); WH.exit(); whBeaconFeedback(); });
 document.addEventListener('visibilitychange', function(){
@@ -5771,6 +6149,7 @@ loadState();
 var _bootLink = resultLinkFromHash();
 var _bootLinkOk = _bootLink ? applyResultLinkState(_bootLink) : false;
 paintTopicChips();
+paintSeasonTopicChips();
 setQTab(state.qtab || 'season', 'init');
 paintStep1();
 initFeedback();
