@@ -599,6 +599,77 @@ table.famtab tr.rest td{background:var(--tint)}
 .bot-chip{min-height:44px;padding:8px 11px;border:1px solid var(--hair);border-radius:14px;background:var(--card);
   font-size:12px;line-height:1.35;color:var(--ink);text-align:left}
 .bot-chip:active{background:var(--tint)}
+
+/* ── 인생의 사계절 의미 10초 안내: 보통 계절과 무엇이 다른가 ── */
+.sg-link{display:flex;width:100%;align-items:center;gap:11px;text-align:left;
+  padding:11px 12px;border:1px solid var(--hair);border-radius:2px;background:var(--card);
+  font-size:13.5px;line-height:1.5;color:var(--ink)}
+.sg-link:active{background:var(--tint)}
+.sg-link .sg-dots{flex:0 0 auto;display:inline-flex;gap:3px}
+.sg-link .sg-dots i{display:block;width:8px;height:8px;border-radius:50%}
+.sg-link .sg-dots i:nth-child(1){background:var(--spring)}
+.sg-link .sg-dots i:nth-child(2){background:var(--summer)}
+.sg-link .sg-dots i:nth-child(3){background:var(--autumn)}
+.sg-link .sg-dots i:nth-child(4){background:var(--winter)}
+.sg-link .sg-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sg-link .sg-txt b{font-weight:600;letter-spacing:-.008em}
+.sg-link .sg-s{font-size:11.5px;line-height:1.45;color:var(--muted)}
+.sg-link .sg-go{flex:0 0 auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+#guideBtn1{margin-top:14px}
+#guideBtn3{margin-top:10px}
+.sg-veil{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(20,18,16,.42);z-index:70;
+  opacity:0;pointer-events:none;transition:opacity .22s}
+.sg-veil.on{opacity:1;pointer-events:auto}
+.sg-panel{position:fixed;left:0;right:0;bottom:0;z-index:71;max-width:640px;margin:0 auto;
+  max-height:min(88vh,760px);display:flex;flex-direction:column;background:var(--paper);
+  border-top:1px solid var(--hair);border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(20,18,16,.24);
+  transform:translateY(102%);visibility:hidden;pointer-events:none;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.sg-panel.on{transform:none;visibility:visible;pointer-events:auto}
+.sg-head{position:relative;padding:16px 16px 12px;border-bottom:1px solid var(--hair2)}
+.sg-head .sg-k{font-size:11px;letter-spacing:.14em;color:var(--warmink);font-weight:600;margin-bottom:4px}
+.sg-head h2{font-size:20.5px;line-height:1.42;letter-spacing:-.014em;padding-right:50px}
+.sg-head .sg-sub{font-size:12.5px;line-height:1.55;color:var(--muted);margin-top:5px;padding-right:8px}
+.sg-x{position:absolute;right:8px;top:8px;min-width:44px;min-height:44px;border-radius:10px;font-size:12.5px;color:var(--muted)}
+.sg-x:active{background:var(--tint)}
+.sg-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 16px 8px}
+.sg-nowline{margin:0 0 11px;padding:11px 13px;border:1px solid var(--warmline);background:var(--warmbg);
+  border-radius:2px;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.sg-nowline b{font-weight:600}
+.sg-nowline[hidden]{display:none}
+.sg-card{padding:12px 14px 13px;border:1px solid var(--hair);border-radius:2px;background:var(--card)}
+.sg-card+.sg-card{margin-top:9px}
+.sg-card[data-g="0"]{--sc:var(--spring)}
+.sg-card[data-g="1"]{--sc:var(--summer)}
+.sg-card[data-g="2"]{--sc:var(--autumn)}
+.sg-card[data-g="3"]{--sc:var(--winter)}
+.sg-card.now{border-color:var(--ink)}
+.sg-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sg-ch .sg-dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:var(--sc)}
+.sg-ch b{font-family:Hahmlet,Georgia,serif;font-size:20px;line-height:1.2;font-weight:600}
+.sg-ch .sg-range{font-size:12.5px;letter-spacing:.02em;color:var(--muted)}
+.sg-ch .sg-here{display:none;margin-left:auto;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:11px;letter-spacing:.04em}
+.sg-card.now .sg-here{display:inline-block}
+.sg-row{display:flex;gap:8px;align-items:baseline;margin-top:8px;font-size:14px;line-height:1.62}
+.sg-row .sg-lab{flex:0 0 auto;min-width:50px;padding:1px 5px;border:1px solid var(--hair);border-radius:2px;
+  font-size:11px;letter-spacing:.02em;color:var(--muted);text-align:center;white-space:nowrap}
+.sg-row.sg-common{color:var(--muted)}
+.sg-row.sg-real{color:var(--ink);font-weight:500}
+.sg-row.sg-real .sg-lab{border-color:var(--ink);color:var(--ink);background:var(--tint);font-weight:600}
+.sg-sum{margin:0 0 11px;padding-bottom:11px;border-bottom:1px solid var(--hair2);font-size:12.5px;line-height:1.6;color:var(--muted)}
+.sg-sum b{color:var(--ink);font-weight:600}
+.sg-foot{padding:10px 16px 2px;border-top:1px solid var(--hair2);background:var(--paper)}
+.sg-done{display:block;width:100%;padding:14px;border-radius:2px;background:var(--ink);color:var(--paper);font-size:15px;text-align:center}
+.sg-done:active{opacity:.85}
+@media (max-width:370px){
+  .sg-head{padding:14px 14px 10px}
+  .sg-head h2{font-size:19px}
+  .sg-head .sg-sub{font-size:12px}
+  .sg-body{padding:11px 14px 8px}
+  .sg-row{font-size:13.5px}
+  .sg-foot{padding:9px 14px 2px}
+}
 /* ── 이름 불러 주기 · 4단 풀이 · 오늘의 계절 한 줄 · 해마다 보는 계절 · 이어보기 ── */
 #uname{width:100%;font:inherit;font-size:18px;font-weight:500;color:var(--ink);background:transparent;
   border:0;border-bottom:1px solid var(--hair);padding:4px 0 8px;border-radius:0;
@@ -769,6 +840,11 @@ table.famtab tr.rest td{background:var(--tint)}
     </div>
     <p class="claim" id="claimLine">살아온 지난 세월 중 유독 힘들었던 시기가 있으시죠. 그 시기가 어느 계절이고 왜 힘든지를 먼저 짚어 드립니다.</p>
     <p class="why">인생은 나이가 아니라 계절로 흐르기 때문에, 10대여도 겨울을 지나고 60대여도 봄이 올 수 있습니다. 생년월일만으로 단정하지 않고 지난 세월의 기억을 먼저 여쭤보는 것도, 지금 내가 어느 계절에 서 있는지 정확히 짚어 드리기 위해서예요.</p>
+    <button type="button" class="sg-link" id="guideBtn1" data-season-guide="1" aria-haspopup="dialog" aria-controls="seasonGuide">
+      <span class="sg-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sg-txt"><b>인생사계의 봄·여름·가을·겨울은 뭘까요?</b><span class="sg-s">보통 계절과 다른 네 구간의 뜻 · 10초 안내</span></span>
+      <span class="sg-go">보기 →</span>
+    </button>
     <p class="declare" id="declareLine">당신의 운명은 당신의 인생경험으로 결정됩니다. <span id="declareN">일곱 단계</span>에 대한 질문 중 당신의 기억에 맞는 쪽을 선택해 주세요.</p>
 
     <div class="sheet">
@@ -873,6 +949,11 @@ table.famtab tr.rest td{background:var(--tint)}
       <span class="ts-line" id="todayStripLine"></span>
       <span class="ts-sae"><span class="ts-sae-face" id="todayStripSaeFace" aria-hidden="true"><svg class="sae" viewBox="0 0 64 64"><path d="M32.6 16.5c-.6-4.6.6-8 3.4-10.5 2.6 2.6 3.4 5.8 2.6 9.3" fill="none" stroke="var(--spring)" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 6.2c3.6.2 6.2 2.4 6.4 5.8-3.6.6-6.4-1.8-6.4-5.8Z" fill="var(--spring)"/><circle cx="32" cy="35" r="20.5" fill="var(--sae)" stroke="var(--ink)" stroke-width="2"/><circle cx="25.2" cy="33" r="2.2" fill="var(--ink)"/><circle cx="38.8" cy="33" r="2.2" fill="var(--ink)"/><ellipse cx="20.8" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><ellipse cx="43.2" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><path d="M28.6 38.4c1.8 2.2 5 2.2 6.8 0" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><circle cx="23.4" cy="47.4" r="1.9" fill="var(--spring)"/><circle cx="29.1" cy="47.4" r="1.9" fill="var(--summer)"/><circle cx="34.9" cy="47.4" r="1.9" fill="var(--autumn)"/><circle cx="40.6" cy="47.4" r="1.9" fill="var(--winter)"/></svg></span><span class="ts-sae-txt"><b>사계</b> <span id="todayStripSae"></span></span></span>
       <span class="ts-go">오늘의 세 줄 더 보기 →</span>
+    </button>
+    <button type="button" class="sg-link" id="guideBtn3" data-season-guide="1" aria-haspopup="dialog" aria-controls="seasonGuide">
+      <span class="sg-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sg-txt"><b>봄·여름·가을·겨울, 지금 내 계절은?</b><span class="sg-s" id="guideBtn3Sub">네 계절의 뜻과 지금 내 구간 · 10초 안내</span></span>
+      <span class="sg-go">보기 →</span>
     </button>
     <section class="blk elderblk" id="bigBlk" aria-label="큰 계절로 한눈에 보기" hidden></section>
 
@@ -1209,6 +1290,43 @@ table.famtab tr.rest td{background:var(--tint)}
   <div class="bot-chips" id="botChips" role="group" aria-label="자주 묻는 질문"></div>
 </section>
 
+<div class="sg-veil" id="seasonVeil"></div>
+<section class="sg-panel" id="seasonGuide" role="dialog" aria-modal="true" aria-labelledby="seasonGuideTitle" aria-hidden="true">
+  <header class="sg-head">
+    <p class="sg-k">10초 안내</p>
+    <h2 id="seasonGuideTitle">봄·여름·가을·겨울,<br>인생사계의 네 계절</h2>
+    <p class="sg-sub">날씨가 아니라 인생이 지나는 네 구간이에요. 헷갈리기 쉬운 뜻만 짧게 정리했어요.</p>
+    <button type="button" class="sg-x" id="seasonClose" aria-label="계절 안내 닫기">닫기</button>
+  </header>
+  <div class="sg-body" id="seasonBody">
+    <p class="sg-sum"><b>봄은 심고, 여름은 키우고, 가을은 거두고, 겨울은 비웁니다.</b> 봄이 좋고 겨울이 나쁜 게 아닙니다. 누구나 봄 → 여름 → 가을 → 겨울을 한 바퀴 돌고 다시 봄으로 돌아갑니다.</p>
+    <p class="sg-nowline" id="seasonNowLine" hidden></p>
+    <article class="sg-card" data-g="0">
+      <div class="sg-ch"><span class="sg-dot" aria-hidden="true"></span><b>봄</b><span class="sg-range">입춘 ~ 소만</span><span class="sg-here">지금 여기</span></div>
+      <p class="sg-row sg-common"><span class="sg-lab">보통</span>따뜻하고 좋은 때</p>
+      <p class="sg-row sg-real"><span class="sg-lab">인생사계</span>아직 춥고 돈·성과가 안 나와 가장 답답할 수 있지만, 씨앗을 심고 방향을 잡는 때예요.</p>
+    </article>
+    <article class="sg-card" data-g="1">
+      <div class="sg-ch"><span class="sg-dot" aria-hidden="true"></span><b>여름</b><span class="sg-range">망종 ~ 입추</span><span class="sg-here">지금 여기</span></div>
+      <p class="sg-row sg-common"><span class="sg-lab">보통</span>뜨겁고 지치는 때</p>
+      <p class="sg-row sg-real"><span class="sg-lab">인생사계</span>들인 노력이 겉으로 드러나고 오르는 힘이 가장 큰 때예요. 넓히고 이뤄 가는 확장·성취의 때예요.</p>
+    </article>
+    <article class="sg-card" data-g="2">
+      <div class="sg-ch"><span class="sg-dot" aria-hidden="true"></span><b>가을</b><span class="sg-range">처서 ~ 상강</span><span class="sg-here">지금 여기</span></div>
+      <p class="sg-row sg-common"><span class="sg-lab">보통</span>풍성하고 화려한 때</p>
+      <p class="sg-row sg-real"><span class="sg-lab">인생사계</span>겉은 가장 화려하지만, 새 일을 벌이기보다 거두고 지켜야 하는 때예요.</p>
+    </article>
+    <article class="sg-card" data-g="3">
+      <div class="sg-ch"><span class="sg-dot" aria-hidden="true"></span><b>겨울</b><span class="sg-range">입동 ~ 대한</span><span class="sg-here">지금 여기</span></div>
+      <p class="sg-row sg-common"><span class="sg-lab">보통</span>춥고 힘든 때</p>
+      <p class="sg-row sg-real"><span class="sg-lab">인생사계</span>속도를 줄이고 낡은 것을 비우며 다음 봄을 준비하는 때예요.</p>
+    </article>
+  </div>
+  <div class="sg-foot">
+    <button type="button" class="sg-done" id="seasonDone">이제 알겠어요</button>
+  </div>
+</section>
+
 <script>
 "use strict";
 /*__CORE_START__*/
@@ -1305,11 +1423,11 @@ var TERMS = [
   warm:'첫 결과가 손에 잡히면 지출과 약속도 같이 늘어나기 쉬워요. 들어온 몫에서 다음에 쓸 것부터 따로 떼어 두세요.',
   good:'새로 시작한 일이 첫 성과와 보상으로 돌아오기 쉬운 때예요. 미루지 말고 이번 달에 첫 걸음을 마무리해 보세요.'},
  {n:'소서', one:'맡은 일이 커지고 부탁과 연락이 몰려오는 구간',
-  body:'하던 일이 실제로 커지고, 밖에서 부탁과 연락이 늘어나는 때예요. 일을 줄일 때가 아니라, 반복되는 일을 덜어 내고 중요한 일에 시간을 몰아줄수록 성과가 커져요. 부탁을 다 받으면 잠과 저녁 시간이 먼저 사라지니, 반복되는 일 하나를 남에게 넘기거나 자동으로 돌아가게 바꿔 두세요. 잠과 식사 시간만은 밀리지 않게 정해 두는 편이 좋아요.',
+  body:'하던 일이 실제로 커지고, 밖에서 부탁과 연락이 늘어나는 때예요. 일을 줄일 때가 아니라, 반복되는 일을 덜어 내고 중요한 일에 시간을 몰아줄수록 성과가 커져요. 부탁을 다 받으면 잠과 저녁 시간이 먼저 사라지니, 혼자 다 끌어안지 말고 주변과 나누거나 덜어 두세요. 잠과 식사 시간만은 밀리지 않게 정해 두는 편이 좋아요.',
   c:['밖으로 나가는 일만 늘리고 잠과 식사 시간을 끝없이 뒤로 미루지 마세요. 몸이 먼저 멈춰요.','반복되는 일을 그대로 안고 있으면 정작 돈이 되는 일에 쓸 시간이 사라져요. 넘길 수 있는 일은 넘겨 보세요.'],
   d:'반복되는 일 하나를 남에게 넘기고, 생긴 시간을 중요한 일에 써 보세요.',
   feel:'할 일과 부탁이 밀려와 밤늦게까지 일해도 할 일이 줄지 않던 때',
-  now:'할 일과 부탁이 밀려와 밤늦게까지 일해도 할 일이 줄지 않을 거예요. 반복되는 일 하나를 남에게 넘기거나 자동으로 돌아가게 바꾸면, 하루에 쓸 시간을 중요한 일에 쓸 수 있어요.',
+  now:'할 일과 부탁이 밀려와 밤늦게까지 일해도 할 일이 줄지 않을 거예요. 혼자 다 끌어안지 말고 주변과 나누거나 덜어 두면, 하루에 쓸 시간을 중요한 일에 쓸 수 있어요.',
   care:'반복되는 일 하나를 남에게 넘겨 보세요. 그 시간에 중요한 일을 하면 같은 노력으로 결과가 훨씬 커져요.',
   warm:'부탁이 늘면 다 해 줄 수 있다 싶어 잠과 저녁 시간까지 내주기 쉬워요. 지금은 늘리기보다 반복되는 일 하나를 덜어 내는 쪽이 이기니, 이번 주에 그 일 하나만 넘겨 보세요.',
   good:'하던 일이 실제로 커지는 때예요. 반복되는 일 하나를 덜어 내면 그만큼 큰일을 맡을 힘이 생겨요.'},
@@ -1413,8 +1531,8 @@ var TERMS = [
   warm:'연락이 뚝 끊기면 이제 다 끝난 건가 싶어 조급해지실 수 있어요. 한 해에서 밤이 가장 긴 구간이라 밖의 소식이 잦아든 것뿐이에요. 지난 결정을 적어 보세요.',
   good:'한 달에 나가는 돈과 지난 결정을 다시 읽는 것이 가장 도움이 되는 때예요. 여기서 정한 기준이 봄에 도움이 돼요.'},
  {n:'소한', one:'의욕이 뚝 떨어지는데 매달 나가는 돈만 눈에 들어오는 구간',
-  body:'한 해에서 가장 차고 하루가 짧은 때라 몸과 마음이 함께 가라앉는 구간이에요. 하던 일이 손에 안 잡히고, 매달 나가는 돈 내역만 눈에 들어와요. 의지가 약해서가 아니라 이 절기의 흐름이라 그런 것이니 나를 탓하지 마세요. 이때는 새 수입원을 찾아 뛰어다니기보다 이번 달에 나가는 돈을 적어 보고 안 쓰는 것 하나를 끊고, 잠과 식사 시간을 먼저 챙기는 쪽이 빨리 풀려요.',
-  c:['의욕이 떨어진 것을 의지 탓으로 돌리며 모든 일을 밀어붙이지 마세요. 몸이 먼저 지쳐 눕게 돼요.','나가는 돈을 그대로 둔 채 새 수입원을 찾아 뛰어다니지 마세요. 번 돈도 같은 속도로 나가요.'],
+  body:'한 해에서 가장 차고 하루가 짧은 때라 몸과 마음이 함께 가라앉는 구간이에요. 하던 일이 손에 안 잡히고, 매달 나가는 돈 내역만 눈에 들어와요. 의지가 약해서가 아니라 이 절기의 흐름이라 그런 것이니 나를 탓하지 마세요. 이때는 급하게 다른 벌이를 찾아 뛰어다니기보다 이번 달에 나가는 돈을 적어 보고 안 쓰는 것 하나를 끊고, 잠과 식사 시간을 먼저 챙기는 쪽이 빨리 풀려요.',
+  c:['의욕이 떨어진 것을 의지 탓으로 돌리며 모든 일을 밀어붙이지 마세요. 몸이 먼저 지쳐 눕게 돼요.','나가는 돈을 그대로 둔 채 급하게 다른 벌이를 찾아 뛰어다니지 마세요. 번 돈도 같은 속도로 나가요.'],
   d:'이번 달에 나가는 돈을 모두 적고, 꼭 필요한 것만 남겨 보세요.',
   feel:'의욕이 뚝 떨어지는데 매달 나가는 돈이 한꺼번에 몰려오고, 나가는 내역을 들여다보던 때',
   now:'하던 일이 손에 안 잡히고 매달 나가는 돈만 눈에 들어올 수 있어요. 의지가 약해서가 아니라 한 해에서 가장 차고 하루가 짧은 구간이라서예요. 이번 달에 나가는 돈을 모두 적고 꼭 필요한 것만 남겨 보세요.',
@@ -3099,6 +3217,72 @@ function setBodyStep(n){
   }
 })();
 
+/* ─────────── 인생의 사계절 의미 10초 안내 ───────────
+   보통 날씨의 계절과 인생사계의 봄·여름·가을·겨울이 어떻게 다른지 짧게 보여 준다.
+   결과 화면에서는 지금 내 절기가 속한 계절 칸에 '지금 여기' 표시와 한 줄 안내를 붙인다. */
+function seasonGuideInfo(){
+  if (state.step !== 3 || !lastCompute) return null;
+  var isA = state.flow === 'A';
+  var idx = isA ? lastCompute.iA : lastCompute.iB;
+  var other = isA ? lastCompute.iB : lastCompute.iA;
+  return { idx:idx, g:grpOf(idx), term:TERMS[idx].n,
+           ovl:overlapNow(lastCompute), otherG:grpOf(other), otherTerm:TERMS[other].n };
+}
+function paintSeasonGuide(){
+  var info = seasonGuideInfo();
+  var cards = document.querySelectorAll('.sg-card');
+  for (var i = 0; i < cards.length; i++){
+    var g = parseInt(cards[i].getAttribute('data-g'), 10);
+    cards[i].classList.toggle('now', !!info && g === info.g);
+  }
+  var box = document.getElementById('seasonNowLine');
+  if (!box) return;
+  if (!info){ box.hidden = true; box.innerHTML = ''; return; }
+  var s = '지금 당신은 <b>' + GRP[info.g] + '</b> 구간, <b>' + esc(info.term) + '</b>에 있어요.';
+  if (info.ovl && info.otherG !== info.g){
+    s = '지금은 두 흐름이 겹치는 구간이에요. 지금 보는 쪽은 <b>' + GRP[info.g] + ' · ' + esc(info.term) + '</b>, 반대쪽은 <b>' + GRP[info.otherG] + ' · ' + esc(info.otherTerm) + '</b>이에요. 체감에 가까운 칸을 봐 주세요.';
+  } else if (info.ovl){
+    s += ' 두 흐름 모두 ' + GRP[info.g] + ' 구간이에요.';
+  }
+  box.hidden = false;
+  box.innerHTML = s;
+}
+function seasonGuideOpen(){
+  paintSeasonGuide();
+  var p = document.getElementById('seasonGuide');
+  if (!p) return;
+  var bd = document.getElementById('seasonBody');
+  try{ if (bd) bd.scrollTop = 0; }catch(e){}
+  p.classList.add('on');
+  p.setAttribute('aria-hidden', 'false');
+  var v = document.getElementById('seasonVeil');
+  if (v) v.classList.add('on');
+  try{ var cb = document.getElementById('seasonClose'); if (cb && cb.focus) cb.focus(); }catch(e){}
+  EV.log('season_guide_open', { step:state.step, flow:state.flow });
+}
+function seasonGuideClose(){
+  var p = document.getElementById('seasonGuide');
+  if (!p || !p.classList.contains('on')) return;
+  p.classList.remove('on');
+  p.setAttribute('aria-hidden', 'true');
+  var v = document.getElementById('seasonVeil');
+  if (v) v.classList.remove('on');
+}
+(function(){
+  var ops = document.querySelectorAll('[data-season-guide]');
+  for (var i = 0; i < ops.length; i++) ops[i].addEventListener('click', function(){ seasonGuideOpen(); });
+  var cl = document.getElementById('seasonClose');
+  if (cl) cl.addEventListener('click', function(){ seasonGuideClose(); });
+  var dn = document.getElementById('seasonDone');
+  if (dn) dn.addEventListener('click', function(){ seasonGuideClose(); });
+  var ve = document.getElementById('seasonVeil');
+  if (ve) ve.addEventListener('click', function(){ seasonGuideClose(); });
+  if (typeof document !== 'undefined' && document && document.addEventListener){
+    document.addEventListener('keydown', function(ev){ if (ev && ev.key === 'Escape') seasonGuideClose(); });
+  }
+  paintSeasonGuide();
+})();
+
 /* ─────────── 화면 전환 · 브라우저/WebView 뒤로가기 ───────────
    history.state 모양
      화면 이동:         { insaengStep:n }
@@ -3150,6 +3334,7 @@ function setStep(n){
   for (var i = 0; i < scr.length; i++) scr[i].classList.toggle('on', scr[i].getAttribute('data-step') === String(n));
   window.scrollTo(0, 0);
   if (prev !== n) HIST.push(n, n === 2 ? state.card : undefined);
+  seasonGuideClose();
   markStep(n);
   setBodyStep(n);
   paintGuide();
@@ -3737,6 +3922,8 @@ function paintCurrent(c, flow){
     '<p class="part-k"><b>전체 흐름</b> · 총운</p>' +
     '<p class="part-t">' + esc(t.one) + '</p>' +
     '<p class="body">' + esc(t.now) + '</p>';
+  var sgSub = document.getElementById('guideBtn3Sub');
+  if (sgSub) sgSub.textContent = '지금은 ' + GRP[g] + ' 구간 · ' + t.n;
   var moreEl = document.getElementById('curMore');
   if (moreEl){
     moreEl.innerHTML =
