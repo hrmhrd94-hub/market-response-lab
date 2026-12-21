@@ -621,25 +621,25 @@ table.famtab tr.rest td{background:var(--tint)}
   opacity:0;pointer-events:none;transition:opacity .22s}
 .sg-veil.on{opacity:1;pointer-events:auto}
 .sg-panel{position:fixed;left:0;right:0;bottom:0;z-index:71;max-width:640px;margin:0 auto;
-  max-height:min(88vh,760px);display:flex;flex-direction:column;background:var(--paper);
+  max-height:min(92vh,800px);display:flex;flex-direction:column;background:var(--paper);
   border-top:1px solid var(--hair);border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(20,18,16,.24);
   transform:translateY(102%);visibility:hidden;pointer-events:none;
   transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;
   padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .sg-panel.on{transform:none;visibility:visible;pointer-events:auto}
-.sg-head{position:relative;padding:16px 16px 12px;border-bottom:1px solid var(--hair2)}
-.sg-head .sg-k{font-size:11px;letter-spacing:.14em;color:var(--warmink);font-weight:600;margin-bottom:4px}
-.sg-head h2{font-size:20.5px;line-height:1.42;letter-spacing:-.014em;padding-right:50px}
-.sg-head .sg-sub{font-size:12.5px;line-height:1.55;color:var(--muted);margin-top:5px;padding-right:8px}
+.sg-head{position:relative;padding:12px 16px 9px;border-bottom:1px solid var(--hair2)}
+.sg-head .sg-k{font-size:11px;letter-spacing:.14em;color:var(--warmink);font-weight:600;margin-bottom:2px}
+.sg-head h2{font-size:19px;line-height:1.32;letter-spacing:-.014em;padding-right:50px}
+.sg-head .sg-sub{font-size:12px;line-height:1.5;color:var(--muted);margin-top:3px;padding-right:8px}
 .sg-x{position:absolute;right:8px;top:8px;min-width:44px;min-height:44px;border-radius:10px;font-size:12.5px;color:var(--muted)}
 .sg-x:active{background:var(--tint)}
-.sg-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 16px 8px}
-.sg-nowline{margin:0 0 11px;padding:11px 13px;border:1px solid var(--warmline);background:var(--warmbg);
-  border-radius:2px;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.sg-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 14px 6px}
+.sg-nowline{margin:0 0 7px;padding:7px 11px;border:1px solid var(--warmline);background:var(--warmbg);
+  border-radius:2px;font-size:13px;line-height:1.5;color:var(--ink)}
 .sg-nowline b{font-weight:600}
 .sg-nowline[hidden]{display:none}
-.sg-card{padding:12px 14px 13px;border:1px solid var(--hair);border-radius:2px;background:var(--card)}
-.sg-card+.sg-card{margin-top:9px}
+.sg-card{padding:7px 12px 8px;border:1px solid var(--hair);border-radius:2px;background:var(--card)}
+.sg-card+.sg-card{margin-top:6px}
 .sg-card[data-g="0"]{--sc:var(--spring)}
 .sg-card[data-g="1"]{--sc:var(--summer)}
 .sg-card[data-g="2"]{--sc:var(--autumn)}
@@ -647,29 +647,111 @@ table.famtab tr.rest td{background:var(--tint)}
 .sg-card.now{border-color:var(--ink)}
 .sg-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sg-ch .sg-dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:var(--sc)}
-.sg-ch b{font-family:Hahmlet,Georgia,serif;font-size:20px;line-height:1.2;font-weight:600}
-.sg-ch .sg-range{font-size:12.5px;letter-spacing:.02em;color:var(--muted)}
+.sg-ch b{font-family:Hahmlet,Georgia,serif;font-size:18px;line-height:1.2;font-weight:600}
+.sg-ch .sg-range{font-size:12px;letter-spacing:.02em;color:var(--muted)}
 .sg-ch .sg-here{display:none;margin-left:auto;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:11px;letter-spacing:.04em}
 .sg-card.now .sg-here{display:inline-block}
-.sg-row{display:flex;gap:8px;align-items:baseline;margin-top:8px;font-size:14px;line-height:1.62}
-.sg-row .sg-lab{flex:0 0 auto;min-width:50px;padding:1px 5px;border:1px solid var(--hair);border-radius:2px;
-  font-size:11px;letter-spacing:.02em;color:var(--muted);text-align:center;white-space:nowrap}
-.sg-row.sg-common{color:var(--muted)}
+.sg-row{display:flex;gap:6px;align-items:baseline;margin-top:3px;font-size:13.5px;line-height:1.45}
+.sg-row .sg-lab{flex:0 0 auto;min-width:44px;padding:0 4px;border:1px solid var(--hair);border-radius:2px;
+  font-size:10.5px;line-height:1.5;letter-spacing:.02em;color:var(--muted);text-align:center;white-space:nowrap}
+.sg-row.sg-common{color:var(--muted);font-size:12px;line-height:1.4;margin-top:2px}
+.sg-row.sg-common .sg-lab{padding:0 3px;font-size:10px;border-color:var(--hair2)}
 .sg-row.sg-real{color:var(--ink);font-weight:500}
 .sg-row.sg-real .sg-lab{border-color:var(--ink);color:var(--ink);background:var(--tint);font-weight:600}
-.sg-sum{margin:0 0 11px;padding-bottom:11px;border-bottom:1px solid var(--hair2);font-size:12.5px;line-height:1.6;color:var(--muted)}
+.sg-sum{margin:0 0 7px;padding-bottom:7px;border-bottom:1px solid var(--hair2);font-size:12px;line-height:1.5;color:var(--muted)}
 .sg-sum b{color:var(--ink);font-weight:600}
-.sg-foot{padding:10px 16px 2px;border-top:1px solid var(--hair2);background:var(--paper)}
-.sg-done{display:block;width:100%;padding:14px;border-radius:2px;background:var(--ink);color:var(--paper);font-size:15px;text-align:center}
+.sg-foot{padding:7px 16px 2px;border-top:1px solid var(--hair2);background:var(--paper)}
+.sg-done{display:block;width:100%;padding:11px;border-radius:2px;background:var(--ink);color:var(--paper);font-size:15px;text-align:center}
 .sg-done:active{opacity:.85}
 @media (max-width:370px){
-  .sg-head{padding:14px 14px 10px}
-  .sg-head h2{font-size:19px}
-  .sg-head .sg-sub{font-size:12px}
-  .sg-body{padding:11px 14px 8px}
-  .sg-row{font-size:13.5px}
-  .sg-foot{padding:9px 14px 2px}
+  .sg-head{padding:11px 14px 8px}
+  .sg-head h2{font-size:18px}
+  .sg-head .sg-sub{font-size:11.5px}
+  .sg-body{padding:8px 12px 6px}
+  .sg-card{padding:6px 10px 7px}
+  .sg-row{font-size:13px}
+  .sg-foot{padding:6px 14px 2px}
 }
+/* ── v15: 접힘 요약(details) — 지난 세 계절 · 두 흐름 비교 · 내 계절 요약 카드 ── */
+details.foldsec{border:1px solid var(--hair);border-radius:2px;background:var(--card)}
+details.foldsec>summary{display:flex;flex-direction:column;gap:1px;position:relative;padding:10px 46px 10px 13px;cursor:pointer;list-style:none;min-height:44px}
+details.foldsec>summary::-webkit-details-marker{display:none}
+details.foldsec>summary::after{content:"펼치기";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--muted)}
+details.foldsec[open]>summary::after{content:"접기"}
+details.foldsec>summary:active{background:var(--tint)}
+.fold-k{font-size:11px;letter-spacing:.13em;color:var(--warmink);font-weight:600}
+.fold-t{font-size:13.5px;line-height:1.5;font-weight:600;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}
+.fold-t b{font-weight:700}
+.foldbody{padding:4px 13px 14px;border-top:1px solid var(--hair2)}
+.foldbody>h2{font-size:19px;line-height:1.4}
+.foldbody>.past{margin-top:6px}
+.foldbody>.tbl-note{margin-top:6px}
+.foldbody>.cmp-note{margin-top:8px}
+#pastBlk{margin-top:24px;padding-top:0;border-top:0}
+#cmpBlk{margin-top:24px;padding-top:0;border-top:0}
+#shareBlk{margin-top:24px;padding-top:0;border-top:0}
+#fbPast.past-closed{display:none}
+/* ── v15: Step 1 '선택 입력 더보기' (이름·태어난 시각) ── */
+details.optmore{border:1px solid var(--hair);border-radius:2px;background:var(--card);margin-bottom:0}
+details.optmore.optmore-after{margin-top:10px}
+details.optmore>summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:9px 13px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:600;color:var(--ink)}
+details.optmore>summary::-webkit-details-marker{display:none}
+details.optmore>summary::after{content:"펼치기";margin-left:auto;font-size:11.5px;font-weight:400;color:var(--muted)}
+details.optmore[open]>summary::after{content:"접기"}
+details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
+.optmore-body{padding:12px 13px 0}
+.optmore-body .field{margin-bottom:14px}
+/* ── v15: Step 4 상단 '← 결과로' 버튼 ── */
+.top.topback{align-items:center}
+.top-back{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--ink);border-radius:2px;background:var(--card);font-size:13px;letter-spacing:-.01em;font-weight:600;color:var(--ink)}
+.top-back:active{background:var(--tint)}
+.top-r{display:flex;align-items:baseline;gap:10px}
+/* ── v15: Step 1 첫 화면 밀도 — 생년월일·성별·판별 시작이 한 화면 안으로 ── */
+.screen[data-step="1"] .top{padding-bottom:6px}
+.screen[data-step="1"] h1{margin-top:10px;margin-bottom:5px;font-size:29px;line-height:1.2}
+.screen[data-step="1"] .promise{margin-bottom:5px;padding:6px 10px}
+.screen[data-step="1"] #guide1{margin-top:7px}
+.screen[data-step="1"] #guide1 .sae-say{padding:7px 12px 2px}
+.screen[data-step="1"] #guide1 .sae-say p{font-size:12.5px;line-height:1.5}
+.screen[data-step="1"] #guide1 .sae-cta{min-height:32px}
+.screen[data-step="1"] #claimLine{font-size:14px;line-height:1.5;margin-top:5px}
+.screen[data-step="1"] .why{margin-top:6px;padding:6px 10px;font-size:12.5px;line-height:1.5}
+.screen[data-step="1"] #guideBtn1{margin-top:6px;padding:8px 12px}
+.screen[data-step="1"] .declare{margin-top:6px;font-size:16px;line-height:1.45}
+.screen[data-step="1"] .sheet{margin-top:6px;padding:9px 0 2px}
+.screen[data-step="1"] .field{margin-bottom:10px}
+.screen[data-step="1"] #birth{font-size:20px;padding-bottom:4px}
+.screen[data-step="1"] .hint{margin-top:3px}
+.screen[data-step="1"] .calc{margin-bottom:4px}
+.screen[data-step="1"] .btn-primary{margin-top:6px;padding:14px}
+/* ── v15: 결과(Step 3) 첫 화면 — '지금, 당신의 계절' 카드가 첫 화면 안으로 ── */
+.screen[data-step="3"] #guide3{margin-top:8px}
+.screen[data-step="3"] #guide3 .sae-say{padding:7px 12px 2px}
+.screen[data-step="3"] #guide3 .sae-say p{font-size:12.5px;line-height:1.5}
+.screen[data-step="3"] #guide3 .sae-cta{min-height:32px}
+.screen[data-step="3"] .reshead{margin-top:10px;padding:10px 2px 2px}
+.screen[data-step="3"] .reshead .line{font-size:19px;line-height:1.36}
+.screen[data-step="3"] .reshead .rh-term{font-size:13.5px;line-height:1.45;margin-top:4px}
+.screen[data-step="3"] .reshead .rh-why{margin-top:4px}
+.screen[data-step="3"] .reshead .rh-why>summary{padding:2px 0}
+.screen[data-step="3"] #quickTabs{margin-top:8px}
+.screen[data-step="3"] .qpanel>.todaystrip:first-child{margin-top:10px}
+.screen[data-step="3"] .todaystrip{padding:9px 13px}
+.screen[data-step="3"] .ts-line{font-size:15px;line-height:1.45;margin-top:2px}
+.screen[data-step="3"] .ts-sae{margin-top:6px;padding-top:6px;gap:8px}
+.screen[data-step="3"] .ts-sae .sae{width:30px;height:30px;flex:0 0 30px}
+.screen[data-step="3"] .ts-sae-txt{font-size:12.5px;line-height:1.45}
+.screen[data-step="3"] .ts-go{margin-top:4px}
+.screen[data-step="3"] #guideBtn3{margin-top:4px;padding:9px 12px}
+#pastBlk{margin-top:8px}
+#pastBlk summary{padding-top:8px;padding-bottom:8px}
+#nowBlk .blk:first-child{margin-top:8px}
+/* ── v15: 결과 화면 첫 화면 — 지난 세 계절 접힘 요약 뒤에 '지금, 당신의 계절'이 바로 오도록 ── */
+#shareBlk .foldbody>.tbl-note{margin-top:0}
+#shareBlk .share-prev{margin-top:11px}
+.basis .proofblk{color:var(--ink);margin-top:22px;padding-top:14px}
+.basis .proofblk h2{font-size:19px}
+.basis .proofblk .tbl-note{color:var(--muted)}
 /* ── 이름 불러 주기 · 4단 풀이 · 오늘의 계절 한 줄 · 해마다 보는 계절 · 이어보기 ── */
 #uname{width:100%;font:inherit;font-size:18px;font-weight:500;color:var(--ink);background:transparent;
   border:0;border-bottom:1px solid var(--hair);padding:4px 0 8px;border-radius:0;
@@ -725,7 +807,7 @@ table.famtab tr.rest td{background:var(--tint)}
 .qtab[aria-selected="true"],.qtab.on{border-color:var(--ink);background:var(--ink);color:var(--paper);font-weight:600}
 .qtab:active{opacity:.86}
 @media (max-width:359px){ .qtabs{gap:3px} .qtab{flex-basis:calc((100% - 6px)/3);font-size:11px;letter-spacing:-.05em} }
-#quickTabs,#whoBlk,#bigBlk,#nowBlk,#yearKeyBlk,#todayBlk,#topicPick,#famBlk{scroll-margin-top:104px}
+#quickTabs,#todayStrip,#whoBlk,#bigBlk,#nowBlk,#yearKeyBlk,#todayBlk,#topicPick,#famBlk{scroll-margin-top:104px}
 .qpanel{display:none}
 .qpanel.on{display:block}
 .qpanel[hidden]{display:none}
@@ -849,11 +931,6 @@ table.famtab tr.rest td{background:var(--tint)}
 
     <div class="sheet">
       <div class="field">
-        <label class="label" for="uname">이름 또는 별명 <span class="opt">선택</span></label>
-        <input type="text" id="uname" autocomplete="nickname" maxlength="12" value="" placeholder="비워 두면 '당신'으로 안내해요" aria-describedby="unameHint">
-        <p class="hint" id="unameHint">적어 주신 이름은 이 화면에서 불러 드리는 데만 씁니다. 서버로 보내지 않고, 비워 두셔도 똑같이 안내해 드립니다.</p>
-      </div>
-      <div class="field">
         <div class="calrow">
           <label class="label" for="birth">생년월일</label>
           <div class="cal-tools">
@@ -868,14 +945,6 @@ table.famtab tr.rest td{background:var(--tint)}
         <p class="hint" id="birthHint">양력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19750405)</p>
       </div>
       <div class="field">
-        <span class="label">태어난 시각 <span class="opt">선택</span></span>
-        <div class="trow">
-          <input type="text" id="birthTime" inputmode="numeric" maxlength="5" placeholder="예: 1030" aria-label="태어난 시각">
-          <button type="button" class="tunknown" id="timeUnknown" aria-pressed="true">모름</button>
-        </div>
-        <p class="hint" id="timeHint">모르면 비워 두세요. 아는 경우에만 1030처럼 숫자로 적어 주세요.</p>
-      </div>
-      <div class="field">
         <span class="label">성별</span>
         <div class="seg" id="sexSeg">
           <button type="button" data-sex="male" aria-pressed="true">남성</button>
@@ -888,6 +957,24 @@ table.famtab tr.rest td{background:var(--tint)}
     </div>
 
     <button type="button" class="btn btn-primary" id="startBtn">판별 시작</button>
+    <details class="optmore optmore-after" id="optMore">
+      <summary>이름·태어난 시각 넣기 <span class="opt">선택</span></summary>
+      <div class="optmore-body">
+        <div class="field">
+          <label class="label" for="uname">이름 또는 별명 <span class="opt">선택</span></label>
+          <input type="text" id="uname" autocomplete="nickname" maxlength="12" value="" placeholder="비워 두면 '당신'으로 안내해요" aria-describedby="unameHint">
+          <p class="hint" id="unameHint">적어 주신 이름은 이 화면에서 불러 드리는 데만 씁니다. 서버로 보내지 않고, 비워 두셔도 똑같이 안내해 드립니다.</p>
+        </div>
+        <div class="field">
+          <span class="label">태어난 시각 <span class="opt">선택</span></span>
+          <div class="trow">
+            <input type="text" id="birthTime" inputmode="numeric" maxlength="5" placeholder="예: 1030" aria-label="태어난 시각">
+            <button type="button" class="tunknown" id="timeUnknown" aria-pressed="true">모름</button>
+          </div>
+          <p class="hint" id="timeHint">모르면 비워 두세요. 아는 경우에만 1030처럼 숫자로 적어 주세요.</p>
+        </div>
+      </div>
+    </details>
     <p class="note">판별은 무료입니다. 값은 앞으로의 이야기에만 붙습니다. 시각을 몰라도 됩니다. 절기가 바뀌는 날에만 한 달쯤 차이가 나고, 성별은 계산과 표기에 함께 쓰입니다.</p>
     <p class="note">이름은 화면에서 불러 드리는 데만 쓰고 어디로도 보내지 않습니다. 입력하신 생년월일·성별과 판별 선택만 서비스 개선을 위해 저장됩니다.</p>
   </section>
@@ -1102,17 +1189,20 @@ table.famtab tr.rest td{background:var(--tint)}
     <div class="sharequick" id="shareQuick" aria-label="내 계절 카드 저장과 가족·지인에게 보내기"></div>
 
     <section class="blk shareblk" id="shareBlk" aria-label="내 계절 요약 카드">
-      <p class="kicker">내 계절 요약 카드</p>
-      <h2>이 계절, 카드 한 장으로 남기고 가족·지인에게 보내 보세요</h2>
-      <p class="tbl-note">생년월일·태어난 시각·성별은 카드에 넣지 않습니다. 계절 이름과 지금 한 줄, 다음 계절이 시작되는 때만 담아 안심하고 보낼 수 있어요.</p>
-      <div class="share-prev"><canvas id="shareCanvas" width="1080" height="1350" role="img" aria-label="내 계절 요약 카드 미리보기"></canvas></div>
-      <div class="share-btns">
-        <button type="button" class="btn btn-outline share-b" id="cardSaveBtn">내 계절 카드 저장 (한 컷)</button>
-        <button type="button" class="btn btn-outline share-b" id="shareBtn">가족·지인에게 보내기 (카톡·문자)</button>
-      </div>
-      <p class="share-msg" id="shareMsg" role="status"></p>
-      <p class="share-url" id="shareUrlBox" hidden></p>
-      <a class="log-dl" id="cardDlLink" download="insaeng-card.png">저장이 열리지 않으면 여기를 눌러 주세요</a>
+      <details class="foldsec sharefold" id="shareFold">
+        <summary><span class="fold-k">내 계절 요약 카드</span><span class="fold-t">이 계절, 카드 한 장으로 남기고 가족·지인에게 보내 보기</span></summary>
+        <div class="foldbody">
+          <p class="tbl-note">생년월일·태어난 시각·성별은 카드에 넣지 않습니다. 계절 이름과 지금 한 줄, 다음 계절이 시작되는 때만 담아 안심하고 보낼 수 있어요.</p>
+          <div class="share-prev"><canvas id="shareCanvas" width="1080" height="1350" role="img" aria-label="내 계절 요약 카드 미리보기"></canvas></div>
+          <div class="share-btns">
+            <button type="button" class="btn btn-outline share-b" id="cardSaveBtn">내 계절 카드 저장 (한 컷)</button>
+            <button type="button" class="btn btn-outline share-b" id="shareBtn">가족·지인에게 보내기 (카톡·문자)</button>
+          </div>
+          <p class="share-msg" id="shareMsg" role="status"></p>
+          <p class="share-url" id="shareUrlBox" hidden></p>
+          <a class="log-dl" id="cardDlLink" download="insaeng-card.png">저장이 열리지 않으면 여기를 눌러 주세요</a>
+        </div>
+      </details>
     </section>
 
     <section class="blk famblk" id="famBlk" aria-label="가족·연인 흐름 나란히 보기">
@@ -1187,23 +1277,24 @@ table.famtab tr.rest td{background:var(--tint)}
       <p class="tbl-note">광고도 팝업도 없습니다. 누른 것만 열리고, 보신 곳에서 다시 돌아올 수 있습니다.</p>
     </section>
 
-    <section class="blk proofblk" id="proofBlk" aria-label="일관성 증명">
-      <p class="kicker">일관성 증명</p>
-      <h2>같은 생년월일이면 언제든 같은 문장으로 다시 열립니다</h2>
-      <p class="proof-ver" id="proofVer">계산 v0.1 · 해석 v0.1</p>
-      <p class="tbl-note">이 결과는 생년월일·태어난 시각·지나온 일곱 시기에 대한 답만으로 계산합니다. 날짜가 바뀌면 ‘오늘의 한 줄’은 바뀌지만, 같은 생년월일과 같은 답이면 지금 내 계절을 풀어 드리는 문장은 그대로입니다.</p>
-      <div class="proof-btns">
-        <button type="button" class="proof-b" id="reopenBtn">다시 열기</button>
-        <button type="button" class="proof-b" id="copyLinkBtn">링크 복사</button>
-      </div>
-      <p class="share-msg" id="proofMsg" role="status"></p>
-      <p class="share-url" id="proofUrlBox" hidden></p>
-      <p class="tbl-note">링크에는 생년월일이 들어 있으니 나만 다시 열 때 쓰세요. 다른 사람에게 보낼 때는 위의 ‘가족·지인에게 보내기’를 눌러 주세요.</p>
-    </section>
-
     <details class="basis" id="basis">
       <summary>근거와 한계</summary>
       <div id="basisBody"></div>
+
+      <section class="blk proofblk" id="proofBlk" aria-label="일관성 증명">
+        <p class="kicker">일관성 증명</p>
+        <h2>같은 생년월일이면 언제든 같은 문장으로 다시 열립니다</h2>
+        <p class="proof-ver" id="proofVer">계산 v0.1 · 해석 v0.1</p>
+        <p class="tbl-note">이 결과는 생년월일·태어난 시각·지나온 일곱 시기에 대한 답만으로 계산합니다. 날짜가 바뀌면 ‘오늘의 한 줄’은 바뀌지만, 같은 생년월일과 같은 답이면 지금 내 계절을 풀어 드리는 문장은 그대로입니다.</p>
+        <div class="proof-btns">
+          <button type="button" class="proof-b" id="reopenBtn">다시 열기</button>
+          <button type="button" class="proof-b" id="copyLinkBtn">링크 복사</button>
+        </div>
+        <p class="share-msg" id="proofMsg" role="status"></p>
+        <p class="share-url" id="proofUrlBox" hidden></p>
+        <p class="tbl-note">링크에는 생년월일이 들어 있으니 나만 다시 열 때 쓰세요. 다른 사람에게 보낼 때는 위의 ‘가족·지인에게 보내기’를 눌러 주세요.</p>
+      </section>
+
       <div class="mylog">
         <button type="button" class="log-toggle" id="logToggle" aria-expanded="false" aria-controls="logBody">쌓인 선택·피드백 기록 보기</button>
         <div class="log-body" id="logBody" hidden></div>
@@ -1221,7 +1312,7 @@ table.famtab tr.rest td{background:var(--tint)}
 
   <!-- ═══ Step 4 ═══ -->
   <section class="screen" data-step="4">
-    <div class="top"><span>유료 리포트</span><span class="num" id="paidTop">2026.12</span></div>
+    <div class="top topback"><button type="button" class="top-back" id="paidBackTop" aria-label="결과로 돌아가기">← 결과로</button><span class="top-r"><span>유료 리포트</span><span class="num" id="paidTop">2026.12</span></span></div>
     <p class="testbadge on" id="testBadge">출시 기념 300분께 유료 리포트 영역을 무료로 엽니다</p>
     <div class="ttabs" id="topicTabs" role="tablist" aria-label="주제 선택"></div>
     <p class="question" id="topicQ"></p>
@@ -4141,6 +4232,8 @@ function markMore(act){
 }
 /* 상단 5개 퀵 메뉴 탭 전환: 지금 내 계절 · 타고난 나 · 2027 신년운세 · 오늘의 한 줄 · 고민별 풀이 */
 var QTAB_PANEL = { season:'qpanelSeason', who:'qpanelWho', year:'qpanelYear', today:'qpanelToday', topics:'qpanelTopics' };
+/* v15: 탭을 누르면 sticky 탭 바가 아니라 그 탭 패널의 첫 앵커가 탭 바 바로 아래(104px)에 오도록 스크롤한다 */
+var QTAB_ANCHOR = { season:'todayStrip', who:'whoBlk', year:'yearKeyBlk', today:'todayBlk', topics:'topicPick' };
 function setQTab(name, via){
   if (!QTAB_PANEL[name]) name = 'season';
   var prev = state.qtab || 'season';
@@ -4163,7 +4256,7 @@ function setQTab(name, via){
     p.classList.toggle('on', show);
   }
   if (prev !== name) EV.log('qtab_switch', { tab:name, from:prev, via:via || 'tap' });
-  if (via === 'tap') scrollToEl(bar);
+  if (via === 'tap') scrollToEl(document.getElementById(QTAB_ANCHOR[name]) || bar);
 }
 function openYear(y){
   state.year = y;
@@ -4274,7 +4367,17 @@ function paintOppo(c, flow){
 
 function paintPast(c, flow){
   var list = flow === 'A' ? c.pastA : c.pastB;
-  var html = '<p class="kicker">지난 세 계절 먼저 맞춰 보기</p><h2>왜 그 시절이 그랬는지</h2>' +
+  /* v15: 지난 세 계절은 핵심 한 줄 요약(절기 + 나이 구간)을 남기고 기본 접힘으로 정리한다.
+     제목 줄만 먼저 보여 주고 펼치면 기존 세 시기 풀이와 판정 버튼(#fbPast)이 이어진다. */
+  var sumParts = [];
+  for (var j = 0; j < list.length; j++){
+    var sj = list[j], tj = TERMS[sj.idx];
+    sumParts.push(esc(tj.n) + ' ' + esc(eraText(sj.start, sj.end, c.birthY).ages));
+  }
+  var html = '<details class="foldsec pastfold" id="pastFold">' +
+    '<summary><span class="fold-k">지난 세 계절 먼저 맞춰 보기</span>' +
+    '<span class="fold-t" id="pastFoldSum">' + sumParts.join(' → ') + '</span></summary>' +
+    '<div class="foldbody"><h2>왜 그 시절이 그랬는지</h2>' +
     '<p class="tbl-note">이 흐름으로 읽으면 지난 구간은 이렇게 놓입니다. 기억과 맞는지 먼저 견주어 보고, 아래에서 ‘딱 맞다·애매하다·안 맞았다’를 한 번만 눌러 주세요.</p><div class="past">';
   for (var i = 0; i < list.length; i++){
     var s = list[i], t = TERMS[s.idx];
@@ -4283,9 +4386,17 @@ function paintPast(c, flow){
             '<span class="t">' + esc(t.feel) + '</span>' +
             '<span class="d">' + esc(firstSentence(t.body)) + '</span></div>';
   }
-  html += '</div>';
-  if (isElderUi(c)) html = '<details class="eldersec"><summary>지난 세 계절 펼쳐 보기</summary>' + html + '</details>';
-  document.getElementById('pastBlk').innerHTML = html;
+  html += '</div></div></details>';
+  var host = document.getElementById('pastBlk');
+  if (!host) return;
+  host.innerHTML = html;
+  var fbp = document.getElementById('fbPast');
+  if (fbp) fbp.classList.add('past-closed');
+  var d = host.querySelector('details');
+  if (d && d.addEventListener) d.addEventListener('toggle', function(){
+    if (fbp) fbp.classList.toggle('past-closed', !d.open);
+    EV.log('past_fold_toggle', { open: !!d.open });
+  });
 }
 
 function paintCompare(c, flow){
@@ -4302,7 +4413,10 @@ function paintCompare(c, flow){
   var eraEnd = spanYears(c.startA, c.startA + SEASON).b;
 
   var cmpHtml =
-    '<p class="kicker">두 흐름 비교</p><h2>두 흐름이 갈리는 곳</h2>' +
+    '<details class="foldsec cmpfold" id="cmpFold">' +
+    '<summary><span class="fold-k">두 흐름 비교</span>' +
+    '<span class="fold-t" id="cmpFoldSum">두 흐름 비교표 펼쳐 보기 · 지금 A 흐름 <b>' + esc(ta.n) + '</b> / B 흐름 <b>' + esc(tb.n) + '</b></span></summary>' +
+    '<div class="foldbody"><h2>두 흐름이 갈리는 곳</h2>' +
     '<table class="cmp"><colgroup><col style="width:32%"><col style="width:34%"><col style="width:34%"></colgroup>' +
     '<thead><tr><th>시기</th><th>A 흐름</th><th>B 흐름</th></tr></thead>' +
     '<tbody>' + rows + '</tbody></table>' +
@@ -4320,8 +4434,7 @@ function paintCompare(c, flow){
       '<div>생활의 최저선을 숫자로 지킵니다. 현금과 수면과 건강의 최저선을 정하고 그 선을 넘지 않습니다.</div>' +
     '</div>' +
     '<p class="tbl-note">갈리는 것은 ' + eraEnd + '년 이후입니다. 그래서 지금 어느 쪽인지 고르는 것이 중요합니다.</p>' +
-    '</div>';
-  if (isElderUi(c)) cmpHtml = '<details class="eldersec"><summary>두 흐름 비교표 펼쳐 보기</summary>' + cmpHtml + '</details>';
+    '</div></div></details>';
   document.getElementById('cmpBlk').innerHTML = cmpHtml;
 }
 
@@ -4983,6 +5096,10 @@ document.getElementById('toPaid').addEventListener('click', function(){
   renderPaid(lastCompute); setStep(4);
 });
 document.getElementById('paidBack').addEventListener('click', function(){
+  EV.log('paywall_back', null);
+  setStep(3);
+});
+document.getElementById('paidBackTop').addEventListener('click', function(){
   EV.log('paywall_back', null);
   setStep(3);
 });
