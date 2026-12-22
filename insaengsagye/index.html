@@ -690,7 +690,6 @@ details.foldsec>summary:active{background:var(--tint)}
 #pastBlk{margin-top:24px;padding-top:0;border-top:0}
 #cmpBlk{margin-top:24px;padding-top:0;border-top:0}
 #shareBlk{margin-top:24px;padding-top:0;border-top:0}
-#fbPast.past-closed{display:none}
 /* ── v15: Step 1 '선택 입력 더보기' (이름·태어난 시각) ── */
 details.optmore{border:1px solid var(--hair);border-radius:2px;background:var(--card);margin-bottom:0}
 details.optmore.optmore-after{margin-top:10px}
@@ -707,22 +706,22 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
 .top-back:active{background:var(--tint)}
 .top-r{display:flex;align-items:baseline;gap:10px}
 /* ── v15: Step 1 첫 화면 밀도 — 생년월일·성별·판별 시작이 한 화면 안으로 ── */
-.screen[data-step="1"] .top{padding-bottom:6px}
-.screen[data-step="1"] h1{margin-top:10px;margin-bottom:5px;font-size:29px;line-height:1.2}
-.screen[data-step="1"] .promise{margin-bottom:5px;padding:6px 10px}
-.screen[data-step="1"] #guide1{margin-top:7px}
-.screen[data-step="1"] #guide1 .sae-say{padding:7px 12px 2px}
+.screen[data-step="1"] .top{padding-bottom:2px}
+.screen[data-step="1"] h1{margin-top:4px;margin-bottom:3px;font-size:29px;line-height:1.2}
+.screen[data-step="1"] .promise{margin-bottom:3px;padding:5px 10px}
+.screen[data-step="1"] #guide1{margin-top:4px}
+.screen[data-step="1"] #guide1 .sae-say{padding:5px 12px 1px}
 .screen[data-step="1"] #guide1 .sae-say p{font-size:12.5px;line-height:1.5}
 .screen[data-step="1"] #guide1 .sae-cta{min-height:32px}
-.screen[data-step="1"] #claimLine{font-size:14px;line-height:1.5;margin-top:5px}
-.screen[data-step="1"] .why{margin-top:6px;padding:6px 10px;font-size:12.5px;line-height:1.5}
-.screen[data-step="1"] #guideBtn1{margin-top:6px;padding:8px 12px}
-.screen[data-step="1"] .declare{margin-top:6px;font-size:16px;line-height:1.45}
-.screen[data-step="1"] .sheet{margin-top:6px;padding:9px 0 2px}
-.screen[data-step="1"] .field{margin-bottom:10px}
+.screen[data-step="1"] #claimLine{font-size:13.5px;line-height:1.45;margin-top:3px}
+.screen[data-step="1"] .why{margin-top:4px;padding:5px 10px;font-size:12px;line-height:1.45}
+.screen[data-step="1"] #guideBtn1{margin-top:4px;padding:6px 12px}
+.screen[data-step="1"] .declare{margin-top:4px;font-size:15px;line-height:1.4}
+.screen[data-step="1"] .sheet{margin-top:4px;padding:7px 0 2px}
+.screen[data-step="1"] .field{margin-bottom:7px}
 .screen[data-step="1"] #birth{font-size:20px;padding-bottom:4px}
 .screen[data-step="1"] .hint{margin-top:3px}
-.screen[data-step="1"] .calc{margin-bottom:4px}
+.screen[data-step="1"] .calc{margin-bottom:2px}
 .screen[data-step="1"] .btn-primary{margin-top:6px;padding:14px}
 /* ── v15: 결과(Step 3) 첫 화면 — '지금, 당신의 계절' 카드가 첫 화면 안으로 ── */
 .screen[data-step="3"] #guide3{margin-top:8px}
@@ -913,6 +912,19 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
 .fam-out .log-dl{margin-top:8px}
 .fam-out .share-msg{margin-top:8px}
 .sharequick .sq-btns .sq-b[data-sq="lock"]{grid-column:1 / -1}
+/* ── v19: 결과 첫 화면 판정 3버튼(#fbHead) · Step 1 신뢰 한 줄(#trustLine) ── */
+.fbh{margin-top:10px;padding:12px 13px 12px}
+.fbh .fb-q{font-size:15.5px;line-height:1.45}
+.fbh .fb-lead{font-size:12px;line-height:1.5;margin-top:4px}
+.fbh .fb-btns{margin-top:9px}
+.fbh .fb-b{padding:12px 2px;font-size:14px}
+.fbh .fb-thanks{margin-top:0}
+.fbh .fb-id{margin-top:3px}
+.fb-goline{margin-top:8px}
+.fb-go{display:inline-flex;align-items:center;min-height:36px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.screen[data-step="1"] .trustline{margin:5px 0 0;padding:6px 9px;border:1px solid var(--hair);border-radius:2px;background:var(--tint);font-size:11.5px;line-height:1.45;color:var(--ink);letter-spacing:-.02em}
+.screen[data-step="1"] .trustline b{font-weight:600}
+.screen[data-step="1"] .trustline a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -963,6 +975,7 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
       <p class="err" id="errBox"></p>
     </div>
 
+    <p class="trustline" id="trustLine"><b>생년월일·성별은 이 기기에서 계산하고, 결과만 익명 저장해요</b> (광고에 쓰지 않음 · <a href="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>)</p>
     <button type="button" class="btn btn-primary" id="startBtn">판별 시작</button>
     <details class="optmore optmore-after" id="optMore">
       <summary>이름·태어난 시각 넣기 <span class="opt">선택</span></summary>
@@ -1025,6 +1038,8 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
         <summary>판정 근거</summary>
         <p class="sub" id="verdictSub"></p>
       </details>
+      <!-- v19 A1: 판정 3버튼을 결과 첫 화면(#resHead > #rhWhy 바로 아래)으로. 이유 칩·메모·남기기는 #fbCur 에서 이어 받는다 -->
+      <div class="fb qfb fbh" id="fbHead"></div>
     </header>
     <!-- v17: A·B 차이가 1장 이하(4:3·3:2·2:1·3:3·모름 다수)면 여기에 "아직 뚜렷하지 않아요" 배지가 뜬다 -->
     <div class="vaguebanner" id="vagueBanner" role="status" aria-live="polite" hidden></div>
@@ -1061,6 +1076,7 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
       </div>
 
       <div class="blk verdict" id="verdictBlk">
+        <!-- v19 A1: #fbCur 는 위 #fbHead 에서 고른 판정의 이유 칩·메모·남기기(상세)만 맡는다 -->
         <div class="fb qfb" id="fbCur"></div>
         <div class="toggle" id="flowToggle">
           <button type="button" data-flow="A" aria-pressed="false">A 흐름</button>
@@ -2812,19 +2828,69 @@ function fbLive(el, msg){
   n.classList.toggle('on', !!msg);
 }
 
-function fbFocusDetail(el){
-  var d = el.querySelector('.fb-detail');
+/* v19: 상세 칸은 같은 claim 의 다른 상자(#fbCur)에 있을 수 있다 — 그쪽 .fb-detail 을 찾는다 */
+function fbDetailHost(el, id){
+  if (el && typeof el.querySelector === 'function' && el.querySelector('.fb-detail')) return el;
+  var cur = document.getElementById('fbCur');
+  if (cur && cur.getAttribute('data-claim') === id && typeof cur.querySelector === 'function' && cur.querySelector('.fb-detail')) return cur;
+  return null;
+}
+
+function fbFocusDetail(el, id){
+  var host = fbDetailHost(el, id);
+  if (!host) return;
+  var d = host.querySelector('.fb-detail');
   if (!d) return;
   try{ if (typeof d.scrollIntoView === 'function') d.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
   try{ if (typeof d.focus === 'function') d.focus({ preventScroll:true }); }catch(e){}
 }
 
-function fbRender(el, claim){
+function fbThanksHtml(rec, claim){
+  return '<p class="fb-thanks">' + esc(FB_THANKS) + '</p>' +
+    '<p class="fb-sum">' + esc(fbBrief(rec)) + '</p>' +
+    '<p class="fb-id">' + esc(claim.id) + '</p>' +
+    '<button type="button" class="fb-again" data-fb-again="1">다시 답하기</button>';
+}
+
+/* v19: 판정 3버튼은 #fbHead(mode 'head') · 이유 칩·메모·남기기는 #fbCur(mode 'detail') ·
+   지난 세 계절은 접힘과 무관하게 항상 보이는 한 벌 #fbPast(mode 'full') */
+function fbRender(el, claim, mode){
   if (!el || !claim) return;
   fbMeta[claim.id] = claim;
   el.setAttribute('data-claim', claim.id);
-  var rec = fbReopen[claim.id] ? null : fbRead(claim.id);
-  if (!rec){
+  var rec = fbRead(claim.id);
+  var reopened = !!fbReopen[claim.id];
+  if (mode === 'head'){
+    el.hidden = false;
+    if (!rec || reopened){
+      el.innerHTML = fbAskHtml(null, claim);
+      return;
+    }
+    if (!rec.done){
+      var go = (rec.verdict === 'no')
+        ? '이유 한 가지를 골라 남기기 ↓'
+        : '이유·메모 한 줄 더 남기기 (선택) ↓';
+      el.innerHTML = fbAskHtml(rec, claim) + '<p class="fb-goline"><button type="button" class="fb-go" data-fb-goto="1">' + go + '</button></p>';
+      return;
+    }
+    el.innerHTML = fbThanksHtml(rec, claim);
+    return;
+  }
+  if (mode === 'detail'){
+    if (!rec || !rec.verdict){
+      el.innerHTML = '';
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    if (!rec.done || reopened){
+      el.innerHTML = fbDetailHtml(rec);
+      return;
+    }
+    el.innerHTML = fbThanksHtml(rec, claim);
+    return;
+  }
+  if (!rec || reopened){
     el.innerHTML = fbAskHtml(null, claim);
     return;
   }
@@ -2832,10 +2898,18 @@ function fbRender(el, claim){
     el.innerHTML = fbAskHtml(rec, claim) + fbDetailHtml(rec);
     return;
   }
-  el.innerHTML = '<p class="fb-thanks">' + esc(FB_THANKS) + '</p>' +
-    '<p class="fb-sum">' + esc(fbBrief(rec)) + '</p>' +
-    '<p class="fb-id">' + esc(claim.id) + '</p>' +
-    '<button type="button" class="fb-again" data-fb-again="1">다시 답하기</button>';
+  el.innerHTML = fbThanksHtml(rec, claim);
+}
+
+/* 같은 claim 을 쓰는 판정 칸(#fbHead·#fbCur·#fbPast)을 함께 다시 그린다 — 버튼은 한 곳에만 두고 상태만 맞춘다 */
+function fbSync(claimId){
+  var ids = ['fbHead', 'fbCur', 'fbPast'];
+  for (var i = 0; i < ids.length; i++){
+    var el = document.getElementById(ids[i]);
+    if (!el) continue;
+    if (el.getAttribute('data-claim') !== claimId) continue;
+    fbRender(el, fbClaim(claimId), ids[i] === 'fbHead' ? 'head' : (ids[i] === 'fbCur' ? 'detail' : 'full'));
+  }
 }
 
 function fbOnClick(ev){
@@ -2863,17 +2937,20 @@ function fbOnClick(ev){
     EV.log('fb_set', { claim_id:id, verdict:v, reason_n:(rec.reasons || []).length, again:again });
     whFeedback(rec, meta, 'verdict');
     if (typeof paintOppo === 'function') paintOppo(lastCompute, state.flow);
-    fbRender(el, meta);
+    fbSync(id);
     if (v === 'no'){
       /* ‘안 맞았다’를 고르면 이유 칩을 한 가지 꼭 고르도록 상세 칸을 펼쳐 둔다 */
-      var dno = el.querySelector('.fb-more');
+      var dhost = fbDetailHost(el, id);
+      var dno = dhost ? dhost.querySelector('.fb-more') : null;
       if (dno) dno.open = true;
-      fbFocusDetail(el);
+      fbFocusDetail(el, id);
     } else if (v === 'vague'){
       var ob = document.getElementById('oppoBlk');
       try{ if (ob && typeof ob.scrollIntoView === 'function') ob.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
+    } else if (el.id === 'fbHead'){
+      /* v19: 첫 화면에서 고른 ‘딱 맞다’는 화면을 끌고 내려가지 않는다 — 아래 ‘이유·메모’는 링크로 이동 */
     } else {
-      fbFocusDetail(el);
+      fbFocusDetail(el, id);
     }
     return;
   }
@@ -2908,7 +2985,7 @@ function fbOnClick(ev){
     fbWrite(id, rec);
     EV.log('fb_detail', { claim_id:id, verdict:rec.verdict, reason_n:(rec.reasons || []).length, reasons:(rec.reasons || []).join('|'), memo_len:rec.memo.length });
     whFeedback(rec, meta, 'detail');
-    fbRender(el, meta);
+    fbSync(id);
     return;
   }
 
@@ -2924,7 +3001,7 @@ function fbOnClick(ev){
     rec.ts = nowIso();
     fbWrite(id, rec);
     EV.log('fb_detail', { claim_id:id, verdict:rec.verdict, reasons:(rec.reasons || []).join('|'), memo_len:0, skipped:true });
-    fbRender(el, meta);
+    fbSync(id);
     return;
   }
 
@@ -2932,7 +3009,17 @@ function fbOnClick(ev){
   if (hit){
     fbReopen[id] = true;
     EV.log('fb_reopen', { claim_id:id });
-    fbRender(el, meta);
+    fbSync(id);
+    if (el.id === 'fbCur'){
+      var hd = document.getElementById('fbHead');
+      try{ if (hd && typeof hd.scrollIntoView === 'function') hd.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
+    }
+  }
+
+  hit = ev.target.closest('button[data-fb-goto]');
+  if (hit){
+    fbFocusDetail(el, id);
+    return;
   }
 }
 
@@ -2986,7 +3073,7 @@ function claimPastBlock(c, flow){
   return { id: flow + '_' + p.toFixed(2) + '_지난세계절', label: '지난 세 계절', flow: flow, rows: rows };
 }
 function initFeedback(){
-  var ids = ['fbCur', 'fbPast'];
+  var ids = ['fbHead', 'fbCur', 'fbPast'];
   for (var i = 0; i < ids.length; i++){
     var el = document.getElementById(ids[i]);
     if (el){
@@ -4605,11 +4692,9 @@ function paintPast(c, flow){
   var host = document.getElementById('pastBlk');
   if (!host) return;
   host.innerHTML = html;
-  var fbp = document.getElementById('fbPast');
-  if (fbp) fbp.classList.add('past-closed');
+  /* v19 A1: #fbPast 는 접힘 바깥에 항상 보인다 — 접힘을 열고 닫아도 판정 버튼이 숨지 않는다 */
   var d = host.querySelector('details');
   if (d && d.addEventListener) d.addEventListener('toggle', function(){
-    if (fbp) fbp.classList.toggle('past-closed', !d.open);
     EV.log('past_fold_toggle', { open: !!d.open });
   });
 }
@@ -4798,6 +4883,7 @@ function paintAll(c){
     bothEl.innerHTML = skip ? bothFlowsHtml(c) : '';
   }
   var curEl = document.getElementById('curBlk'), pastEl = document.getElementById('pastBlk');
+  var fbh = document.getElementById('fbHead');
   var fbc = document.getElementById('fbCur'), fbp = document.getElementById('fbPast');
   var nextEl = document.getElementById('nextBlk'), shareEl = document.getElementById('shareBlk'), famEl = document.getElementById('famBlk');
   var moreEl = document.getElementById('curMore');
@@ -4806,6 +4892,7 @@ function paintAll(c){
   if (nowWrap) nowWrap.hidden = skip;
   if (moreEl){ moreEl.hidden = skip; if (skip) moreEl.innerHTML = ''; }
   if (pastEl) pastEl.hidden = skip;
+  if (fbh) fbh.hidden = skip;
   if (fbc) fbc.hidden = skip;
   if (fbp) fbp.hidden = skip;
   if (nextEl) nextEl.hidden = skip;
@@ -4839,9 +4926,11 @@ function paintAll(c){
   paintOppo(c, state.flow);
   if (famShown && !skip) famCompute(false);
   if (!skip){
-    fbRender(fbc, claimNow(c, state.flow));
-    fbRender(fbp, claimPastBlock(c, state.flow));
+    fbRender(fbh, claimNow(c, state.flow), 'head');
+    fbRender(fbc, claimNow(c, state.flow), 'detail');
+    fbRender(fbp, claimPastBlock(c, state.flow), 'full');
   } else {
+    if (fbh) fbh.innerHTML = '';
     if (fbc) fbc.innerHTML = '';
     if (fbp) fbp.innerHTML = '';
   }
