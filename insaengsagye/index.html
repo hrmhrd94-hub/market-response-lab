@@ -894,6 +894,11 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
 .todaystrip .ts-line.ts-sae .ts-sae-txt{font-size:14px;font-weight:600}
 .reshead .rh-term .rh-two{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
 .rh-two .sep{color:var(--muted)}
+/* ── v17: 판정이 한 장 이하 차이로 갈렸을 때 결과 상단 불확실 안내 배지 ── */
+.vaguebanner{margin-top:12px;padding:12px 14px;border:1px solid var(--warmline);border-left:4px solid var(--warmink);border-radius:3px;background:var(--warmbg);color:var(--ink)}
+.vaguebanner[hidden]{display:none}
+.vaguebanner .vb-badge{font-family:Hahmlet,"Noto Serif KR",Georgia,serif;font-size:15.5px;line-height:1.45;font-weight:700;color:var(--warmink);letter-spacing:-.005em}
+.vaguebanner .vb-sub{margin-top:4px;font-size:13.5px;line-height:1.6;color:var(--ink)}
 .cardenote.card1note{margin-top:6px;padding:7px 10px;border:1px dashed var(--hair);border-radius:2px;background:var(--warmbg);color:var(--ink)}
 .ovl-ask{margin-top:12px;padding:11px 13px;border-left:3px solid var(--warmink);background:var(--warmbg);font-size:13.5px;line-height:1.6;color:var(--ink)}
 .blk.tquick{margin-top:26px}
@@ -949,7 +954,7 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
       <div class="field">
         <span class="label">성별</span>
         <div class="seg" id="sexSeg">
-          <button type="button" data-sex="male" aria-pressed="true">남성</button>
+          <button type="button" data-sex="male" aria-pressed="false">남성</button>
           <button type="button" data-sex="female" aria-pressed="false">여성</button>
         </div>
       </div>
@@ -978,7 +983,7 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
       </div>
     </details>
     <p class="note">판별은 무료입니다. 값은 앞으로의 이야기에만 붙습니다. 시각을 몰라도 됩니다. 절기가 바뀌는 날에만 한 달쯤 차이가 나고, 성별은 계산과 표기에 함께 쓰입니다.</p>
-    <p class="note">이름은 화면에서 불러 드리는 데만 쓰고 어디로도 보내지 않습니다. 입력하신 생년월일·성별과 판별 선택만 서비스 개선을 위해 저장됩니다.</p>
+    <p class="note">이름은 화면에서 불러 드리는 데만 쓰고 어디로도 보내지 않습니다. 시작 시 생년월일·성별·판별 선택과 이용 기록이 서비스 개선을 위해 익명 처리되어 저장·전송됩니다. 자세한 내용은 <a href="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
   </section>
 
   <!-- ═══ Step 2 ═══ -->
@@ -1021,6 +1026,8 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
         <p class="sub" id="verdictSub"></p>
       </details>
     </header>
+    <!-- v17: A·B 차이가 1장 이하(4:3·3:2·2:1·3:3·모름 다수)면 여기에 "아직 뚜렷하지 않아요" 배지가 뜬다 -->
+    <div class="vaguebanner" id="vagueBanner" role="status" aria-live="polite" hidden></div>
 
     <!-- 상단 5개 퀵 메뉴 탭: 지금 내 계절 · 타고난 나 · 2027 신년운세 · 오늘의 한 줄 · 고민별 풀이 -->
     <nav class="qtabs" id="quickTabs" role="tablist" aria-label="결과 메뉴">
@@ -1240,7 +1247,7 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
           <div class="field">
             <span class="label">상대 성별</span>
             <div class="seg" id="famSexSeg">
-              <button type="button" data-famsex="male" aria-pressed="true">남성</button>
+              <button type="button" data-famsex="male" aria-pressed="false">남성</button>
               <button type="button" data-famsex="female" aria-pressed="false">여성</button>
             </div>
           </div>
@@ -2006,15 +2013,26 @@ function ageBandTxt(age){
   if (age >= 70) return '70대 이상';
   return (Math.floor(age / 10) * 10) + '대';
 }
-/* 두 흐름이 겹치는 판정(모름 3장 이상 또는 A=B)인지 — 헤더·요약 카드에서 두 절기를 함께 보여 줄 때 쓴다 */
-function overlapNow(c){
-  if (!c || state.skip) return false;
-  var n = (c.cards && c.cards.length) ? c.cards.length : 7;
+/* v17: 판정 응답 수(A·B·모름)를 센다 */
+function countAns(c){
+  var n = (c && c.cards && c.cards.length) ? c.cards.length : 7;
   var a = 0, b = 0, u = 0;
   for (var i = 0; i < n; i++){
     if (state.ans[i] === 'A') a++; else if (state.ans[i] === 'B') b++; else u++;
   }
-  return (u >= 3) || (a === b);
+  return { a:a, b:b, u:u, n:n };
+}
+/* 두 흐름이 겹치거나 한 장 이하 차이로 갈린 판정 — 헤더·요약 카드에서 두 절기를 함께 보여 줄 때 쓴다 */
+function overlapNow(c){
+  if (!c || state.skip) return false;
+  var q = countAns(c);
+  return (q.u >= 3) || (q.a === q.b) || (Math.abs(q.a - q.b) <= 1);
+}
+/* v17: A·B 차이가 1장 이하인 '아직 뚜렷하지 않은' 판정인가 */
+function isCloseVerdict(c){
+  if (!c || state.skip) return false;
+  var q = countAns(c);
+  return Math.abs(q.a - q.b) <= 1;
 }
 function paintResHead(c){
   if (!c) return;
@@ -2030,9 +2048,11 @@ function paintResHead(c){
     if (tl) tl.innerHTML = 'A 흐름 <b>' + esc(TERMS[c.iA].n) + '</b> · B 흐름 <b>' + esc(TERMS[c.iB].n) + '</b> — 두 흐름을 나란히 보고 있어요';
     return;
   }
-  /* 겹침 구간: 한 절기로 단정하지 않고 A 흐름 / B 흐름 두 줄로 나란히 쓴다 */
+  /* 겹침·한 장 차이 구간: 한 절기로 단정하지 않고 A 흐름 / B 흐름 두 줄로 나란히 쓴다 */
   if (overlapNow(c)){
-    if (tag) tag.textContent = '두 흐름 겹침';
+    var qh = countAns(c);
+    var closeOnly = !((qh.u >= 3) || (qh.a === qh.b));
+    if (tag) tag.textContent = closeOnly ? '아직 뚜렷하지 않음' : '두 흐름 겹침';
     if (tl) tl.innerHTML = '<span class="rh-two"><span>A 흐름 <b>' + esc(TERMS[c.iA].n) + '</b></span><span class="sep" aria-hidden="true">/</span><span>B 흐름 <b>' + esc(TERMS[c.iB].n) + '</b></span></span>';
     return;
   }
@@ -2042,6 +2062,24 @@ function paintResHead(c){
   var months = Math.max(1, Math.floor((p - idx * SEASON) * 12));
   if (tag) tag.textContent = flowLabel(state.flow) + ' · ' + seasonGroupLabel(idx);
   if (tl) tl.innerHTML = '지금은 <b>' + esc(TERMS[idx].n) + '</b> · ' + esc(termNick(idx)) + ' <span class="num">(' + koNum(months) + ' 달째)</span>';
+}
+/* v17: 4:3·3:2·2:1·3:3·모름 다수처럼 한 장 이하 차이로 갈리면 결과 상단에 '아직 뚜렷하지 않아요' 배지·문구를 띄운다 */
+function paintVagueBanner(c){
+  var el = document.getElementById('vagueBanner');
+  if (!el) return;
+  if (!c || state.skip || !isCloseVerdict(c)){ el.hidden = true; el.innerHTML = ''; return; }
+  var q = countAns(c);
+  var badge = '아직 뚜렷하지 않아요 (A ' + q.a + '장 · B ' + q.b + '장)';
+  var sub;
+  if (q.a === 0 && q.b === 0){
+    sub = '잘 모르겠다고 답한 장이 ' + koNum(q.u) + ' 장이라 어느 흐름으로도 정하지 않았어요. 아래 ‘반대쪽 흐름 보기’ 버튼을 눌러 두 흐름을 번갈아 보며 어느 쪽이 지난 시기와 더 가까운지 직접 비교해 보세요.';
+  } else if (q.a === q.b){
+    sub = 'A 흐름 ' + q.a + '장, B 흐름 ' + q.b + '장으로 팽팽하게 갈려서 두 흐름을 함께 보는 편이 맞습니다. 아래 ‘반대쪽 흐름 보기’ 버튼을 눌러 어느 쪽이 지난 시기와 더 가까운지 직접 비교해 보세요.';
+  } else {
+    sub = '답이 한 장 차이로 갈려서 두 흐름을 함께 보는 편이 맞습니다. 아래 ‘반대쪽 흐름 보기’ 버튼을 눌러 어느 쪽이 지난 시기와 더 가까운지 직접 비교해 보세요.';
+  }
+  el.hidden = false;
+  el.innerHTML = '<p class="vb-badge">' + esc(badge) + '</p><p class="vb-sub">' + esc(sub) + '</p>';
 }
 
 /* ─────────── 24절기 × 6주제 상세 답 데이터 (144칸) ───────────
@@ -2607,9 +2645,13 @@ function complex(birthY, birthM, birthD, nowY, nowM, nowD, bhh, bmi, sex){
 /*__CORE_END__*/
 
 /* ─────────── 상태 ─────────── */
-var state = { birth:'', birthTime:'', sex:'male', cal:'solar', leap:false, ans:[null,null,null,null,null,null,null],
+var state = { birth:'', birthTime:'', sex:null, cal:'solar', leap:false, ans:[null,null,null,null,null,null,null],
               flow:'B', card:0, skip:false, unlocked:true, step:1, plan:'deep', topic:0, tlSpan:10,
               qtab:'season', name:'', year:2027 };
+/* v17: 만 14세 미만 차단 · 성별 직접 선택 필수 */
+var MIN_AGE = 14;
+var MIN_AGE_MSG = '인생사계는 만 14세 이상 이용 가능합니다. 법정대리인 동의 절차가 없는 현재 버전에서는 만 14세 미만 생년월일로 진행할 수 없으며, 입력하신 정보는 전송되지 않습니다.';
+var SEX_REQUIRED_MSG = '성별을 직접 선택해 주세요 (선택에 따라 결과가 달라집니다).';
 
 var LS = (function(){
   try { localStorage.setItem('ncos.probe','1'); localStorage.removeItem('ncos.probe'); return localStorage; }
@@ -2655,6 +2697,8 @@ var EV = {
   })(),
   log: function(type, data){
     try{
+      /* v17: 만 14세 미만 생년월일이 입력된 상태에서는 어떤 이벤트도 기록·전송하지 않는다 */
+      if (typeof isUnderMinAgeNow === 'function' && isUnderMinAgeNow()) return null;
       var seq = parseInt(LS.getItem('insaeng_ev.seq'), 10);
       if (!isFinite(seq) || seq < 0) seq = 0;
       seq += 1;
@@ -2696,6 +2740,8 @@ function cardTouch(i, fn){
 }
 
 function noteInputStart(how){
+  /* v17: 만 14세 미만 입력으로는 s1_input_start(생년월일 포함)가 먼저 나가지 않는다 */
+  if (typeof isUnderMinAgeNow === 'function' && isUnderMinAgeNow()) return;
   try{
     if (sessionStorage.getItem('insaeng_input_start')) return;
     sessionStorage.setItem('insaeng_input_start', '1');
@@ -3582,7 +3628,20 @@ function currentInput(){
   var t = timeParts(state.birthTime);
   return { y:p.y, m:p.m, d:p.d, hh:(t ? t.hh : null), mi:(t ? t.mi : 0) };
 }
+/* v17: 입력한 생년월일(음력이면 양력 변환 기준)로 오늘 만 나이를 재 만 14세 미만인지 본다 */
+function isUnderMinAgeNow(){
+  try{
+    var p = currentInput();
+    if (!p) return false;
+    var n = nowParts();
+    return ageAtBirth(p.y, p.m, p.d, n.y, n.m, n.d) < MIN_AGE;
+  }catch(e){ return false; }
+}
 function computeNow(){
+  /* v17: 성별을 직접 선택하기 전에는 계산하지 않는다 */
+  if (state.sex !== 'male' && state.sex !== 'female') return null;
+  /* v17: 만 14세 미만 생년월일이면 계산·판별을 진행하지 않는다 */
+  if (typeof isUnderMinAgeNow === 'function' && isUnderMinAgeNow()) return null;
   var p = currentInput(); if (!p) return null;
   var n = nowParts();
   return complex(p.y, p.m, p.d, n.y, n.m, n.d, p.hh, p.mi, state.sex);
@@ -3609,7 +3668,11 @@ function validate(){
   var n = nowParts();
   if (!p) return '생년월일을 다시 확인해 주세요.';
   if (p.y < 1900) return '1900년 이후 생년월일만 계산합니다.';
-  if (p.y > n.y) return '생년월일을 다시 확인해 주세요.';
+  if (p.y > n.y || (p.y === n.y && (p.m > n.m || (p.m === n.m && p.d > n.d)))) return '생년월일을 다시 확인해 주세요.';
+  /* v17: 만 14세 미만은 계산·전송·판별 진행을 모두 막는다 */
+  if (ageAtBirth(p.y, p.m, p.d, n.y, n.m, n.d) < MIN_AGE) return MIN_AGE_MSG;
+  /* v17: 성별은 직접 선택해야 한다 */
+  if (state.sex !== 'male' && state.sex !== 'female') return SEX_REQUIRED_MSG;
   return '';
 }
 
@@ -3634,8 +3697,11 @@ function paintStep1(showErr){
     elErr.textContent = ''; elErr.classList.remove('on');
     elCalc.textContent = '생년월일과 성별을 입력하면 두 흐름이 계산됩니다';
   } else if (bad){
-    elErr.textContent = showErr ? bad : ''; elErr.classList.toggle('on', !!showErr);
-    elCalc.textContent = '';
+    /* v17: 성별 미선택은 '판별 시작'을 누르기 전에는 붉은 오류 대신 다음 할 일만 안내한다 */
+    var sexOnly = (bad === SEX_REQUIRED_MSG);
+    elErr.textContent = (showErr && !sexOnly) ? bad : '';
+    elErr.classList.toggle('on', !!(showErr && !sexOnly));
+    elCalc.textContent = sexOnly ? '생년월일 확인이 끝났어요. 이제 성별을 선택해 주세요.' : '';
   } else {
     elErr.textContent = ''; elErr.classList.remove('on');
     elCalc.innerHTML = calcLineText(computeNow(), p);
@@ -3672,15 +3738,16 @@ function clearAnswers(){
   for (var i = 0; i < 7; i++){ state.ans[i] = null; LS.removeItem('ncos.answer.' + i); }
   trackResultReset();
 }
-elBirth.addEventListener('focus', function(){ noteInputStart('birth'); });
+/* v17: 생년월일 칸을 눌러 포커스만 얻었을 때는 이용 기록을 남기지 않는다. 실제 입력부터 기록한다. */
 /* 생년월일은 숫자로 직접 받는다. 8자리가 차면 1985-04-05 모양으로 맞춰 보여 준다. */
 function commitBirth(raw, showErr){
-  noteInputStart('birth');
   var prev = normalizeBirthForMode(state.birth);
   var next = normalizeBirthForMode(raw);
   if (prev !== next) clearAnswers();
   state.birth = raw;
   LS.setItem('ncos.birth', state.birth);
+  /* v17: 새 생년월일을 state에 넣은 뒤에 기록 시작 — 만 14세 미만이면 noteInputStart가 아무것도 기록하지 않는다 */
+  noteInputStart('birth');
   paintStep1(showErr);
 }
 elBirth.addEventListener('input', function(){
@@ -3774,7 +3841,7 @@ elStart.addEventListener('click', function(){
   var bad = validate();
   if (bad){
     paintStep1();
-    if (!state.birth){
+    if (!state.birth || bad === SEX_REQUIRED_MSG){
       elErr.textContent = bad; elErr.classList.add('on');
     }
     elBirth.focus(); return;
@@ -4015,14 +4082,15 @@ function verdict(){
   var n = 7;
   if (lastCompute && lastCompute.cards && lastCompute.cards.length) n = lastCompute.cards.length;
   else { var cn = computeNow(); if (cn && cn.cards && cn.cards.length) n = cn.cards.length; }
-  if (state.skip) return { a:0, b:0, u:0, overlap:true, flow:'A', n:n, skip:true };
+  if (state.skip) return { a:0, b:0, u:0, overlap:true, flow:'A', n:n, skip:true, close:false };
   var a = 0, b = 0, u = 0;
   for (var i = 0; i < n; i++){
     if (state.ans[i] === 'A') a++; else if (state.ans[i] === 'B') b++; else u++;
   }
   var overlap = (u >= 3) || (a === b);
+  var close = Math.abs(a - b) <= 1;   /* v17: 한 장 차이 이하 — 아직 뚜렷하지 않음 */
   var flow = overlap ? (a >= b ? 'A' : 'B') : (a > b ? 'A' : 'B');
-  return { a:a, b:b, u:u, overlap:overlap, flow:flow, n:n, skip:false };
+  return { a:a, b:b, u:u, overlap:overlap, close:close, flow:flow, n:n, skip:false };
 }
 
 /* ─────────── 3단계 ─────────── */
@@ -4658,6 +4726,12 @@ function buildResult(){
       tieWhy = '잘 모르겠다고 고른 장이 ' + koNum(v.u) + ' 장입니다.';
     }
     sub = tieWhy + ' A 흐름으로 보면 지금은 ' + TERMS[c.iA].n + '(' + seasonGroupLabel(c.iA) + '), B 흐름으로 보면 지금은 ' + TERMS[c.iB].n + '(' + seasonGroupLabel(c.iB) + ')입니다. 두 흐름에서 지금 할 일이 겹치므로, 아래에서 두 흐름을 함께 보실 수 있습니다. 어느 쪽이 내 체감에 가까운지, 바로 아래 버튼으로 바꿔 보세요.';
+  } else if (v.close){
+    /* v17: 4:3·3:2·2:1처럼 한 장 차이로 갈린 판정은 한쪽으로 단정하지 않는다 */
+    line = '아직 뚜렷하지 않아요 — 두 흐름을 함께 보여드릴게요.';
+    sub = koNum(total) + ' 장 가운데 A 흐름 ' + koNum(v.a) + ' 장, B 흐름 ' + koNum(v.b) + ' 장' +
+      (v.u > 0 ? ', 잘 모르겠다고 고른 장 ' + koNum(v.u) + ' 장' : '') +
+      '으로 답이 한 장 차이로 갈렸습니다. A 흐름으로 보면 지금은 ' + TERMS[c.iA].n + '(' + seasonGroupLabel(c.iA) + '), B 흐름으로 보면 지금은 ' + TERMS[c.iB].n + '(' + seasonGroupLabel(c.iB) + ')입니다. 두 흐름을 함께 놓고 어느 쪽이 내 체감에 가까운지 직접 비교해 보세요.';
   } else {
     var matchN = (v.flow === 'A' ? v.a : v.b);
     var nowIdx = (v.flow === 'A' ? c.iA : c.iB);
@@ -4748,6 +4822,7 @@ function paintAll(c){
     if (nb) nb.innerHTML = '';
   }
   paintResHead(c);
+  paintVagueBanner(c);
   paintWho(c);
   paintToday(c, state.flow);
   paintTodayStrip(c, state.flow);
@@ -5286,7 +5361,7 @@ var CARD_QUESTION = '2027년, 내 계절은 어디쯤일까요?';
 var lastCardUrl = null;
 var lastFamCard = null;
 var famShown = false;
-var fam = { rel:'', sex:'male', cal:'solar', leap:false, flow:'A', birthRaw:'' };
+var fam = { rel:'', sex:'', cal:'solar', leap:false, flow:'A', birthRaw:'' };   /* v17: 상대 성별도 직접 선택 */
 var FAM_KIND_LABEL = { up:'함께 오르는 시기', supp:'서로 받쳐 줄 시기', rest:'함께 쉬어 가는 시기' };
 
 function paintNext(c, flow){
@@ -5817,7 +5892,9 @@ function parseFamBirth(raw, cal, leap){
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d)
       return { err:'상대 생년월일 8자리를 정확히 입력해 주세요 (예: 19800515).' };
     if (y < 1900) return { err:'1900년 이후 생년월일만 계산합니다.' };
-    if (y > now.y) return { err:'상대 생년월일을 다시 확인해 주세요.' };
+    if (y > now.y || (y === now.y && (m > now.m || (m === now.m && d > now.d)))) return { err:'상대 생년월일을 다시 확인해 주세요.' };
+    /* v17: 상대 생년월일도 만 14세 미만이면 계산·전송하지 않는다 */
+    if (ageAtBirth(y, m, d, now.y, now.m, now.d) < MIN_AGE) return { err: MIN_AGE_MSG };
     return { y:y, m:m, d:d };
   }
   if (y < LUNAR_Y0 || y > LUNAR_Y1) return { err:'음력 생년월일은 1900~2040년 사이만 계산할 수 있어요.' };
@@ -5833,7 +5910,9 @@ function parseFamBirth(raw, cal, leap){
   }
   var sol = lunarToSolar(y, m, d, leap);
   if (!sol) return { err:'음력 날짜를 양력으로 바꾸지 못했어요. 날짜를 다시 확인해 주세요.' };
-  if (sol.y > now.y) return { err:'상대 생년월일을 다시 확인해 주세요.' };
+  if (sol.y > now.y || (sol.y === now.y && (sol.m > now.m || (sol.m === now.m && sol.d > now.d)))) return { err:'상대 생년월일을 다시 확인해 주세요.' };
+  /* v17: 상대 생년월일(음력→양력)도 만 14세 미만이면 계산·전송하지 않는다 */
+  if (ageAtBirth(sol.y, sol.m, sol.d, now.y, now.m, now.d) < MIN_AGE) return { err: MIN_AGE_MSG };
   return { y:sol.y, m:sol.m, d:sol.d };
 }
 
@@ -5871,6 +5950,13 @@ function famCompute(logEv){
   var p = parseFamBirth(fam.birthRaw, fam.cal, fam.leap);
   if (p.err){
     if (errEl){ errEl.textContent = p.err; errEl.classList.add('on'); }
+    outEl.innerHTML = '';
+    famShown = false;
+    return false;
+  }
+  /* v17: 상대 성별을 직접 선택하지 않으면 계산·전송하지 않는다 */
+  if (fam.sex !== 'male' && fam.sex !== 'female'){
+    if (errEl){ errEl.textContent = SEX_REQUIRED_MSG; errEl.classList.add('on'); }
     outEl.innerHTML = '';
     famShown = false;
     return false;
@@ -6093,6 +6179,8 @@ function saveFamCard(){
       fam.sex = b.getAttribute('data-famsex') === 'female' ? 'female' : 'male';
       var bs = sexBox.querySelectorAll('button');
       for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-famsex') === fam.sex ? 'true' : 'false');
+      var fe = document.getElementById('famErr');
+      if (fe && fe.textContent === SEX_REQUIRED_MSG){ fe.textContent = ''; fe.classList.remove('on'); }
     });
   }
   var flowBox = document.getElementById('famFlowSeg');
@@ -6187,6 +6275,8 @@ var WH = (function(){
   function beaconNow(p){
     try{
       if (!on()) return false;
+      /* v17: 만 14세 미만 생년월일이 입력된 상태에서는 어떤 기록도 보내지 않는다 */
+      if (typeof isUnderMinAgeNow === 'function' && isUnderMinAgeNow()) return false;
       if (!p.did) p.did = deviceId();
       p.wid = newId();
       return beacon(JSON.stringify(p));
@@ -6239,6 +6329,8 @@ var WH = (function(){
     testEnv: testEnv,
     send: function(p){
       if (!on()) return false;
+      /* v17: 만 14세 미만 생년월일이 입력된 상태에서는 어떤 기록도 보내지 않는다 */
+      if (typeof isUnderMinAgeNow === 'function' && isUnderMinAgeNow()) return false;
       if (!p.did) p.did = deviceId();
       var id = newId();
       p.wid = id;
