@@ -72,14 +72,17 @@
                 <b>결과 도달(<code>session_complete</code>)</b>: <code>saju</code>(사주 간지 표기), <code>axis</code>{<code>che</code>, <code>pair</code>, <code>a</code>, <code>b</code>, <code>anc_a</code>, <code>anc_b</code> — 두 흐름의 축과 기준 연도}, <code>position</code>{<code>a</code>, <code>b</code>, <code>term_a</code>, <code>term_b</code> — 현재 위치 수치와 절기 이름}, <code>flow</code>(선택한 흐름 A/B), <code>a_count</code>·<code>b_count</code>·<code>u_count</code>(A·B·모름을 고른 장 수), <code>overlap</code>(겹침 여부), <code>skip</code>(건너뛰기 여부), <code>cards</code>[<code>card</code>(카드 번호), <code>choice</code>(선택 A·B·모름), <code>dwell_ms</code>(머문 시간), <code>views</code>(조회 횟수), <code>backs</code>(뒤로가기 횟수)], <code>cards_dwell_ms</code>(카드 머문 시간 합계), <code>elapsed_ms</code>, <code>ua</code>, <code>ref</code><br>
                 <b>카드 건너뛰기(<code>card_jump</code>)</b>: <code>flow</code>, <code>from_card</code>·<code>to_card</code>·<code>from_idx</code>·<code>to_idx</code>(옮긴 카드 번호), <code>direction</code>(앞·뒤 방향), <code>cards_done</code>, <code>term_a</code>·<code>term_b</code>(두 흐름의 절기 이름), <code>elapsed_ms</code>, <code>ua</code><br>
                 <b>반대 흐름 보기(<code>oppo_switch</code>)</b>: <code>from_flow</code>·<code>to_flow</code>(바꾸기 전·후 흐름), <code>term</code>·<code>term_idx</code>(그 흐름의 절기 이름과 번호), <code>elapsed_ms</code>, <code>ua</code><br>
-                <b>주제 열람(<code>topic_view</code>)</b>: <code>topic</code>·<code>topic_id</code>(주제 이름과 식별자), <code>term</code>·<code>term_idx</code>, <code>term_a</code>·<code>term_b</code>, <code>flow</code>, <code>elapsed_ms</code>, <code>ua</code>
+                <b>주제 열람(<code>topic_view</code>)</b>: <code>topic</code>·<code>topic_id</code>(주제 이름과 식별자), <code>term</code>·<code>term_idx</code>, <code>term_a</code>·<code>term_b</code>, <code>flow</code>, <code>elapsed_ms</code>, <code>ua</code><br>
+                <b>첫 화면 방문(<code>landing_open</code>)</b>: <code>visit</code>(이 기기에서 몇 번째 방문인지), <code>ref</code>(유입 경로), <code>ua</code>, <code>elapsed_ms</code>. 생년월일·성별은 담지 않습니다.<br>
+                <b>재방문(<code>return_open</code>)</b>: 이 기기의 저장소에 이전 방문·입력·완료 이력이 있을 때 첫 화면을 열면 1건 — <code>visit</code>(방문 횟수), <code>ref</code>, <code>ua</code>, <code>elapsed_ms</code>. 생년월일·성별은 담지 않습니다.<br>
+                <b>결과 탭 열람(<code>tab_view</code>)</b>: <code>tab</code>·<code>tab_ko</code>(누른 탭: 지금 내 계절·타고난 나·2027 신년운세·오늘의 한 줄·고민별 풀이), <code>from_tab</code>(이전 탭), <code>via</code>(누른 곳: 탭 직접 누름 <code>tap</code> · 아래 이어보기 <code>more</code> · 연도 열기 <code>year</code>), <code>flow</code>, <code>elapsed_ms</code>, <code>ua</code>
               </td>
               <td>필수</td>
-              <td>판별 시작, 중간 이탈, 결과 도달, 카드 건너뛰기, 흐름 전환, 주제 열람</td>
+              <td>첫 화면 방문·재방문, 판별 시작, 중간 이탈, 결과 도달, 카드 건너뛰기, 흐름 전환, 주제 열람, 결과 탭 열람</td>
             </tr>
             <tr>
               <td>피드백(<code>feedback</code>)</td>
-              <td><code>stage</code>(의견을 남긴 화면: 판정·이유·메모·상세·상세 리포트), <code>flow</code>, <code>claim_id</code>·<code>label</code>(대상 문장·절기 식별자), <code>verdict</code>·<code>verdict_ko</code>(딱 맞다 / 애매하다 / 안 맞았다), <code>reasons</code>(이유 선택), <code>memo</code>(자유 메모 — 판정 피드백은 최대 140자, 상세 리포트 피드백은 최대 500자), <code>saju</code>, <code>elapsed_ms</code></td>
+              <td><code>stage</code>(의견을 남긴 화면: 판정·이유·메모·상세·상세 리포트), <code>flow</code>, <code>fb_side</code>(지금 보고 있는 흐름이 처음 판정된 흐름이면 <code>orig</code>, 반대 흐름이면 <code>oppo</code> — 판정 피드백에만), <code>claim_id</code>·<code>label</code>(대상 문장·절기 식별자), <code>verdict</code>·<code>verdict_ko</code>(딱 맞다 / 애매하다 / 안 맞았다), <code>reasons</code>(이유 선택), <code>memo</code>(자유 메모 — 판정 피드백은 최대 140자, 상세 리포트 피드백은 최대 500자), <code>saju</code>, <code>elapsed_ms</code></td>
               <td>이용자가 남길 때만</td>
               <td>피드백 저장 버튼을 눌렀을 때 또는 화면을 떠날 때</td>
             </tr>
@@ -136,7 +139,7 @@
       <h2><span class="no">2.</span>수집 방법</h2>
       <ul class="plain">
         <li><b>이용자 입력</b>: 생년월일·태어난 시각·성별을 직접 입력하고, 일곱 장 판별에서 선택지를 누르고, 원하면 피드백을 남깁니다. 이름 또는 별명은 선택 입력이며 기기에만 저장되고 서버로 보내지 않습니다.</li>
-        <li><b>자동 생성·전송</b>: 판별을 시작하거나 결과가 그려질 때, 화면을 떠날 때, 주제 탭을 열 때, 흐름을 바꾸거나 카드를 건너뛸 때, 카드 저장·공유·캘린더 저장을 누를 때, 가족·연인 비교를 할 때, 피드백을 보낼 때 브라우저(앱)가 위 항목을 서비스의 수집 웹훅(Google Apps Script 웹앱)으로 HTTPS 전송합니다. 전송은 화면 뒤에서 조용히 이뤄지며 별도의 알림 창을 띄우지 않습니다. 첫 화면에서도 이름·연락처를 서버로 받지 않고(선택 입력한 이름·별명은 기기에만 저장), 시작 시 생년월일·성별·판별 선택과 이용 기록이 서비스 개선을 위해 익명 처리되어 저장·전송된다는 점을 안내합니다.</li>
+        <li><b>자동 생성·전송</b>: 첫 화면을 열 때, 판별을 시작하거나 결과가 그려질 때, 화면을 떠날 때, 결과 탭을 바꿀 때, 주제 탭을 열 때, 흐름을 바꾸거나 카드를 건너뛸 때, 카드 저장·공유·캘린더 저장을 누를 때, 가족·연인 비교를 할 때, 피드백을 보낼 때 브라우저(앱)가 위 항목을 서비스의 수집 웹훅(Google Apps Script 웹앱)으로 HTTPS 전송합니다. 전송은 화면 뒤에서 조용히 이뤄지며 별도의 알림 창을 띄우지 않습니다. 첫 화면에서도 이름·연락처를 서버로 받지 않고(선택 입력한 이름·별명은 기기에만 저장), 시작 시 생년월일·성별·판별 선택과 이용 기록이 서비스 개선을 위해 익명 처리되어 저장·전송된다는 점을 안내합니다.</li>
         <li><b>수집하지 않는 것</b>: 서비스는 기기의 위치·연락처·사진·마이크·카메라·알림 권한을 요청하지 않으며, 광고 SDK나 분석 SDK를 넣지 않았습니다.</li>
       </ul>
     </section>
@@ -292,7 +295,7 @@
       <ul class="plain">
         <li>2026년 12월 16일 제정 · 2026년 12월 17일 시행</li>
         <li>2026년 12월 22일 개정 · 2026년 12월 22일 시행 — 1항 수집 항목에 판별 진행 기록(<code>deck_start</code>·<code>partial_exit</code>·<code>session_complete</code>·<code>card_jump</code>·<code>oppo_switch</code>·<code>topic_view</code>), 카드 저장(<code>card_save</code>), 공유 클릭(<code>share_click</code>), 캘린더 저장(<code>ics_save</code>), 가족·연인 비교(<code>family_compare</code>·<code>family_card_save</code>)와 실제 전송 항목을 빠짐없이 명시했습니다. 가족·연인 비교에서 상대방 생년월일·성별·이름은 전송하지 않고 화면 계산에만 쓴다는 점, 자유 메모 길이(판정 피드백 140자·상세 리포트 500자), 만 14세 미만 입력 시 진행·전송 차단을 11항에 반영했습니다.</li>
-        <li><b>2026년 12월 22일 개정 · 2026년 12월 29일 시행</b> — 선택 입력한 이름·별명(<code>ncos.name</code>)이 기기에만 저장되고 서버로 전송되지 않는다는 점을 1항·8항에 적었습니다. 1항·4항에 문의·삭제 요청 이메일의 수집 항목과 보관 기간(접수일로부터 1년)을 추가했습니다. 6항에 수탁사 연락처·이전 목적·보유 기간·이전 거부 방법과 효과·재이전 안내를 보강했습니다. 8항에 Android 자동 백업에 기기 기록이 포함되지 않는다는 점을 적고, 11항에 만 14세 이상 이용 기준을 명시했습니다. 앱 적용 범위 표기를 Android 기준으로 정리했습니다.</li>
+        <li><b>2026년 12월 22일 개정 · 2026년 12월 29일 시행</b> — 선택 입력한 이름·별명(<code>ncos.name</code>)이 기기에만 저장되고 서버로 전송되지 않는다는 점을 1항·8항에 적었습니다. 1항·4항에 문의·삭제 요청 이메일의 수집 항목과 보관 기간(접수일로부터 1년)을 추가했습니다. 6항에 수탁사 연락처·이전 목적·보유 기간·이전 거부 방법과 효과·재이전 안내를 보강했습니다. 8항에 Android 자동 백업에 기기 기록이 포함되지 않는다는 점을 적고, 11항에 만 14세 이상 이용 기준을 명시했습니다. 앱 적용 범위 표기를 Android 기준으로 정리했습니다. 같은 개정으로 1항에 첫 화면 방문(<code>landing_open</code>)·재방문(<code>return_open</code>)·결과 탭 열람(<code>tab_view</code>) 기록과 피드백의 <code>fb_side</code>(최초·반대 흐름 구분) 항목을 추가했습니다.</li>
       </ul>
       <p class="muted">공고일: 2026년 12월 22일 · 시행일: 2026년 12월 29일</p>
     </section>
