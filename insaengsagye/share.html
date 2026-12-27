@@ -62,7 +62,7 @@ a{-webkit-tap-highlight-color:transparent}
 
 .top{
   display:flex; justify-content:space-between; align-items:baseline; gap:12px;
-  font-size:11.5px; letter-spacing:.14em; color:var(--muted);
+  font-size:12px; letter-spacing:.12em; color:var(--muted);
   padding-bottom:11px; border-bottom:1px solid var(--hair);
 }
 .top .brand{
@@ -111,14 +111,14 @@ h1 .sub{
 .card:active{transform:translateY(1px); filter:brightness(.97)}
 .card .body{display:flex; flex-direction:column; gap:4px; min-width:0}
 .card .tier{
-  font-size:11.5px; font-weight:700; letter-spacing:.12em;
+  font-size:12.5px; font-weight:700; letter-spacing:.1em;
 }
 .card .tier .dot{font-weight:400; opacity:.65; margin:0 3px}
 .card .ttl{
   font-size:19.5px; font-weight:700; line-height:1.32; letter-spacing:-.015em;
 }
 .card .ttl small{font-size:14px; font-weight:600; opacity:.82; margin-left:2px}
-.card .desc{font-size:13.5px; line-height:1.5; letter-spacing:-.003em}
+.card .desc{font-size:14px; line-height:1.5; letter-spacing:-.003em}
 .card .arrow{
   flex:none; width:34px; height:34px; border-radius:50%;
   display:inline-flex; align-items:center; justify-content:center;
@@ -171,13 +171,13 @@ h1 .sub{
   padding-top:18px; border-top:1px solid var(--hair);
   font-family:Hahmlet,"Noto Serif KR",Georgia,serif; font-weight:600;
   font-size:16px; line-height:1.55; letter-spacing:-.01em; color:var(--ink);
-  text-align:center;
+  text-align:center; text-wrap:balance;
 }
 .note .thanks .q{color:var(--green)}
 footer{
   margin-top:14px;
   display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 10px;
-  font-size:12px; line-height:1.6; color:var(--muted);
+  font-size:12.5px; line-height:1.6; color:var(--muted);
 }
 footer .sep{color:var(--hair)}
 footer a{
@@ -201,11 +201,11 @@ footer a:hover{color:var(--ink)}
 
   <div class="top">
     <a class="brand" href="./">인생사계</a>
-    <span>공유용 1페이지</span>
+    <span>인생의 계절 확인</span>
   </div>
 
   <header class="intro">
-    <p class="kicker">인생사계</p>
+    <p class="kicker">60년 인생 계절 지도</p>
     <h1>24절기로 보는 <span class="sub">내 인생의 계절</span></h1>
     <div class="seasons" aria-hidden="true">
       <span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span>
@@ -219,7 +219,7 @@ footer a:hover{color:var(--ink)}
       <span class="body">
         <span class="tier">① 먼저 해 볼 것</span>
         <span class="ttl">바로 체험해 보기 <small>(1분)</small></span>
-        <span class="desc">생년월일만 넣으면 지금 내 인생의 계절을 바로 확인</span>
+        <span class="desc">생년월일만 넣으면 내 인생의 계절을 바로 확인</span>
       </span>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
