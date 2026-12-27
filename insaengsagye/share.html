@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#FAF7F0">
+<title>인생사계 — 24절기로 보는 내 인생의 계절</title>
+<meta name="description" content="회원가입·광고 없이 1분 만에 확인하는 지금 내 인생의 계절. 웹 체험 · 3분 비교 테스트 · Android 테스터 참여">
+<!-- 카카오톡·SNS 공유용 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="인생사계 — 24절기로 보는 내 인생의 계절">
+<meta property="og:description" content="회원가입·광고 없이 1분 만에 확인하는 지금 내 인생의 계절. 웹 체험 · 3분 비교 테스트 · Android 테스터 참여">
+<meta property="og:url" content="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/share.html">
+<meta property="og:site_name" content="인생사계">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="인생사계 — 24절기로 보는 내 인생의 계절">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="인생사계 — 24절기로 보는 내 인생의 계절">
+<meta name="twitter:description" content="회원가입·광고 없이 1분 만에 확인하는 지금 내 인생의 계절. 웹 체험 · 3분 비교 테스트 · Android 테스터 참여">
+<meta name="twitter:image" content="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/og.png">
+<style>
+/* 인생사계 카톡 공유용 1페이지 (share.html)
+   외부 폰트·스크립트·추적 0개. 한지·세이지·다크그린 톤, 모바일 퍼스트. */
+:root{
+  --paper:#FAF7F0; --card:#FFFDF8; --ink:#1C1A17; --muted:#6B655C;
+  --spring:#93A88B; --summer:#C08A62; --autumn:#9A7350; --winter:#7E8C97;
+  --green:#2F4A3C; --green-deep:#243A2F; --green-tint:rgba(47,74,60,.08);
+  --green-line:rgba(47,74,60,.38);
+  --warm:#B45309; --warm-ink:#FFFBF5; --warm-tint:#F3E4D3;
+  --hair:rgba(28,26,23,.14); --hair2:rgba(28,26,23,.07);
+  color-scheme: light only;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.65; letter-spacing:-.004em;
+  word-break:keep-all; overflow-wrap:anywhere; -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(180deg, var(--green-tint) 0, transparent 280px);
+  background-repeat:no-repeat;
+}
+h1,h2,p,ul,ol,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{-webkit-tap-highlight-color:transparent}
+.serif,h1{font-family:Hahmlet,"Noto Serif KR",Georgia,serif;font-weight:600}
+
+.wrap{
+  max-width:480px; margin:0 auto;
+  min-height:100vh; min-height:100dvh;
+  display:flex; flex-direction:column;
+  padding: calc(14px + env(safe-area-inset-top))
+           calc(22px + env(safe-area-inset-right))
+           calc(30px + env(safe-area-inset-bottom))
+           calc(22px + env(safe-area-inset-left));
+}
+
+.top{
+  display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  font-size:11.5px; letter-spacing:.14em; color:var(--muted);
+  padding-bottom:11px; border-bottom:1px solid var(--hair);
+}
+.top .brand{
+  font-family:Hahmlet,"Noto Serif KR",Georgia,serif;
+  font-size:15.5px; letter-spacing:.04em; color:var(--ink); text-decoration:none; font-weight:600;
+}
+
+header.intro{padding-top:22px}
+.kicker{font-size:11px; font-weight:600; letter-spacing:.17em; color:var(--green)}
+h1{
+  margin-top:7px; font-size:27px; line-height:1.3; letter-spacing:-.022em;
+}
+h1 .sub{
+  display:block; margin-top:5px; font-size:18px; line-height:1.45;
+  color:var(--green); letter-spacing:-.012em;
+}
+.seasons{
+  display:flex; gap:5px; margin-top:15px;
+}
+.seasons span{height:3px; flex:1; border-radius:2px}
+.seasons .s1{background:var(--spring)}
+.seasons .s2{background:var(--summer)}
+.seasons .s3{background:var(--autumn)}
+.seasons .s4{background:var(--winter)}
+.seasons span:last-child{flex:.55}
+
+.badge{
+  margin-top:14px;
+  display:inline-flex; align-items:center; flex-wrap:wrap; gap:2px 7px;
+  padding:6px 12px; border:1px solid var(--green-line); border-radius:999px;
+  background:var(--card);
+  font-size:13px; font-weight:600; line-height:1.4; color:var(--green-deep);
+  letter-spacing:-.005em;
+}
+.badge .sep{color:var(--green-line); font-weight:400}
+
+/* ── 핵심 버튼 카드 3개 ── */
+.cards{margin-top:22px; display:flex; flex-direction:column; gap:13px}
+
+.card{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:17px 18px 16px;
+  border-radius:5px; text-decoration:none; color:inherit;
+  transition:transform .08s ease, filter .15s ease;
+}
+.card:active{transform:translateY(1px); filter:brightness(.97)}
+.card .body{display:flex; flex-direction:column; gap:4px; min-width:0}
+.card .tier{
+  font-size:11.5px; font-weight:700; letter-spacing:.12em;
+}
+.card .tier .dot{font-weight:400; opacity:.65; margin:0 3px}
+.card .ttl{
+  font-size:19.5px; font-weight:700; line-height:1.32; letter-spacing:-.015em;
+}
+.card .ttl small{font-size:14px; font-weight:600; opacity:.82; margin-left:2px}
+.card .desc{font-size:13.5px; line-height:1.5; letter-spacing:-.003em}
+.card .arrow{
+  flex:none; width:34px; height:34px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:17px; line-height:1; font-weight:400;
+}
+
+/* ① 메인 CTA — 다크그린 채움 */
+.card--main{
+  background:var(--green); color:var(--paper);
+  box-shadow:0 2px 0 var(--green-deep), 0 8px 20px rgba(36,58,47,.16);
+  padding:20px 18px 19px;
+}
+.card--main .tier{color:#CFE0D2}
+.card--main .ttl{font-size:22px}
+.card--main .desc{color:rgba(250,247,240,.86)}
+.card--main .arrow{background:rgba(250,247,240,.16); color:var(--paper)}
+
+/* ② 비교 테스트 — 세이지 라이트 + 단풍 배지 */
+.card--test{
+  background:var(--card); color:var(--ink);
+  border:1px solid var(--green-line);
+  border-left:4px solid var(--spring);
+  box-shadow:0 1px 0 rgba(28,26,23,.05);
+}
+.card--test .tier{color:var(--green)}
+.card--test .desc{color:var(--muted)}
+.card--test .arrow{background:var(--green-tint); color:var(--green-deep)}
+.deadline{
+  display:inline-block; margin-left:4px; padding:1px 8px 2px;
+  border-radius:999px; background:var(--warm-tint); color:var(--warm);
+  font-size:12px; font-weight:700; letter-spacing:.01em;
+  vertical-align:2px; white-space:nowrap;
+}
+
+/* ③ 구글 플레이 테스터 */
+.card--play{
+  background:var(--card); color:var(--ink);
+  border:1px solid var(--hair);
+  box-shadow:0 1px 0 rgba(28,26,23,.04);
+}
+.card--play .tier{color:var(--muted)}
+.card--play .desc{color:var(--muted)}
+.card--play .arrow{background:var(--hair2); color:var(--ink)}
+
+/* ── 하단 안내 ── */
+.note{
+  margin-top:auto; padding-top:26px;
+}
+.note .thanks{
+  padding-top:18px; border-top:1px solid var(--hair);
+  font-family:Hahmlet,"Noto Serif KR",Georgia,serif; font-weight:600;
+  font-size:16px; line-height:1.55; letter-spacing:-.01em; color:var(--ink);
+  text-align:center;
+}
+.note .thanks .q{color:var(--green)}
+footer{
+  margin-top:14px;
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 10px;
+  font-size:12px; line-height:1.6; color:var(--muted);
+}
+footer .sep{color:var(--hair)}
+footer a{
+  color:var(--muted); text-decoration:underline;
+  text-underline-offset:3px; text-decoration-color:var(--hair);
+}
+footer a:hover{color:var(--ink)}
+
+@media (min-width:520px){
+  .wrap{padding-top:26px}
+  h1{font-size:30px}
+  h1 .sub{font-size:19.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a class="brand" href="./">인생사계</a>
+    <span>공유용 1페이지</span>
+  </div>
+
+  <header class="intro">
+    <p class="kicker">인생사계</p>
+    <h1>24절기로 보는 <span class="sub">내 인생의 계절</span></h1>
+    <div class="seasons" aria-hidden="true">
+      <span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span>
+    </div>
+    <p class="badge">회원가입 없음 <span class="sep">·</span> 광고 없음 <span class="sep">·</span> 결제 없음</p>
+  </header>
+
+  <main class="cards">
+
+    <a class="card card--main" href="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/">
+      <span class="body">
+        <span class="tier">① 먼저 해 볼 것</span>
+        <span class="ttl">바로 체험해 보기 <small>(1분)</small></span>
+        <span class="desc">생년월일만 넣으면 지금 내 인생의 계절을 바로 확인</span>
+      </span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card card--test" href="https://forms.gle/PSqMb4KKDuacwB2p6" target="_blank" rel="noopener">
+      <span class="body">
+        <span class="tier">② Phase 1 · 4종 블라인드 평가</span>
+        <span class="ttl">3분 비교 테스트 신청 <span class="deadline">1/4 마감</span></span>
+        <span class="desc">더 나은 해석을 고르는 3분 평가에 참여해 주세요</span>
+      </span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+
+    <a class="card card--play" href="https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/testers.html">
+      <span class="body">
+        <span class="tier">③ 안드로이드 · 15초</span>
+        <span class="ttl">Google Play 테스터 참여</span>
+        <span class="desc">링크 두 개만 누르면 끝 · 2주 동안 가끔 열어 주시면 됩니다</span>
+      </span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+
+  </main>
+
+  <section class="note">
+    <p class="thanks">써 보시고 <span class="q">솔직한 한 줄 평</span>을 남겨 주시면 큰 힘이 됩니다.</p>
+    <footer>
+      <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="terms.html" target="_blank" rel="noopener">이용약관</a>
+    </footer>
+  </section>
+
+</div>
+</body>
+</html>
