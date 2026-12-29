@@ -5,37 +5,45 @@ h1{font-size:23px;line-height:1.4;margin:0 0 10px}p{margin:0 0 12px}.s{color:#63
 .step{display:block;background:#fff;border:1px solid #A99C88;border-radius:12px;padding:14px 16px;min-height:48px;color:inherit;text-decoration:none}.step:active{background:#F1E8DB}
 .step .n{display:inline-block;background:#F1E8DB;color:#8A5A2B;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;margin-bottom:6px}
 .step .t{display:block;font-size:18px;font-weight:600;line-height:1.4}.step .d{display:block;color:#635D54;font-size:15px;margin-top:2px}
+.step.main{background:#8A5A2B;border-color:#8A5A2B;color:#fff;padding:18px 16px}.step.main:active{background:#7A4E24}
+.step.main .n{background:rgba(255,255,255,.2);color:#fff}.step.main .t{font-size:20px}.step.main .d{color:#F4EBDD}
 .box{background:#F1E8DB;border-radius:12px;padding:14px 16px;font-size:15px;margin:0 0 26px}.box p:last-child{margin-bottom:0}
 .reset h2{font-size:17px;margin:0 0 6px}button,.a{font:inherit;width:100%;min-height:48px;padding:10px 16px;border-radius:10px;border:1px solid #A99C88;background:#fff;color:inherit;cursor:pointer}.a{display:block;text-align:center;text-decoration:none;margin-top:10px}button.on{background:#A3271B;border-color:#A3271B;color:#fff;font-weight:600}
 #state{min-height:1.6em;margin:8px 0 0}
-details.ops{margin:34px 0 0;border-top:1px solid #E6DCCB;padding-top:12px}details.ops summary{min-height:48px;padding:10px 0;font-weight:600;cursor:pointer;color:#635D54}details.ops .a{font-size:15px}
+details.ops,details.manual{margin:34px 0 0;border-top:1px solid #E6DCCB;padding-top:12px}details.ops summary,details.manual summary{min-height:48px;padding:10px 0;font-weight:600;cursor:pointer;color:#635D54}details.ops .a,details.manual .a{font-size:15px}
+details.manual{margin-top:18px}
 :focus-visible{outline:3px solid #2B5F8A;outline-offset:2px}</style></head><body><main>
 <h1>인생사계 · 시험 진행 안내</h1>
-<p class="s">네 단계로 나누어 진행합니다. 순서대로 하시면 되고, 각 단계는 따로 적어 답을 복사한 뒤 카카오톡으로 보내 주세요.</p>
+<p class="s">아래 버튼 하나로 시작합니다. 질문지를 적어 제출하면 글 두 편 [가]·[나]가 만들어지고, 이어서 비교 답까지 한 페이지에서 하실 수 있습니다. 7일 뒤에는 같은 주소를 다시 열어 1분짜리 질문에 답해 주세요.</p>
 <ol class="steps">
-<li><a class="step" href="./q.html"><span class="n">1단계</span><span class="t">나의 경험 질문지</span><span class="d">15분쯤 · 경험 3가지 권장</span></a></li>
-<li><a class="step" href="./cmp.html"><span class="n">2단계</span><span class="t">글 [가]·[나] 비교</span><span class="d">글이 담긴 주소를 받은 뒤 작성</span></a></li>
-<li><a class="step" href="./cmp2.html"><span class="n">3단계</span><span class="t">두 번째 질문</span><span class="d">짧은 이야기를 받은 뒤 작성</span></a></li>
-<li><a class="step" href="./day7.html"><span class="n">4단계</span><span class="t">7일 뒤 재평가</span><span class="d">글을 받은 날부터 7일 뒤 작성</span></a></li>
+<li><a class="step main" href="./auto.html"><span class="n">1단계 시작</span><span class="t">한 번에 끝내기</span><span class="d">제출 → [가]·[나] 자동 생성 → 비교까지 한 페이지에서</span></a></li>
 </ol>
-<div class="box"><p>각 단계의 답은 외부 서버로 전송되지 않으며, 복사해서 카카오톡으로 보내 주시는 방식입니다. 중간에 닫아도 휴대폰에 임시 저장됩니다.</p></div>
+<div class="box"><p>제출하시면 답이 시험 서버로 보내져 글 두 편을 만듭니다(15~25초쯤). 적는 동안에는 이 휴대폰에만 저장되고, 중간에 닫아도 다시 열면 이어서 적을 수 있습니다. 자세한 내용과 동의는 1단계 첫 화면에서 확인하실 수 있습니다.</p></div>
 <section class="reset">
 <h2>처음부터 다시 하기</h2>
 <button type="button" id="reset">저장된 임시 답 모두 지우기 (처음부터 다시)</button>
 <p id="state" class="s" role="status"></p>
 </section>
 <details class="ops"><summary>진행하는 분용 (참가자에게는 보내지 않습니다)</summary>
-<p class="s">참가자에게는 1단계 질문지 주소만 보내세요. 글과 함께 보낼 2단계·3단계 주소는 '보낼 링크 만들기'에서 만들 수 있습니다.</p>
-<a class="a" href="./make.html">보낼 링크 만들기 열기</a>
+<p class="s">참가자에게는 위의 1단계 시작 주소(auto.html)만 보내세요. 수동/백업용 페이지, 보낼 링크 만들기, 연습용 화면은 아래 '수동/백업용 페이지' 안에 있습니다.</p>
+</details>
+<details class="manual"><summary>수동/백업용 페이지</summary>
+<p class="s">평소에는 위의 '한 번에 끝내기'만 쓰면 됩니다. 고장이나 특별한 경우에만 쓰는 기존 단계별 페이지입니다. 이 페이지들의 답은 외부 서버로 보내지 않고, 복사해서 카카오톡으로 보내 주시는 방식입니다.</p>
+<a class="a" href="./q.html">1단계 · 나의 경험 질문지 (q.html)</a>
+<a class="a" href="./cmp.html">2단계 · 글 [가]·[나] 비교 (cmp.html)</a>
+<a class="a" href="./cmp2.html">3단계 · 두 번째 질문 (cmp2.html)</a>
+<a class="a" href="./day7.html">4단계 · 7일 뒤 재평가 (day7.html)</a>
+<a class="a" href="./make.html">진행하는 분용 · 보낼 링크 만들기 (make.html)</a>
 <a class="a" href="cmp.html#t=rVNdTttAEL7KKM8RFyq9AmdwwiJFsSuMhMk22MZFrmIqVBnbFa4aeqCd8R36zSbBtOGxT7venfn-dvxhIpuA51ZsRZJtJTNYXlxbnJ6dnsmqluUPWT9IuuUvKaFUbjqe9-T6QPILDhcclr7S9MTNQjK7Q-mIv1V8FROHj5zHyrGJpiRFMiTW9TV2RlYxuef-QIsLXl6TzNEQ6QFXWykCQiPjLCz9bRFLFpCrP0PYjv4EX4FrIv66JVmBOIm0kn8aWT4PSbq_BpuYlPaalHS4WcDnlIZ1pKTabr-7vj8gQJtrW1Wp5OBSflNwXWvtTtaowqeQdQiBXFPD6J5QPlXELbAXiCb3IPAvZTA2oNJjJ0Y2sx2wRU__mkUH37PBBgqAKFG5fGP_KFQ1_X6M9q2UEWIypf8zBsOsPrhXhCRH3AABeSamVLdqvznXNxSMhQKXfPco687THrBOaJTjmpdhZX3HP_HyJdxdGrkN_MDFxbGzv0JGMN3RWzTnvuY23s8fDhxK3NMTSDi2r4rh5_4CWH4g5pYXBiHow-jCbYdfQNbXUJ5fYdxIwhS7IYH5-oGbRMUOSeV-gbr-jbceWyYf_wA">연습용 글 · 2단계 화면 보기</a>
 <a class="a" href="cmp2.html#t=TY9RCoJAEIavMvgcXai6gmfQ2mJJH4qyllAxKEx6Ed3EwC7U_N2hdTHoaRiY__v-mTg4llg_cCoQd3yOCbmHg-Z5S0g0ou7dlkiXHEgOLlN36poFjULiESKB3Cc0V5PhPCTW4gd5Kl7vCdWdkMl_xLgX8FxB3YygQyJ6z-_quCFe7QyYuNZc6BHh4vFTWFgQI91-DnKwDXqW0sZqbTj93bta2HaZ3w-OQlsoeVmVVIRUmoeHNs7sCw">연습용 글 · 3단계 화면 보기</a>
 </details>
 </main><script>
-var PREFIX='insaeng_test_',STEPS=[['insaeng_test_q1','1단계 질문지'],['insaeng_test_q2','2단계 비교'],['insaeng_test_q3','3단계 두 번째 질문'],['insaeng_test_q4','4단계 7일 뒤']],LABEL='저장된 임시 답 모두 지우기 (처음부터 다시)';
+var PREFIX='insaeng_test_',AUTO_KEY='insaeng_trial_auto_v1',STEPS=[['insaeng_test_q1','1단계 질문지'],['insaeng_test_q2','2단계 비교'],['insaeng_test_q3','3단계 두 번째 질문'],['insaeng_test_q4','4단계 7일 뒤']],LABEL='저장된 임시 답 모두 지우기 (처음부터 다시)';
 var st=document.getElementById('state'),btn=document.getElementById('reset'),sure=false,timer=null;
-function saved(){var found=[];STEPS.forEach(function(p){var hit=false;try{for(var k=0;k<localStorage.length;k++){var key=localStorage.key(k);if(key&&key.indexOf(p[0])===0)hit=true}}catch(e){}if(hit)found.push(p[1])});return found}
+function autoHas(){try{var raw=localStorage.getItem(AUTO_KEY);if(!raw)return false;var o=JSON.parse(raw);if(!o)return false;var d=o.d||{};if(d.adult||d.ok||d.nick||d.due||d.paid||d.decision||d.fear)return true;if(Array.isArray(d.ev)&&d.ev.some(function(e){return e&&(e.kind||e.what||e.ending||e.when||e.consulted||e.prep||e.retro)}))return true;if(o.session)return true;var t=[o.cmp,o.cmp2,o.day7];for(var i=0;i<t.length;i++){var c=t[i]||{};for(var k in c){if(c[k])return true}}return false}catch(e){return true}}
+function saved(){var found=[];if(autoHas())found.push('한 번에 끝내기 진행 내용');STEPS.forEach(function(p){var hit=false;try{for(var k=0;k<localStorage.length;k++){var key=localStorage.key(k);if(key&&key.indexOf(p[0])===0)hit=true}}catch(e){}if(hit)found.push(p[1])});return found}
 function show(){var r=saved();st.textContent=r.length?'지금 이 휴대폰에 저장된 답: '+r.join(', ')+'. 지우고 처음부터 다시 하실 수 있습니다.':'지금 이 휴대폰에 저장된 답이 없습니다. 1단계부터 시작하시면 됩니다.'}
 function disarm(){sure=false;if(timer){clearTimeout(timer);timer=null}btn.textContent=LABEL;btn.className=''}
-btn.onclick=function(){if(!sure){sure=true;btn.textContent='한 번 더 누르면 초기화됩니다';btn.className='on';if(timer)clearTimeout(timer);timer=setTimeout(disarm,6000);return}disarm();try{var del=[];for(var k=0;k<localStorage.length;k++){var key=localStorage.key(k);if(key&&key.indexOf(PREFIX)===0)del.push(key)}del.forEach(function(key){localStorage.removeItem(key)})}catch(e){}st.textContent='휴대폰에 저장된 임시 답을 모두 지웠습니다. 1단계부터 다시 시작하시면 됩니다.'};
+btn.onclick=function(){if(!sure){sure=true;btn.textContent='한 번 더 누르면 초기화됩니다';btn.className='on';if(timer)clearTimeout(timer);timer=setTimeout(disarm,6000);return}disarm();try{var del=[];for(var k=0;k<localStorage.length;k++){var key=localStorage.key(k);if(key&&key.indexOf(PREFIX)===0)del.push(key)}del.forEach(function(key){localStorage.removeItem(key)});localStorage.removeItem(AUTO_KEY)}catch(e){}st.textContent='휴대폰에 저장된 임시 답을 모두 지웠습니다. 1단계부터 다시 시작하시면 됩니다.'};
 show();
 </script></body></html>
