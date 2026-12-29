@@ -13,9 +13,9 @@ details.ops{margin:34px 0 0;border-top:1px solid #E6DCCB;padding-top:12px}detail
 <h1>인생사계 · 시험 진행 안내</h1>
 <p class="s">네 단계로 나누어 진행합니다. 순서대로 하시면 되고, 각 단계는 따로 적어 답을 복사한 뒤 카카오톡으로 보내 주세요.</p>
 <ol class="steps">
-<li><a class="step" href="./q.html"><span class="n">1단계</span><span class="t">나의 경험 질문지</span><span class="d">약 3~5분 · 경험 3가지 권장</span></a></li>
-<li><a class="step" href="./cmp.html"><span class="n">2단계</span><span class="t">글 [가]·[나] 비교</span><span class="d">글 두 편을 받은 뒤 작성</span></a></li>
-<li><a class="step" href="./cmp2.html"><span class="n">3단계</span><span class="t">가격·절기 이야기</span><span class="d">2단계 답을 보낸 직후 이어서 작성</span></a></li>
+<li><a class="step" href="./q.html"><span class="n">1단계</span><span class="t">나의 경험 질문지</span><span class="d">15분쯤 · 경험 3가지 권장</span></a></li>
+<li><a class="step" href="./cmp.html"><span class="n">2단계</span><span class="t">글 [가]·[나] 비교</span><span class="d">글이 담긴 주소를 받은 뒤 작성</span></a></li>
+<li><a class="step" href="./cmp2.html"><span class="n">3단계</span><span class="t">두 번째 질문</span><span class="d">짧은 이야기를 받은 뒤 작성</span></a></li>
 <li><a class="step" href="./day7.html"><span class="n">4단계</span><span class="t">7일 뒤 재평가</span><span class="d">글을 받은 날부터 7일 뒤 작성</span></a></li>
 </ol>
 <div class="box"><p>각 단계의 답은 외부 서버로 전송되지 않으며, 복사해서 카카오톡으로 보내 주시는 방식입니다. 중간에 닫아도 휴대폰에 임시 저장됩니다.</p></div>
@@ -31,7 +31,7 @@ details.ops{margin:34px 0 0;border-top:1px solid #E6DCCB;padding-top:12px}detail
 <a class="a" href="cmp2.html#t=TY9RCoJAEIavMvgcXai6gmfQ2mJJH4qyllAxKEx6Ed3EwC7U_N2hdTHoaRiY__v-mTg4llg_cCoQd3yOCbmHg-Z5S0g0ou7dlkiXHEgOLlN36poFjULiESKB3Cc0V5PhPCTW4gd5Kl7vCdWdkMl_xLgX8FxB3YygQyJ6z-_quCFe7QyYuNZc6BHh4vFTWFgQI91-DnKwDXqW0sZqbTj93bta2HaZ3w-OQlsoeVmVVIRUmoeHNs7sCw">연습용 글 · 3단계 화면 보기</a>
 </details>
 </main><script>
-var PREFIX='insaeng_test_',STEPS=[['insaeng_test_q1','1단계 질문지'],['insaeng_test_q2','2단계 비교'],['insaeng_test_q3','3단계 가격·절기'],['insaeng_test_q4','4단계 7일 뒤']],LABEL='저장된 임시 답 모두 지우기 (처음부터 다시)';
+var PREFIX='insaeng_test_',STEPS=[['insaeng_test_q1','1단계 질문지'],['insaeng_test_q2','2단계 비교'],['insaeng_test_q3','3단계 두 번째 질문'],['insaeng_test_q4','4단계 7일 뒤']],LABEL='저장된 임시 답 모두 지우기 (처음부터 다시)';
 var st=document.getElementById('state'),btn=document.getElementById('reset'),sure=false,timer=null;
 function saved(){var found=[];STEPS.forEach(function(p){var hit=false;try{for(var k=0;k<localStorage.length;k++){var key=localStorage.key(k);if(key&&key.indexOf(p[0])===0)hit=true}}catch(e){}if(hit)found.push(p[1])});return found}
 function show(){var r=saved();st.textContent=r.length?'지금 이 휴대폰에 저장된 답: '+r.join(', ')+'. 지우고 처음부터 다시 하실 수 있습니다.':'지금 이 휴대폰에 저장된 답이 없습니다. 1단계부터 시작하시면 됩니다.'}
