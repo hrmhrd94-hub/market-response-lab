@@ -4392,7 +4392,10 @@ document.getElementById('timeUnknown').addEventListener('click', function(){
 elSexSeg.addEventListener('click', function(ev){
   var b = ev.target.closest('button'); if (!b) return;
   noteInputStart('sex');
-  state.sex = b.getAttribute('data-sex'); LS.setItem('ncos.sex', state.sex); paintStep1();
+  var nextSex = b.getAttribute('data-sex');
+  /* 성별이 바뀌면 질문 카드가 달라지므로, 생년월일을 바꿀 때처럼 이전 답을 지운다 */
+  if (nextSex !== state.sex) clearAnswers();
+  state.sex = nextSex; LS.setItem('ncos.sex', state.sex); paintStep1();
 });
 elStart.addEventListener('click', function(){
   var bad = validate();
