@@ -3428,7 +3428,7 @@ function cardEra(i){
   return k.y0 + '~' + k.y1 + ' (' + ageRangeTxt(k) + ')';
 }
 function cardSummaryOf(c){
-  var ch = c.choice === 'A' ? '위쪽' : c.choice === 'B' ? '아래쪽' : c.choice === 'U' ? '모름' : '답 없음';
+  var ch = c.choice === 'A' ? 'A 흐름' : c.choice === 'B' ? 'B 흐름' : c.choice === 'U' ? '모름' : '답 없음';
   var ms = (typeof c.latency_ms === 'number') ? c.latency_ms : c.dwell_ms;
   var s = ch + ' · ' + (ms / 1000).toFixed(1) + '초';
   if (c.backs) s += ' · 뒤로 ' + c.backs + '번';
@@ -4468,7 +4468,7 @@ function buildDeck(){
       if (elderUi && k.a0 >= 50) adultTxt = '그 시절 가장 큰 일 하나(일의 변화·은퇴·자녀 결혼·손주·이사·건강)를 떠올려 보세요.';
       else if (elderUi) adultTxt = '그 시절 가장 큰 일 하나(일의 변화·자녀 결혼·이사·건강·돈 문제)를 떠올려 보세요.';
       else adultTxt = '그 시절 가장 큰 일 하나(첫 직장·이직·결혼·아이·이사)를 떠올려 보세요.';
-      adultNote = '<p class="cardenote">' + adultTxt + ' 그때 느낌이 위와 아래 중 어느 쪽에 더 가까운지만 고르면 됩니다.</p>';
+      adultNote = '<p class="cardenote">' + adultTxt + ' 그때 느낌이 A 흐름과 B 흐름 중 어느 쪽에 더 가까운지만 고르면 됩니다.</p>';
     }
     html += '<article class="card" data-i="' + i + '">' +
       '<div class="era">' +
@@ -4485,8 +4485,8 @@ function buildDeck(){
         '<div class="pair b"><span class="tag">B 흐름</span><span class="txt"><span class="tn">' + esc(tb.n) + ' · ' + esc(termNick(k.ib)) + '</span>' + esc(termFeel(tb, k)) + '</span></div>' +
       '</div>' +
       '<div class="answers">' +
-        '<button type="button" data-ans="A" aria-pressed="false">위쪽 느낌이었다</button>' +
-        '<button type="button" data-ans="B" aria-pressed="false">아래쪽 느낌이었다</button>' +
+        '<button type="button" data-ans="A" aria-pressed="false">A 흐름 느낌이었다</button>' +
+        '<button type="button" data-ans="B" aria-pressed="false">B 흐름 느낌이었다</button>' +
         '<button type="button" data-ans="U" aria-pressed="false">잘 모르겠다</button>' +
       '</div>' +
     '</article>';
