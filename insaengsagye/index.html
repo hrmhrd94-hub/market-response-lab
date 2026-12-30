@@ -421,8 +421,8 @@ details.eldersec table.tgrid{min-width:680px}
 .sharequick{margin-top:26px;padding:15px 15px 14px;border:1px dashed var(--ink);border-radius:2px;background:var(--card)}
 .sharequick .sq-lead{font-size:15.5px;line-height:1.78;font-weight:600}
 .sharequick .sq-lead b{font-family:Hahmlet,Georgia,serif}
-.sharequick .sq-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
-.sharequick .sq-b{padding:13px 6px;border:1px solid var(--ink);border-radius:2px;font-size:14px;font-weight:600;background:var(--card)}
+.sharequick .sq-btns{display:grid;grid-template-columns:1fr;gap:9px;margin-top:11px}
+.sharequick .sq-b{display:block;width:100%;padding:13px 6px;border:1px solid var(--ink);border-radius:2px;font-size:14px;font-weight:600;background:var(--card)}
 .sharequick .sq-b.primary{background:var(--ink);color:var(--paper)}
 .sharequick .sq-b:active{opacity:.84}
 .tline.tsae{border-top:1px dashed var(--hair);padding-top:10px;margin-top:10px}
@@ -923,7 +923,6 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
 .fam-prev canvas{width:100%;max-width:280px;height:auto;display:block;border:1px solid var(--hair);border-radius:2px;background:#FAF7F0}
 .fam-out .log-dl{margin-top:8px}
 .fam-out .share-msg{margin-top:8px}
-.sharequick .sq-btns .sq-b[data-sq="lock"]{grid-column:1 / -1}
 .mbox[hidden]{display:none}
 /* ── 유료 예정 리포트 관심 확인(10년 나침반 · 30년 거울 · 평생 인생 지도) ── */
 .blk.deepblk{margin-top:36px;padding:22px 16px 18px;border:1px solid var(--ink);border-radius:2px;background:var(--card)}
@@ -1163,7 +1162,7 @@ html.fs-plus :is(#quickTabs,#todayStrip,#whoBlk,#bigBlk,#nowBlk,#yearKeyBlk,#tod
     </button>
     <div class="guide" id="guide1">
       <button type="button" class="guide-face" data-bot-open="1" aria-label="사계에게 물어보기" aria-controls="botPanel" aria-expanded="false"><svg class="sae" viewBox="0 0 64 64"><path d="M32.6 16.5c-.6-4.6.6-8 3.4-10.5 2.6 2.6 3.4 5.8 2.6 9.3" fill="none" stroke="var(--spring)" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 6.2c3.6.2 6.2 2.4 6.4 5.8-3.6.6-6.4-1.8-6.4-5.8Z" fill="var(--spring)"/><circle cx="32" cy="35" r="20.5" fill="var(--sae)" stroke="var(--ink)" stroke-width="2"/><circle cx="25.2" cy="33" r="2.2" fill="var(--ink)"/><circle cx="38.8" cy="33" r="2.2" fill="var(--ink)"/><ellipse cx="20.8" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><ellipse cx="43.2" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><path d="M28.6 38.4c1.8 2.2 5 2.2 6.8 0" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><circle cx="23.4" cy="47.4" r="1.9" fill="var(--spring)"/><circle cx="29.1" cy="47.4" r="1.9" fill="var(--summer)"/><circle cx="34.9" cy="47.4" r="1.9" fill="var(--autumn)"/><circle cx="40.6" cy="47.4" r="1.9" fill="var(--winter)"/></svg></button>
-      <div class="sae-say"><p id="guideSay1">안녕! 나는 사계야. 생일만 알려주면 네 인생이 지금 어느 계절인지 같이 찾아줄게.</p><button type="button" class="sae-cta" data-bot-open="1" aria-controls="botPanel">사계에게 물어보기</button></div>
+      <div class="sae-say"><p id="guideSay1">안녕하세요! 저는 사계예요. 생일만 알려주시면 지금 어느 계절인지 함께 찾아드릴게요.</p><button type="button" class="sae-cta" data-bot-open="1" aria-controls="botPanel">사계에게 물어보기</button></div>
     </div>
     </div>
     <p class="note">입력과 판별, 지금 계절 판단·타고난 나·신년운세 같은 가벼운 풀이는 무료입니다. 10년·30년·평생 리포트는 향후 유료 판매를 시작할 예정이고, 유료 판매 시작 전 베타 기간에는 무료로 체험할 수 있습니다. 시각을 몰라도 됩니다. 절기가 바뀌는 날에만 한 달쯤 차이가 나고, 성별은 계산과 표기에 함께 쓰입니다.</p>
@@ -1175,7 +1174,7 @@ html.fs-plus :is(#quickTabs,#todayStrip,#whoBlk,#bigBlk,#nowBlk,#yearKeyBlk,#tod
     <div class="top"><span id="deckTopLabel">과거 일곱 시기</span><span class="num" id="cardCount">1 / 7</span></div>
     <div class="guide" id="guide2">
       <button type="button" class="guide-face" data-bot-open="1" aria-label="사계에게 물어보기" aria-controls="botPanel" aria-expanded="false"><svg class="sae" viewBox="0 0 64 64"><path d="M32.6 16.5c-.6-4.6.6-8 3.4-10.5 2.6 2.6 3.4 5.8 2.6 9.3" fill="none" stroke="var(--spring)" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 6.2c3.6.2 6.2 2.4 6.4 5.8-3.6.6-6.4-1.8-6.4-5.8Z" fill="var(--spring)"/><circle cx="32" cy="35" r="20.5" fill="var(--sae)" stroke="var(--ink)" stroke-width="2"/><circle cx="25.2" cy="33" r="2.2" fill="var(--ink)"/><circle cx="38.8" cy="33" r="2.2" fill="var(--ink)"/><ellipse cx="20.8" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><ellipse cx="43.2" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><path d="M28.6 38.4c1.8 2.2 5 2.2 6.8 0" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><circle cx="23.4" cy="47.4" r="1.9" fill="var(--spring)"/><circle cx="29.1" cy="47.4" r="1.9" fill="var(--summer)"/><circle cx="34.9" cy="47.4" r="1.9" fill="var(--autumn)"/><circle cx="40.6" cy="47.4" r="1.9" fill="var(--winter)"/></svg></button>
-      <div class="sae-say"><p id="guideSay2">왜 옛날 일을 물어보냐고? 두 가지 흐름 중 네 진짜 계절을 찾기 위한 힌트야!</p></div>
+      <div class="sae-say"><p id="guideSay2">왜 옛날 일을 물어보냐고요? 두 가지 흐름 중 진짜 계절을 찾기 위한 힌트예요!</p></div>
     </div>
     <p class="why"><span id="guideN">일곱 장</span> 중 기억에 가까운 쪽을 고르세요. 위가 A 흐름, 아래가 B 흐름입니다.</p>
     <div class="dots" id="dots"></div>
@@ -1257,7 +1256,7 @@ html.fs-plus :is(#quickTabs,#todayStrip,#whoBlk,#bigBlk,#nowBlk,#yearKeyBlk,#tod
     </button>
     <div class="guide" id="guide3">
       <button type="button" class="guide-face" data-bot-open="1" aria-label="사계에게 물어보기" aria-controls="botPanel" aria-expanded="false"><svg class="sae" viewBox="0 0 64 64"><path d="M32.6 16.5c-.6-4.6.6-8 3.4-10.5 2.6 2.6 3.4 5.8 2.6 9.3" fill="none" stroke="var(--spring)" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 6.2c3.6.2 6.2 2.4 6.4 5.8-3.6.6-6.4-1.8-6.4-5.8Z" fill="var(--spring)"/><circle cx="32" cy="35" r="20.5" fill="var(--sae)" stroke="var(--ink)" stroke-width="2"/><circle cx="25.2" cy="33" r="2.2" fill="var(--ink)"/><circle cx="38.8" cy="33" r="2.2" fill="var(--ink)"/><ellipse cx="20.8" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><ellipse cx="43.2" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><path d="M28.6 38.4c1.8 2.2 5 2.2 6.8 0" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><circle cx="23.4" cy="47.4" r="1.9" fill="var(--spring)"/><circle cx="29.1" cy="47.4" r="1.9" fill="var(--summer)"/><circle cx="34.9" cy="47.4" r="1.9" fill="var(--autumn)"/><circle cx="40.6" cy="47.4" r="1.9" fill="var(--winter)"/></svg></button>
-      <div class="sae-say"><p id="guideSay3">지금 계절을 찾으면 여기서 같이 짚어 줄게.</p><button type="button" class="sae-cta" data-bot-open="1" aria-controls="botPanel">사계에게 물어보기</button></div>
+      <div class="sae-say"><p id="guideSay3">지금 계절을 찾으면 여기서 같이 짚어 드릴게요.</p><button type="button" class="sae-cta" data-bot-open="1" aria-controls="botPanel">사계에게 물어보기</button></div>
     </div>
     </div>
 
@@ -3656,7 +3655,7 @@ function esc(s){
    문장은 모두 생활어로 쓰고, 숫자는 실제 계산값(장 수·연·월·일)만 넣는다. */
 var SAE_SVG = '<svg class="sae" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32.6 16.5c-.6-4.6.6-8 3.4-10.5 2.6 2.6 3.4 5.8 2.6 9.3" fill="none" stroke="var(--spring)" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 6.2c3.6.2 6.2 2.4 6.4 5.8-3.6.6-6.4-1.8-6.4-5.8Z" fill="var(--spring)"/><circle cx="32" cy="35" r="20.5" fill="var(--sae)" stroke="var(--ink)" stroke-width="2"/><circle cx="25.2" cy="33" r="2.2" fill="var(--ink)"/><circle cx="38.8" cy="33" r="2.2" fill="var(--ink)"/><ellipse cx="20.8" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><ellipse cx="43.2" cy="39" rx="3" ry="2" fill="var(--summer)" opacity=".45"/><path d="M28.6 38.4c1.8 2.2 5 2.2 6.8 0" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><circle cx="23.4" cy="47.4" r="1.9" fill="var(--spring)"/><circle cx="29.1" cy="47.4" r="1.9" fill="var(--summer)"/><circle cx="34.9" cy="47.4" r="1.9" fill="var(--autumn)"/><circle cx="40.6" cy="47.4" r="1.9" fill="var(--winter)"/></svg>';
 
-var SAE_HELLO = '안녕! 나는 사계야. 생일만 알려주면 네 인생이 지금 어느 계절인지 같이 찾아줄게.';
+var SAE_HELLO = '안녕하세요! 저는 사계예요. 생일만 알려주시면 지금 어느 계절인지 함께 찾아드릴게요.';
 
 /* 자주 묻는 질문 6가지 (칩 순서 = 이 순서) */
 var SAE_Q = [
@@ -3684,24 +3683,24 @@ function saeUnknownCount(){
 function saeGuideStep2(){
   var total = saeCards();
   if (saeUnknownCount() >= 2){
-    return "기억이 가물가물하면 '잘 모르겠다'를 눌러도 괜찮아! 결과에서 두 흐름을 다 볼 수 있거든.";
+    return "기억이 가물가물하면 '잘 모르겠다'를 눌러도 괜찮아요! 결과에서 두 흐름을 다 볼 수 있거든요.";
   }
   var cur = Math.min(total, (state.card || 0) + 1);
-  if (cur <= 2) return '왜 옛날 일을 물어보냐고? 두 가지 흐름 중 네 진짜 계절을 찾기 위한 힌트야!';
+  if (cur <= 2) return '왜 옛날 일을 물어보냐고요? 두 가지 흐름 중 진짜 계절을 찾기 위한 힌트예요!';
   var left = total - cur;
-  if (left <= 0) return '마지막 장이야. 고르고 나면 바로 네 계절을 보여줄게!';
-  return '지금 ' + koNum(cur) + ' 장째야. ' + koNum(left) + ' 장 남았어. 기억나는 대로만 골라도 충분해!';
+  if (left <= 0) return '마지막 장이에요. 고르고 나면 바로 계절을 보여드릴게요!';
+  return '지금 ' + koNum(cur) + ' 장째예요. ' + koNum(left) + ' 장 남았어요. 기억나는 대로만 골라도 충분해요!';
 }
 
 /* Step 3 말풍선: 지금 절기의 별명을 그대로 넣어 한 마디 */
 function saeGuideStep3(c, flow){
-  if (!c) return '판별을 마치면 지금 네 계절에 맞춰 여기서 이야기해 줄게.';
+  if (!c) return '판별을 마치면 지금 계절에 맞춰 여기서 이야기해 드릴게요.';
   /* 건너뛰었을 때는 두 흐름을 나란히 보여 주므로 한쪽 별명을 말하지 않는다 */
-  if (state.skip) return '두 흐름을 나란히 보여줄게. 아래에서 A 흐름과 B 흐름의 지금 계절을 견줘 보고, 내 고민별 풀이도 눌러 봐!';
+  if (state.skip) return '두 흐름을 나란히 보여드릴게요. 아래에서 A 흐름과 B 흐름의 지금 계절을 견줘 보고, 내 고민별 풀이도 눌러 보세요!';
   var idx = (flow === 'A') ? c.iA : c.iB;
   var nk = termNick(idx);
-  var head = nk ? ('지금은 ' + nk + (/계절$/.test(nk) ? '이야.' : ' 시기야.')) : '지금 계절을 찾았어.';
-  return head + ' 이 시기에 꼭 챙길 것 하나를 위에 담았어. 내 고민별 풀이와 반대 흐름도 눌러 봐!';
+  var head = nk ? ('지금은 ' + nk + (/계절$/.test(nk) ? '이에요.' : ' 시기예요.')) : '지금 계절을 찾았어요.';
+  return head + ' 이 시기에 꼭 챙길 것 하나를 위에 담았어요. 내 고민별 풀이와 반대 흐름도 눌러 보세요!';
 }
 
 function paintGuide(){
@@ -3713,45 +3712,45 @@ function paintGuide(){
   if (g3){
     g3.textContent = (lastCompute && state.step >= 3)
       ? saeGuideStep3(lastCompute, state.flow)
-      : '판별을 마치면 지금 네 계절에 맞춰 여기서 이야기해 줄게.';
+      : '판별을 마치면 지금 계절에 맞춰 여기서 이야기해 드릴게요.';
   }
 }
 
 /* 물음 하나에 대한 사계의 답. 결과가 있으면 실제 다음 절기 연·월·남은 날을 넣는다. */
 function saeAnswer(id){
   if (id === 'past'){
-    return '생일만으로는 두 흐름 가운데 어느 쪽이 네 것인지 정할 수 없어. 그래서 지나온 시기 ' +
-      koNum(saeCards()) + ' 장 중 기억에 가까운 쪽을 물어봐. 네가 고른 답이 두 흐름을 갈라 주거든.' +
-      (saeUnknownCount() >= 1 ? ' 기억이 가물가물한 장은 건너뛰어도 돼.' : '');
+    return '생일만으로는 두 흐름 가운데 어느 쪽이 맞는지 정할 수 없어요. 그래서 지나온 시기 ' +
+      koNum(saeCards()) + ' 장 중 기억에 가까운 쪽을 물어봐요. 고르신 답이 두 흐름을 갈라 주거든요.' +
+      (saeUnknownCount() >= 1 ? ' 기억이 가물가물한 장은 건너뛰어도 돼요.' : '');
   }
   if (id === 'flow'){
-    return '같은 생일로 계산한 두 가지 경우야. 두 흐름은 30년(12절기) 차이라 한쪽이 봄·여름이면 다른 쪽은 가을·겨울이야. 어느 쪽이 맞는지는 네가 고른 답이 정하고, 결과 화면 위 버튼으로 두 쪽을 다 볼 수 있어.';
+    return '같은 생일로 계산한 두 가지 경우예요. 두 흐름은 30년(12절기) 차이라 한쪽이 봄·여름이면 다른 쪽은 가을·겨울이에요. 어느 쪽이 맞는지는 고르신 답이 정하고, 결과 화면 위 버튼으로 두 쪽을 다 볼 수 있어요.';
   }
   if (id === 'time'){
-    return "괜찮아! 태어난 시간을 넣지 않아도 계산은 돼. 절기가 바뀌는 날에만 한 달쯤 차이가 나니까, 모르면 비워 두고 '모름'을 누르면 돼.";
+    return "괜찮아요! 태어난 시간을 넣지 않아도 계산은 돼요. 절기가 바뀌는 날에만 한 달쯤 차이가 나니까, 모르시면 비워 두고 '모름'을 누르시면 돼요.";
   }
   if (id === 'when'){
     if (!lastCompute || state.step < 3){
-      return '생일을 넣고 판별을 마치면, 지금 계절이 몇 년 몇 월에 끝나는지 바로 알려줄게. 한 계절은 2년 반쯤 이어져.';
+      return '생일을 넣고 판별을 마치면, 지금 계절이 몇 년 몇 월에 끝나는지 바로 알려드릴게요. 한 계절은 2년 반쯤 이어져요.';
     }
     var myF = (state.flow === 'B') ? 'B' : 'A';
     var otherF = (myF === 'A') ? 'B' : 'A';
     var m = nextSeasonOf(lastCompute, myF), o = nextSeasonOf(lastCompute, otherF);
     return flowLabel(myF) + '으로 보면 ' + m.y + '년 ' + m.m + '월에 다음 계절 ' + m.term.n + subjParticle(m.term.n) +
-      ' 시작되고, ' + m.days + '일 남았어. ' + flowLabel(otherF) + '으로 보면 ' + o.y + '년 ' + o.m + '월에 ' + o.term.n +
-      subjParticle(o.term.n) + ' 시작돼. 결과 화면 위 버튼으로 두 흐름을 바꿔 보면 바로 확인돼.';
+      ' 시작되고, ' + m.days + '일 남았어요. ' + flowLabel(otherF) + '으로 보면 ' + o.y + '년 ' + o.m + '월에 ' + o.term.n +
+      subjParticle(o.term.n) + ' 시작돼요. 결과 화면 위 버튼으로 두 흐름을 바꿔 보면 바로 확인돼요.';
   }
   if (id === 'feel'){
-    return "그럴 수 있어! 두 흐름은 지금 계절이 서로 달라서, 느낌이 안 맞으면 결과 화면에서 '반대쪽 흐름 보기'를 한 번 눌러 봐. 그래도 안 맞으면 '판별 다시 보기'로 지난 시기 답을 다시 골라도 돼.";
+    return "그럴 수 있어요! 두 흐름은 지금 계절이 서로 달라서, 느낌이 안 맞으면 결과 화면에서 '반대쪽 흐름 보기'를 한 번 눌러 보세요. 그래도 안 맞으면 '판별 다시 보기'로 지난 시기 답을 다시 골라도 돼요.";
   }
   if (id === 'year'){
     if (!lastCompute || state.step < 3){
-      return '생일을 넣고 판별을 마치면 2027년에 네가 어느 계절에 있는지 바로 알려줄게. 계절은 2년 반씩 이어져.';
+      return '생일을 넣고 판별을 마치면 2027년에 어느 계절에 있는지 바로 알려드릴게요. 계절은 2년 반씩 이어져요.';
     }
     var yv = yearSeasonView(lastCompute, state.flow, 2027);
-    return '2027년은 ‘' + yv.nick + '’ 안에 있어. ' + yv.sd.y + '년 ' + yv.sd.m + '월부터 ' + yv.ed.y + '년 ' + yv.ed.m + '월까지 이어지는 계절이고, 그해 7월은 ' + koNum(yv.months) + ' 달째쯤이야. 결과 화면을 아래로 내려 2027년 풀이를 누르면 네 부분으로 풀어 줄게.';
+    return '2027년은 ‘' + yv.nick + '’ 안에 있어요. ' + yv.sd.y + '년 ' + yv.sd.m + '월부터 ' + yv.ed.y + '년 ' + yv.ed.m + '월까지 이어지는 계절이고, 그해 7월은 ' + koNum(yv.months) + ' 달째쯤이에요. 결과 화면을 아래로 내려 2027년 풀이를 누르면 네 부분으로 풀어 드릴게요.';
   }
-  return '궁금한 걸 하나 골라 봐.';
+  return '궁금한 걸 하나 골라 보세요.';
 }
 
 /* ── 물어보기 패널 ── */
@@ -3767,10 +3766,10 @@ function botSay(text, mine){
 function saeGreeting(){
   if (state.step === 3 && lastCompute){
     var idx = (state.flow === 'A') ? lastCompute.iA : lastCompute.iB;
-    return '지금은 ' + termNick(idx) + '이야. 궁금한 걸 누르면 내 계절에 맞춰 바로 답해 줄게. 결과로 돌아가려면 오른쪽 위 ‘닫기’를 눌러.';
+    return '지금은 ' + termNick(idx) + '이에요. 궁금한 걸 누르시면 지금 계절에 맞춰 바로 답해 드릴게요. 결과로 돌아가려면 오른쪽 위 ‘닫기’를 눌러 주세요.';
   }
-  if (state.step === 2) return '카드 고르는 중이구나. 궁금한 게 있으면 여기서 물어봐. 아래 카드를 고르는 건 그대로 하면 돼.';
-  return SAE_HELLO + ' 궁금한 걸 골라 봐.';
+  if (state.step === 2) return '카드 고르는 중이시군요. 궁금한 게 있으면 여기서 물어보세요. 아래 카드를 고르는 건 그대로 하시면 돼요.';
+  return SAE_HELLO + ' 궁금한 걸 골라 보세요.';
 }
 function paintBotChips(){
   var el = document.getElementById('botChips');
@@ -4840,30 +4839,30 @@ var TODAY_LUCK = [
   '지갑 속 영수증을 정리하면 이번 달 쓴 돈이 한눈에 들어와요.'
 ];
 var SAE_TODAY_LINES = [
-  '새로 벌이지 말고 가진 것부터 지키는 때야. 이번 주엔 쓸 수 있는 돈부터 세어 봐.',
-  '온 답장 한 통에 바로 답해 봐. 작게 풀린 일 하나가 다음 달을 가볍게 해.',
-  '가장 조이는 구간이야. 이번 달에 반복해서 나가는 돈 하나만 끊어도 숨이 트여.',
-  '방향이 보이기 시작했지? 하지 않을 일부터 적어 봐.',
-  '끊겼던 연락이 다시 올 수 있어. 받은 일 하나만 끝까지 해내 봐.',
-  '결과가 아직 안 보일 수 있어. 넣을 곳을 한 곳으로만 줄여 봐.',
-  '이제 내가 먼저 말을 꺼낼 때야. 이번 주에 먼저 한 사람에게 직접 부탁해 봐.',
-  '풀리는 쪽과 막히는 쪽이 갈려. 잘 풀리는 하나에 힘을 모아 봐.',
-  '여러 일 중 하나만 남길 때야. 내 이름을 걸 것 하나를 골라 봐.',
-  '해 둔 일이 첫 결실로 돌아와. 받을 것을 숫자로 적어 둬.',
-  '부탁과 연락이 몰려와. 다 받지 말고 하나만 골라 깊게 해 봐.',
-  '해 둔 일을 약속과 결과로 바꿀 때야. 말로 한 약속은 오늘 글로 남겨 둬.',
-  '네 이름이 알려지기 시작해. 남길 것 하나만 키워 봐.',
-  '밀린 일 하나만 이번 달에 끝내면 다음이 가벼워져.',
-  '해 둔 일이 평가와 결과로 돌아와. 남길 하나를 골라 봐.',
-  '인정받기 시작했지? 부탁 하나는 오늘 정중히 거절해 봐.',
-  '이름이 가장 알려지는 때야. 새 판 말고 지금 가진 것만 지켜.',
-  '그동안 한 일을 숫자로 적어 둬. 다음 계획은 그 종이에서 나와.',
-  '성과는 컸지만 힘은 빠져. 남는 일 하나만 남기고 줄여 봐.',
-  '새로 시작하기보다 미뤄 둔 일과 주변을 정리하는 때야.',
-  '연락과 부탁이 줄면 안쪽을 정리할 때야. 남길 것만 남겨 둬.',
-  '큰 결정은 몇 달 뒤에 다시 봐. 한 달 나가는 돈만 적어 둬.',
-  '지치기 쉬운 때야. 매달 나가는 돈 하나만 끊고 일찍 자 봐.',
-  '못 끝낸 일 하나만 닫아도 다음 바퀴가 달라져.'
+  '새로 벌이지 말고 가진 것부터 지키는 때예요. 이번 주엔 쓸 수 있는 돈부터 세어 보세요.',
+  '온 답장 한 통에 바로 답해 보세요. 작게 풀린 일 하나가 다음 달을 가볍게 해요.',
+  '가장 조이는 구간이에요. 이번 달에 반복해서 나가는 돈 하나만 끊어도 숨이 트여요.',
+  '방향이 보이기 시작했나요? 하지 않을 일부터 적어 보세요.',
+  '끊겼던 연락이 다시 올 수 있어요. 받은 일 하나만 끝까지 해내 보세요.',
+  '결과가 아직 안 보일 수 있어요. 넣을 곳을 한 곳으로만 줄여 보세요.',
+  '이제 내가 먼저 말을 꺼낼 때예요. 이번 주에 먼저 한 사람에게 직접 부탁해 보세요.',
+  '풀리는 쪽과 막히는 쪽이 갈려요. 잘 풀리는 하나에 힘을 모아 보세요.',
+  '여러 일 중 하나만 남길 때예요. 내 이름을 걸 것 하나를 골라 보세요.',
+  '해 둔 일이 첫 결실로 돌아와요. 받을 것을 숫자로 적어 두세요.',
+  '부탁과 연락이 몰려와요. 다 받지 말고 하나만 골라 깊게 해 보세요.',
+  '해 둔 일을 약속과 결과로 바꿀 때예요. 말로 한 약속은 오늘 글로 남겨 두세요.',
+  '이제 이름이 알려지기 시작해요. 남길 것 하나만 키워 보세요.',
+  '밀린 일 하나만 이번 달에 끝내면 다음이 가벼워져요.',
+  '해 둔 일이 평가와 결과로 돌아와요. 남길 하나를 골라 보세요.',
+  '인정받기 시작했나요? 부탁 하나는 오늘 정중히 거절해 보세요.',
+  '이름이 가장 알려지는 때예요. 새 판 말고 지금 가진 것만 지키세요.',
+  '그동안 한 일을 숫자로 적어 두세요. 다음 계획은 그 종이에서 나와요.',
+  '성과는 컸지만 힘은 빠져요. 남는 일 하나만 남기고 줄여 보세요.',
+  '새로 시작하기보다 미뤄 둔 일과 주변을 정리하는 때예요.',
+  '연락과 부탁이 줄면 안쪽을 정리할 때예요. 남길 것만 남겨 두세요.',
+  '큰 결정은 몇 달 뒤에 다시 보세요. 한 달 나가는 돈만 적어 두세요.',
+  '지치기 쉬운 때예요. 매달 나가는 돈 하나만 끊고 일찍 자 보세요.',
+  '못 끝낸 일 하나만 닫아도 다음 바퀴가 달라져요.'
 ];
 function dayHash(str){
   var h = 2166136261, s = String(str || '');
@@ -5325,10 +5324,14 @@ function paintFlip(c, flow){
   var other = flow === 'A' ? 'B' : 'A';
   var isA = flow === 'A';
   var ci = isA ? c.iA : c.iB;
-  var k5 = c.cards[c.cards.length - 2], k6 = c.cards[c.cards.length - 1];
-  var e5 = k5.y0 + '~' + k5.y1 + '년 (' + ageRangeTxt(k5) + ')',
-      e6 = k6.y0 + '~' + k6.y1 + '년 (' + ageRangeTxt(k6) + ')';
-  var t5 = TERMS[isA ? k5.ia : k5.ib], t6 = TERMS[isA ? k6.ia : k6.ib];
+  /* v25: 두 과거 줄은 판별 카드가 아니라 실제 지난 절기(pastA/pastB의 앞 두 개)로 —
+     첫 화면 '지난 세 계절'과 연도·절기를 맞추고, 같은 문장이 두 번 나오는 경우를 없앤다. */
+  var past = isA ? c.pastA : c.pastB;
+  var s5 = past[0], s6 = past[1];
+  var era5 = eraText(s5.start, s5.end, c.birthY), era6 = eraText(s6.start, s6.end, c.birthY);
+  var e5 = era5.years + '년 (' + era5.ages + ')',
+      e6 = era6.years + '년 (' + era6.ages + ')';
+  var t5 = TERMS[s5.idx], t6 = TERMS[s6.idx];
   var cur = TERMS[ci];
   el.innerHTML =
     '<p class="kicker">뒤집기 신호</p><h2>' + flowLabel(flow) + '이 아닐 신호 세 줄</h2>' +
