@@ -4,7 +4,7 @@ main{max-width:560px;margin:0 auto;padding:14px 20px 90px}
 header.top{position:sticky;top:0;z-index:10;background:#FAF6EF;border-bottom:1px solid #E6DCCB}
 header.top .in{max-width:560px;margin:0 auto;padding:10px 20px 8px}
 .bar{height:6px;background:#E6DCCB;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#8A5A2B;width:20%;transition:width .35s ease}
-.steps5{list-style:none;display:flex;justify-content:space-between;margin:6px 0 0;padding:0;font-size:12.5px;color:#9A917F}
+.steps5{list-style:none;display:flex;justify-content:space-between;margin:6px 0 0;padding:0;font-size:12.5px;color:#6B6357}
 .steps5 li{flex:1;text-align:center;white-space:nowrap}
 .steps5 li.done{color:#8A5A2B}
 .steps5 li[aria-current=step]{color:#8A5A2B;font-weight:700}
@@ -23,7 +23,7 @@ button,.a{font:inherit;min-height:48px;padding:10px 16px;border-radius:10px;bord
 .box{background:#F1E8DB;border-radius:12px;padding:14px 16px;font-size:16px}.box ul{margin:0;padding-left:18px}.box li{margin-bottom:8px}.box p:last-child{margin-bottom:0}
 .ck{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-weight:600}.ck input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:#8A5A2B}
 .cta{display:block;width:100%;margin:26px 0 8px;min-height:54px;font-weight:700;font-size:18px;background:#8A5A2B;border-color:#8A5A2B;color:#fff}
-.cta:disabled{opacity:.55;cursor:default}
+.cta:disabled{background:#D9CFC0;border-color:#A99C88;color:#4F483E;opacity:1;cursor:default}
 .wide{width:100%;margin:8px 0 4px}
 .m{color:#A3271B;font-weight:600;min-height:1.6em}
 .a{display:block;text-align:center;text-decoration:none;font-weight:600;margin:8px 0 4px}
@@ -32,7 +32,7 @@ button,.a{font:inherit;min-height:48px;padding:10px 16px;border-radius:10px;bord
 .ev{border:1px solid #E6DCCB;border-radius:14px;background:#FFFDF9;padding:2px 16px 12px;margin:16px 0;scroll-margin-top:96px}
 .ev-h{display:flex;justify-content:space-between;align-items:center;margin:12px 0 0}
 .badge{display:inline-block;background:#F1E8DB;color:#8A5A2B;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
-.linkbtn{background:none;border:none;color:#635D54;text-decoration:underline;min-height:40px;padding:6px 8px;font-size:14px}
+.linkbtn{background:none;border:none;color:#635D54;text-decoration:underline;min-height:44px;padding:8px 10px;font-size:14px}
 .load{text-align:center;padding:56px 0 20px}
 .spin{width:46px;height:46px;margin:0 auto 18px;border-radius:50%;border:5px solid #E6DCCB;border-top-color:#8A5A2B;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -61,6 +61,23 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 .prod p:last-child{margin-bottom:0}
 .foot a{color:#635D54}
 .lock{text-align:center;padding:22px 0 8px}
+.ck.hl{outline:3px solid #A3271B;outline-offset:4px;border-radius:8px;background:#FDEDE9}
+.money{display:flex;align-items:stretch}
+.money input{flex:1;min-width:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.money .won{display:flex;align-items:center;padding:0 14px;border:1px solid #A99C88;border-left:0;border-radius:0 10px 10px 0;background:#F1E8DB;font-weight:700}
+.q[hidden]{display:none}
+.peekRow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+details.peek{flex:1 1 140px;margin:0;border:1px solid #A99C88;border-radius:10px;background:#fff;padding:0 12px}
+details.peek[open]{flex-basis:100%;order:9;padding-bottom:6px}
+details.peek summary{min-height:44px;padding:10px 0;font-weight:600;font-size:15px;cursor:pointer;color:#1C1A17;list-style:none}
+details.peek summary::-webkit-details-marker{display:none}
+details.peek summary::after{content:'▾';float:right;color:#635D54}
+details.peek[open] summary::after{content:'▴'}
+details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
+.essay{scroll-margin-top:96px}
+.readHint{margin:0 0 10px}
+.footMore{margin-top:12px;border-top:0;padding-top:0}
+.footMore summary{color:#635D54;font-size:14px}
 </style></head><body>
 <header class="top" id="top"><div class="in">
 <div class="bar" aria-hidden="true"><i id="progFill"></i></div>
@@ -94,13 +111,13 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   const KINDS = ['직장을 옮기거나 그만둔 일', '새 일을 시작한 일', '배우거나 자격을 딴 일', '큰돈을 쓰거나 빌린 일', '이사', '가족의 일', '하려다 그만둔 일', '그 밖의 일'];
   const RETROS = ['잘한 일', '아쉬운 일', '잘 모르겠다'];
   const WHAT_HINT = '예: 3년 다닌 회사를 그만두고 작은 가게를 열었다';
-  const ENDING_HINT = '예: 2022년 이직했는데 업무가 맞아 만족하며 다니고 있음 / 2018년 원룸 이사, 짐을 정리하고 마침 (아직 진행 중이면 지금까지 된 만큼만)';
+  const ENDING_HINT = '예: 2년쯤 하다가 정리했다';
 
   const SCREENS = {
     step1: { idx: 0, label: '1단계 · 나의 경험' },
-    loading: { idx: 1, label: '글 생성 중 · 두 편을 쓰고 있어요' },
+    loading: { idx: 1, label: '글 생성 중 · 두 편을 쓰고 있습니다' },
     step2: { idx: 2, label: '2단계 · 글 두 편 비교' },
-    step3: { idx: 3, label: '3단계 · 가격과 절기 이야기' },
+    step3: { idx: 3, label: '3단계 · 절기 이야기와 마지막 질문' },
     done: { idx: 4, label: '완료 · 고맙습니다' },
     day7: { idx: 4, label: '7일 뒤 질문' }
   };
@@ -111,12 +128,14 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     return {
       v: 1,
       screen: 'step1',
-      d: { adult: false, ok: false, nick: '', due: '', paid: '', decision: '', fear: '', ev: [] },
+      d: { adult: false, ok: false, due: '', paid: '', decision: '', fear: '', ev: [] },
       session: null,
       reveal: { status: '', side: '', story: '', season_status: '' },
       cmp: { na: '', nb: '', da: '', db: '', xa: '', xb: '', h: '', why: '', keep: '', won: '', term: '', span: '' },
       cmp2: { season: '', swhy: '', buy: '', bwhy: '' },
       day7: { mem: '', which: '', did: '', buy7: '' },
+      read: { a: false, b: false },
+      timeout: false,
       flags: { cmp: false, cmp2: false, day7: false },
       day7ServerLock: '',
       completedAt: null,
@@ -139,6 +158,8 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       base.cmp = Object.assign(base.cmp, o.cmp || {});
       base.cmp2 = Object.assign(base.cmp2, o.cmp2 || {});
       base.day7 = Object.assign(base.day7, o.day7 || {});
+      base.read = Object.assign(base.read, o.read || {});
+      base.timeout = !!o.timeout;
       base.flags = Object.assign(base.flags, o.flags || {});
       base.day7ServerLock = o.day7ServerLock || '';
       base.completedAt = o.completedAt || null;
@@ -169,7 +190,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   }
 
   /* 선택 칩 (하나만 눌림, 다시 누르면 해제) */
-  function chipGroup(options, getVal, setVal, labelledby) {
+  function chipGroup(options, getVal, setVal, labelledby, onChange) {
     const wrap = el('div', 'c');
     wrap.setAttribute('role', 'group');
     if (labelledby) wrap.setAttribute('aria-labelledby', labelledby);
@@ -184,6 +205,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       b.onclick = function () {
         setVal(getVal() === label ? '' : label);
         sync();
+        if (typeof onChange === 'function') onChange();
       };
       btns.push(b);
       wrap.appendChild(b);
@@ -205,13 +227,31 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     input.value = getVal() || '';
     if (opts.placeholder) input.placeholder = opts.placeholder;
     if (opts.inputmode) input.inputMode = opts.inputmode;
+    if (opts.numeric) {
+      input.inputMode = 'numeric';
+      input.setAttribute('pattern', '[0-9]*');
+      input.setAttribute('autocomplete', 'off');
+    }
     const chipBtns = [];
     function syncChips() {
       const v = getVal();
       chipBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(v === b.textContent)); });
     }
-    input.oninput = function () { setVal(input.value); save(); syncChips(); if (typeof opts.onChange === 'function') opts.onChange(); };
-    q.appendChild(input);
+    input.oninput = function () {
+      if (opts.numeric) {
+        const cleaned = input.value.replace(/[^0-9]/g, '');
+        if (cleaned !== input.value) input.value = cleaned;
+      }
+      setVal(input.value); save(); syncChips(); if (typeof opts.onChange === 'function') opts.onChange();
+    };
+    if (opts.unit) {
+      const wrap = el('div', 'money');
+      wrap.appendChild(input);
+      wrap.appendChild(el('span', 'won', opts.unit));
+      q.appendChild(wrap);
+    } else {
+      q.appendChild(input);
+    }
     if (opts.chips && opts.chips.length) {
       const c = el('div', 'c'); c.setAttribute('role', 'group');
       opts.chips.forEach(function (t) {
@@ -227,9 +267,11 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     return q;
   }
 
-  function checkField(labelText, getVal, setVal) {
+  function checkField(labelText, getVal, setVal, id) {
     const l = el('label', 'ck');
+    if (id) l.id = id;
     const n = el('input'); n.type = 'checkbox'; n.checked = !!getVal();
+    if (id) n.id = id + '_in';
     n.onchange = function () { setVal(n.checked); save(); };
     l.appendChild(n); l.appendChild(el('span', '', labelText));
     return l;
@@ -256,8 +298,15 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     if (e) e.textContent = msg;
     const t = targetId ? $(targetId) : e;
     if (t) {
-      try { t.scrollIntoView({ block: 'center' }); } catch (err) { try { t.scrollIntoView(); } catch (e2) {} }
-      if (targetId && t.focus) { try { t.focus({ preventScroll: true }); } catch (e3) {} }
+      try { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { try { t.scrollIntoView(); } catch (e2) {} }
+      if (targetId) {
+        const focusEl = (t.classList && t.classList.contains('ck') && t.querySelector('input')) ? t.querySelector('input') : t;
+        if (focusEl && focusEl.focus) { try { focusEl.focus({ preventScroll: true }); } catch (e3) {} }
+        if (t.classList && t.classList.contains('ck')) {
+          t.classList.add('hl');
+          setTimeout(function () { t.classList.remove('hl'); }, 1800);
+        }
+      }
     }
   }
 
@@ -272,7 +321,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       const node = $('elapsed');
       if (!node) return;
       const sec = Math.floor((Date.now() - start) / 1000);
-      node.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2) + ' 지났어요';
+      node.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2) + ' 지났습니다';
     }, 1000);
   }
 
@@ -280,47 +329,61 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 
   const ERR_TEXT = {
     400: '입력한 내용을 다시 확인해 주세요.',
-    403: '지금 주소에서는 제출할 수 없어요.',
-    404: '서버 주소가 아직 연결되지 않았어요.',
-    413: '내용이 너무 길어요. 조금 줄여서 다시 시도해 주세요.',
+    403: '지금 주소에서는 제출할 수 없습니다.',
+    404: '서버 주소가 아직 연결되지 않았습니다.',
+    413: '내용이 너무 깁니다. 조금 줄여서 다시 시도해 주세요.',
     429: '잠시 뒤에 다시 시도해 주세요.',
-    500: '서버 설정이 아직 끝나지 않았어요.',
-    502: 'AI가 글을 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.',
-    503: '지금 이용이 많아요. 1~2분 뒤 다시 시도해 주세요.',
-    504: '시간이 너무 오래 걸려요. 잠시 뒤 다시 시도해 주세요.'
+    500: '서버 설정이 아직 끝나지 않았습니다.',
+    502: 'AI가 글을 쓰지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+    503: '지금 이용이 많습니다. 1~2분 뒤 다시 시도해 주세요.',
+    504: '시간이 너무 오래 걸립니다. 잠시 뒤 다시 시도해 주세요.'
   };
 
+  const API_TIMEOUT_MS = 60000;
+  const TIMEOUT_MSG = '응답이 늦어지고 있습니다. 다시 시도해 주세요.';
+
   async function apiPost(path, body) {
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    let timer = null;
+    if (ctrl) timer = setTimeout(function () { ctrl.abort(); }, API_TIMEOUT_MS);
     let res;
     try {
       res = await fetch(API_BASE + path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        signal: ctrl ? ctrl.signal : undefined
       });
     } catch (e) {
+      if (timer) clearTimeout(timer);
+      if ((e && e.name === 'AbortError') || (ctrl && ctrl.signal && ctrl.signal.aborted)) {
+        const te = new Error(TIMEOUT_MSG);
+        te.code = 'timeout';
+        throw te;
+      }
       throw new Error('인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
     }
+    if (timer) clearTimeout(timer);
     let data = null;
     try { data = await res.json(); } catch (e) {}
     if (!res.ok) {
       if (data && data.error === 'sheet_write_failed') {
-        throw new Error('제출한 답이 서버 저장소에 기록되지 않았어요. 잠시 뒤 다시 시도해 주세요.');
+        throw new Error('제출한 답이 서버 저장소에 기록되지 않았습니다. 잠시 뒤 다시 시도해 주세요.');
       }
       if (data && data.error === 'day7_locked') {
-        const e = new Error('아직 7일이 지나지 않았어요.');
+        const e = new Error('아직 7일이 지나지 않았습니다.');
         e.code = 'day7_locked';
         e.unlockAt = data.unlock_at || '';
         throw e;
       }
-      throw new Error(ERR_TEXT[res.status] || '알 수 없는 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.');
+      throw new Error(ERR_TEXT[res.status] || '알 수 없는 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.');
     }
     if ((path === '/api/submit' || path === '/api/reveal') && (!data || data.ok !== true)) {
-      throw new Error('서버 응답을 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      throw new Error('서버 응답을 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
     }
     // 제출 응답은 시트 저장까지 "ok" 로 확인된 경우에만 성공으로 본다.
     if (path === '/api/submit' && data.sheet !== 'ok') {
-      throw new Error('제출한 답이 저장되었는지 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      throw new Error('제출한 답이 저장되었는지 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
     }
     return data;
   }
@@ -346,7 +409,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   const DEMO_SEASON_TEXT = [
     '지나온 일을 24절기라는 계절의 흐름에 견주어 보면, 2018년 원룸 이사의 시기는 겨울의 끝자락에 닿아 있었습니다. 겨울은 움츠러드는 시간이 아니라 다음에 올 봄을 위해 자리를 고르는 시간이었습니다.',
     '2021년 야간 대학원 등록은 봄의 시작인 입춘의 자리에 놓입니다. 씨앗을 땅에 묻고 한 학기를 먼저 배우며 기다린 시기였습니다. 2023년 스터디 운영은 곡우에서 입하로 넘어가는 자리처럼, 배운 것을 조금씩 밖으로 내보내며 싹을 틔운 시간입니다.',
-    '지금의 절기 하지에서 이번 결정을 바라보면, 낮이 가장 긴 만큼 무엇을 키우고 무엇을 덜어 낼지 스스로 물어 볼 때입니다. 지금 앞둔 결정에서, 한 계절을 더 기다려도 되는 것은 무엇인가요?'
+    '지금 계절의 흐름에서 이번 결정을 바라보면, 낮이 가장 긴 만큼 무엇을 키우고 무엇을 덜어 낼지 스스로 물어 볼 때입니다. 지금 앞둔 결정에서, 한 계절을 더 기다려도 되는 것은 무엇인가요?'
   ].join('\n\n');
 
   async function demoGenerate(body) {
@@ -397,9 +460,9 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     card.id = 'ev-' + idx;
     card.setAttribute('data-ev-card', String(idx));
     const h = el('div', 'ev-h');
-    h.appendChild(el('span', 'badge', '[지나온 일 ' + (idx + 1) + ']'));
+    h.appendChild(el('span', 'badge', '[지나온 일 ' + (idx + 1) + ']' + (removable ? ' (선택)' : '')));
     if (removable) {
-      const rm = el('button', 'linkbtn', '지우기');
+      const rm = el('button', 'linkbtn rmbtn', '지우기');
       rm.type = 'button';
       rm.onclick = function () { state.d.ev.splice(idx, 1); save(); render({ keepScroll: true }); };
       h.appendChild(rm);
@@ -439,7 +502,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     card.appendChild(textField('f_i' + idx, '정하기 전에 직접 알아보거나 미리 해 본 것이 있나요?',
       function () { return state.d.ev[idx].prep; },
       function (v) { state.d.ev[idx].prep = v; },
-      { placeholder: '예: 해 본 사람을 만남, 한 달 먼저 해 봄', chips: ['없음'] }));
+      { placeholder: '예: 해 본 사람을 만나 봄', chips: ['없음'] }));
 
     const qr = el('div', 'q');
     const lr = el('div', 'l', '지금 돌아보면?');
@@ -463,25 +526,29 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     if (!go) return;
     const n = usableEvents().length;
     go.disabled = n < MIN_EVENTS;
-    if (hint) hint.textContent = n < MIN_EVENTS ? ('지나온 일을 최소 ' + MIN_EVENTS + '개 이상(3개 권장) 적으면 제출할 수 있어요. 지금 ' + n + '개.') : '';
+    if (hint) {
+      if (n < MIN_EVENTS) hint.textContent = '지나온 일을 최소 ' + MIN_EVENTS + '개 이상(3개 권장) 적으면 제출할 수 있습니다. 지금 ' + n + '개 적으셨습니다.';
+      else if (n === MIN_EVENTS) hint.textContent = '지금 ' + n + '개 적으셨습니다. 3개를 적어 주시면 더 잘 견주어 볼 수 있습니다.';
+      else hint.textContent = '지금 ' + n + '개 적으셨습니다.';
+    }
   }
 
   function renderStep1() {
     const m = $('m'); m.textContent = '';
-    if (!state.d.ev.length) state.d.ev.push(blankEvent());
+    while (state.d.ev.length < MIN_EVENTS) state.d.ev.push(blankEvent());
 
     const h1 = el('h1', '', '나의 경험을 적어 주세요');
     m.appendChild(h1);
     m.appendChild(el('p', 's', '일과 관련된 큰 결정을 앞둔 분께 부탁드립니다. 지나온 일을 최소 2개 이상(3개 권장) 적어 주시면, 그것을 읽고 쓴 글 두 편을 드립니다. 무료이고 15분쯤 걸립니다. 만 19세 이상만 부탁드립니다.'));
-    m.appendChild(el('p', 's', '적는 동안의 임시 답은 이 기기에만 저장되며, [제출하기]를 누르면 글 생성·비교 기록을 위해 서버(Cloudflare Worker · Google Sheets)로 전송됩니다. 중간에 나갔다가 다시 열면 이어서 적을 수 있습니다.'));
+    m.appendChild(el('p', 's', '적는 동안의 임시 답은 이 기기에만 저장되며, "제출하고 두 편 글 받기" 버튼을 누르면 글 생성·비교 기록을 위해 서버(Cloudflare Worker · Google Sheets)로 전송됩니다. 중간에 나갔다가 다시 열면 이어서 적을 수 있습니다.'));
 
     const box = el('div', 'box');
     const ul = el('ul');
     [
-      '적어 주신 내용으로 짧은 글 두 편을 만들어 드리고, 어느 쪽이 나았는지 여쭙니다. 이 시험과 질문지를 고치는 데만 쓰며, 공개하거나 광고에 쓰지 않습니다.',
-      '글은 미국 회사 Anthropic의 AI 서비스 Claude로 씁니다. 별명·연락처 항목은 서버에서 제외하고 보내지만, 본문 안에 직접 적으신 이름·회사명은 자동 삭제가 어렵습니다. \'선배\', \'전 회사\'처럼 가명으로 적어 주세요. AI 사용에 동의하지 않으시면 참여하실 수 없습니다.',
+      '적어 주신 내용으로 짧은 글 두 편을 만들어 드리고, 어느 글이 더 도움이 되었는지 여쭙니다. 이 시험과 질문지를 고치는 데만 쓰며, 공개하거나 광고에 쓰지 않습니다.',
+      '글은 미국 회사 Anthropic의 AI 서비스 Claude로 씁니다. 연락처 항목은 받지 않지만, 본문 안에 직접 적으신 이름·회사명은 자동 삭제가 어렵습니다. \'선배\', \'전 회사\'처럼 가명으로 적어 주세요. AI 사용에 동의하지 않으시면 참여하실 수 없습니다.',
       '글을 드린 날부터 30일 안에 저희가 가진 답과 보내 드린 글, AI 대화를 지웁니다. 그 전이라도 말씀하시면 바로 지웁니다. AI 회사의 서버에는 지운 뒤에도 보통 30일까지 더 남을 수 있고, 법이나 안전 규정 때문에 더 오래 남는 예외가 있습니다.',
-      '적어 주신 답과 글 두 편은 별명을 빼고 Google Sheets에 저장하며, 30일 안에 지웁니다. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남깁니다.',
+      '적어 주신 답과 글 두 편은 누가 썼는지 알 수 있는 정보 없이 Google Sheets에 저장하며, 30일 안에 지웁니다. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남깁니다.',
       '글을 읽으신 뒤 두 번에 나눠 10분쯤, 7일 뒤에 1분쯤 질문을 드립니다. 7일 뒤에는 연락처를 받지 않아 알림이 가지 않으니 같은 주소를 다시 열어 주셔야 합니다. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 됩니다.',
       '내 이름과 다른 사람의 이름, 회사 이름, 연락처, 병명은 적지 말아 주세요. "선배", "전 회사"처럼 적으시면 됩니다.'
     ].forEach(function (t) { ul.appendChild(el('li', '', t)); });
@@ -489,13 +556,11 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     m.appendChild(box);
 
     const ckTop = el('div'); ckTop.id = 'ck_top';
-    ckTop.appendChild(checkField('만 19세 이상입니다', function () { return state.d.adult; }, function (v) { state.d.adult = v; }));
-    ckTop.appendChild(checkField('위 내용과 AI 사용에 동의합니다', function () { return state.d.ok; }, function (v) { state.d.ok = v; }));
+    ckTop.appendChild(checkField('만 19세 이상입니다', function () { return state.d.adult; }, function (v) { state.d.adult = v; }, 'ck_adult'));
+    ckTop.appendChild(checkField('위 내용과 AI 사용에 동의합니다', function () { return state.d.ok; }, function (v) { state.d.ok = v; }, 'ck_ok'));
     m.appendChild(ckTop);
 
     m.appendChild(el('h2', '', '먼저 몇 가지만 여쭙니다'));
-    m.appendChild(textField('f_nick', '별명 (선택 · 이 기기에만 저장되고 서버로 보내지 않습니다)',
-      function () { return state.d.nick; }, function (v) { state.d.nick = v; }, {}));
     m.appendChild(textField('f_due', '지금 앞둔 결정은 언제까지 정하셔야 하나요?',
       function () { return state.d.due; }, function (v) { state.d.due = v; }, { placeholder: '결정 기한', chips: ['없음'] }));
     m.appendChild(textField('f_paid', '이 고민 때문에 이미 돈이나 시간을 쓰신 적이 있나요? 어디에, 얼마쯤인가요?',
@@ -514,10 +579,10 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     m.appendChild(el('p', 's', '앞의 고민과 관계없어도 됩니다. 잘한 일을 고르실 필요도 없습니다. 최소 2개 이상(3개 권장) 적어 주세요. 세 가지를 적어 주시면 되풀이된 것이 있는지 더 잘 견주어 볼 수 있습니다. 짧게 적으셔도 됩니다.'));
 
     for (let i = 0; i < state.d.ev.length; i++) {
-      m.appendChild(eventCard(i, i > 0));
+      m.appendChild(eventCard(i, i >= MIN_EVENTS));
     }
     if (state.d.ev.length < 5) {
-      const addBtn = el('button', 'wide', '＋ 하나 더 적기 (선택) — 지금 ' + state.d.ev.length + '가지');
+      const addBtn = el('button', 'wide', '＋ 하나 더 적기 (선택)');
       addBtn.type = 'button';
       addBtn.id = 'addEv';
       addBtn.onclick = function () {
@@ -553,7 +618,6 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 
   function demoFillStep1() {
     state.d.adult = true; state.d.ok = true;
-    state.d.nick = '연습';
     state.d.due = '올해 말';
     state.d.paid = '책 한 권과 상담 1회, 10만 원쯤';
     state.d.decision = '다니던 회사를 그만두고 새로 제안받은 일을 시작할지 고민하고 있습니다.';
@@ -567,8 +631,11 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   }
 
   function validateStep1() {
-    if (!state.d.adult || !state.d.ok) {
-      return { msg: '위 칸을 눌러 확인해 주셔야 다음으로 갈 수 있습니다.', id: null };
+    if (!state.d.adult) {
+      return { msg: '만 19세 이상입니다에 체크해 주셔야 제출할 수 있습니다.', id: 'ck_adult' };
+    }
+    if (!state.d.ok) {
+      return { msg: '위 내용과 AI 사용에 동의해 주셔야 제출할 수 있습니다.', id: 'ck_ok' };
     }
     if (!String(state.d.decision || '').trim()) {
       return { msg: '어떤 결정을 앞두고 계신지 적어 주세요.', id: 'f_decision' };
@@ -587,7 +654,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     const events = state.d.ev.filter(hasEvent).slice(0, 5).map(function (e) {
       return { kind: e.kind || '', what: e.what || '', ending: e.ending || '', when: e.when || '', consulted: e.consulted || '', prep: e.prep || '', retro: e.retro || '' };
     });
-    // 별명(nick)은 이 기기에만 두고 서버로 보내지 않는다.
+    // 별명·연락처는 화면에서도 받지 않고 서버로도 보내지 않는다.
     return {
       adult: state.d.adult === true,
       consent: state.d.ok === true,
@@ -607,13 +674,13 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   }
 
   async function startGenerate() {
-    state.screen = 'loading'; save(); render();
+    state.screen = 'loading'; state.timeout = false; save(); render();
     startElapsed();
     try {
       const body = step1ApiBody();
       const res = DEMO ? await demoGenerate(body) : await apiPost('/api/generate', body);
       if (!res || !res.a_text || !res.b_text || !res.blind_token || !res.session_id) {
-        throw new Error('두 편의 글을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        throw new Error('두 편의 글을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
       }
       state.session = {
         session_id: res.session_id,
@@ -624,12 +691,18 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
         generated_at: Date.now()
       };
       state.reveal = { status: '', side: '', story: '', season_status: '' };
+      state.read = { a: false, b: false };
+      state.timeout = false;
       state.screen = 'step2';
       save(); stopElapsed(); render();
     } catch (e) {
       stopElapsed();
-      state.screen = 'step1'; save(); render();
-      showErr((e && e.message ? e.message : '글을 만드는 중에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.') + ' 적어 주신 내용은 그대로 남아 있습니다.');
+      if (e && e.code === 'timeout') {
+        state.screen = 'loading'; state.timeout = true; save(); render();
+        return;
+      }
+      state.screen = 'step1'; state.timeout = false; save(); render();
+      showErr((e && e.message ? e.message : '글을 만드는 중에 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.') + ' 적어 주신 내용은 그대로 남아 있습니다.');
     }
   }
 
@@ -637,13 +710,24 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 
   function renderLoading() {
     const m = $('m'); m.textContent = '';
+    if (state.timeout) {
+      const wrap = el('div', 'load'); wrap.id = 'timeoutBox';
+      wrap.appendChild(el('h1', '', TIMEOUT_MSG));
+      wrap.appendChild(el('p', 's', '적어 주신 내용은 그대로 남아 있습니다.'));
+      const retry = el('button', 'cta', '다시 시도');
+      retry.type = 'button'; retry.id = 'retryGo';
+      retry.onclick = function () { state.timeout = false; save(); startGenerate(); };
+      wrap.appendChild(retry);
+      m.appendChild(wrap);
+      return;
+    }
     const wrap = el('div', 'load');
     wrap.appendChild(el('div', 'spin'));
-    const h1 = el('h1', '', '두 편의 글을 쓰고 있어요');
+    const h1 = el('h1', '', '두 편의 글을 쓰고 있습니다');
     wrap.appendChild(h1);
-    wrap.appendChild(el('p', '', '15~25초 정도 걸려요. 창을 닫지 말고 잠시만 기다려 주세요!'));
-    wrap.appendChild(el('p', 's', '같은 답을 놓고 서로 다른 방법으로 글 두 편을 만들고 있어요.'));
-    const t = el('p', 'elapsed', '0:00 지났어요'); t.id = 'elapsed';
+    wrap.appendChild(el('p', '', '15~25초 정도 걸립니다. 창을 닫지 말고 잠시만 기다려 주세요.'));
+    wrap.appendChild(el('p', 's', '같은 답을 놓고 서로 다른 방법으로 글 두 편을 만들고 있습니다.'));
+    const t = el('p', 'elapsed', '0:00 지났습니다'); t.id = 'elapsed';
     wrap.appendChild(t);
     m.appendChild(wrap);
   }
@@ -662,8 +746,17 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     const names = ['가', '나'];
     const texts = [sess.a_text, sess.b_text];
     const panels = [];
+    function refreshReadGate() {
+      const g = $('go'); if (!g) return;
+      const ok = !!(state.read.a && state.read.b);
+      g.disabled = !ok;
+      const h = $('readHint');
+      if (h) h.textContent = ok ? '' : '두 글을 모두 열어 읽으시면 제출할 수 있습니다.';
+    }
     function selectTab(name) {
       uiTab = name;
+      if (name === '가') state.read.a = true; else state.read.b = true;
+      save();
       names.forEach(function (n, i) {
         const btn = tabs.children[i];
         const pan = panels[i];
@@ -672,6 +765,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
         btn.tabIndex = on ? 0 : -1;
         if (on) pan.removeAttribute('hidden'); else pan.setAttribute('hidden', '');
       });
+      refreshReadGate();
     }
     names.forEach(function (n, i) {
       const btn = el('button', '', '"' + n + '" 글');
@@ -683,44 +777,83 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     });
     m.appendChild(tabs);
 
-    const essays = el('div', 'essays');
+    const essays = el('div', 'essays'); essays.id = 'essays';
     names.forEach(function (n, i) {
       const sec = el('article', 'essay');
       sec.id = 'essay_' + (i === 0 ? 'a' : 'b');
       sec.setAttribute('role', 'tabpanel');
       sec.setAttribute('aria-label', '"' + n + '" 글');
       sec.appendChild(artNode(texts[i]));
+      const other = i === 0 ? '나' : '가';
+      const nb = el('button', 'wide nextEssay', other + ' 글 읽기');
+      nb.type = 'button'; nb.id = i === 0 ? 'readB' : 'readA';
+      nb.onclick = function () {
+        selectTab(other);
+        const es = $('essays');
+        if (es) { try { es.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { es.scrollIntoView(); } catch (e2) {} } }
+      };
+      sec.appendChild(nb);
       panels.push(sec);
       essays.appendChild(sec);
     });
     m.appendChild(essays);
     selectTab(uiTab === '나' ? '나' : '가');
 
-    m.appendChild(el('p', 's', '두 편을 다 읽으셨으면 아래 질문에 답해 주세요. 글이 다시 필요하면 위의 "가"·"나" 탭으로 돌아가면 됩니다.'));
+    m.appendChild(el('p', 's', '두 편을 다 읽으셨으면 아래 질문에 답해 주세요. 글이 다시 필요하면 위의 "가"·"나" 탭이나 질문 사이의 "가 글 다시 보기"·"나 글 다시 보기"를 눌러 펼쳐 보실 수 있습니다.'));
+
+    function peekRow() {
+      const row = el('div', 'peekRow');
+      [['가', texts[0]], ['나', texts[1]]].forEach(function (pair) {
+        const det = el('details', 'peek');
+        det.appendChild(el('summary', '', pair[0] + ' 글 다시 보기'));
+        det.appendChild(artNode(pair[1]));
+        row.appendChild(det);
+      });
+      return row;
+    }
 
     const C = state.cmp;
 
+    m.appendChild(peekRow());
     m.appendChild(el('h2', '', '새로 알게 된 것이 있었나요?'));
     m.appendChild(el('p', 's', '없으면 "없음"을 눌러 주세요.'));
     m.appendChild(textField('f_na', '"가" 글', function () { return C.na; }, function (v) { C.na = v; }, { multiline: true, chips: ['없음'] }));
     m.appendChild(textField('f_nb', '"나" 글', function () { return C.nb; }, function (v) { C.nb = v; }, { multiline: true, chips: ['없음'] }));
 
+    m.appendChild(peekRow());
     m.appendChild(el('h2', '', '읽고 나서 새로 확인하거나 해 보고 싶은 것이 생겼나요?'));
     m.appendChild(el('p', 's', '없으면 "없음"을 눌러 주세요.'));
     m.appendChild(textField('f_da', '"가" 글', function () { return C.da; }, function (v) { C.da = v; }, { multiline: true, chips: ['없음'] }));
     m.appendChild(textField('f_db', '"나" 글', function () { return C.db; }, function (v) { C.db = v; }, { multiline: true, chips: ['없음'] }));
 
+    m.appendChild(peekRow());
     m.appendChild(el('h2', '', '사실과 다르거나, 억지스럽거나, 누구에게나 맞는 말 같은 곳이 있었나요?'));
     m.appendChild(el('p', 's', '없으면 "없음"을 눌러 주세요.'));
     m.appendChild(textField('f_xa', '"가" 글', function () { return C.xa; }, function (v) { C.xa = v; }, { multiline: true, chips: ['없음'] }));
     m.appendChild(textField('f_xb', '"나" 글', function () { return C.xb; }, function (v) { C.xb = v; }, { multiline: true, chips: ['없음'] }));
 
-    m.appendChild(el('h2', '', '어느 쪽이 나았나요?'));
+    m.appendChild(peekRow());
+    m.appendChild(el('h2', '', '어느 글이 더 도움이 되었나요?'));
+
+    let wonQ = null;
+    function hideWonForCmp() {
+      return C.keep === '둘 다 필요 없음' || C.h === '두 글 모두 도움이 되지 않았다' || C.h === '답변하지 않겠다';
+    }
+    function syncWon() {
+      const none = hideWonForCmp();
+      if (none) {
+        C.won = '';
+        if (wonQ) { const inp = wonQ.querySelector('input'); if (inp) inp.value = ''; }
+        save();
+      }
+      if (wonQ) wonQ.hidden = none;
+    }
 
     const qh = el('div', 'q');
-    const lh = el('div', 'l', '이번 결정을 생각하는 데 더 도움이 된 쪽은?'); lh.id = 'l_h';
+    const lh = el('div', 'l', '이번 결정을 생각하는 데 더 도움이 된 글은?'); lh.id = 'l_h';
     qh.appendChild(lh);
-    qh.appendChild(chipGroup(['가', '나', '비슷함'], function () { return C.h; }, function (v) { C.h = v; save(); }, 'l_h'));
+    qh.appendChild(chipGroup(['가 글이 더 도움이 되었다', '나 글이 더 도움이 되었다', '두 글 모두 비슷하게 도움이 되었다', '두 글 모두 도움이 되지 않았다', '판단하기 어렵다', '답변하지 않겠다'],
+      function () { return C.h; }, function (v) { C.h = v; save(); }, 'l_h', syncWon));
     m.appendChild(qh);
 
     m.appendChild(textField('f_why', '왜 그런가요?', function () { return C.why; }, function (v) { C.why = v; }, { multiline: true }));
@@ -728,19 +861,20 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     const qk = el('div', 'q');
     const lk = el('div', 'l', '하나만 남겨 둔다면?'); lk.id = 'l_keep';
     qk.appendChild(lk);
-    qk.appendChild(chipGroup(['가', '나', '둘 다 필요 없음'], function () { return C.keep; }, function (v) { C.keep = v; save(); }, 'l_keep'));
+    qk.appendChild(chipGroup(['가', '나', '둘 다 필요 없음'], function () { return C.keep; }, function (v) { C.keep = v; save(); }, 'l_keep', syncWon));
     m.appendChild(qk);
 
-    m.appendChild(textField('f_won', '그 글을 내 돈으로 산다면 얼마까지 내시겠어요? (0원도 괜찮습니다)', function () { return C.won; }, function (v) { C.won = v; }, { inputmode: 'numeric' }));
+    wonQ = textField('f_won', '그 글을 내 돈으로 산다면 얼마까지 내시겠어요? (0원도 괜찮습니다)', function () { return C.won; }, function (v) { C.won = v; }, { numeric: true, unit: '원' });
+    wonQ.id = 'qWon';
+    m.appendChild(wonQ);
+    syncWon();
 
+    m.appendChild(peekRow());
     m.appendChild(el('h2', '', '마지막으로, 지금 내 계절을 확인해 주세요'));
-    m.appendChild(el('p', 's', '아래 앱에서 결과를 보신 뒤, 화면에 나온 절기 이름과 기간만 적어 주세요. 짧은 계절 이야기를 써서 보내 드립니다.'));
-    m.appendChild(el('p', 's', '생년월일은 적지 않으셔도 됩니다. 원하지 않으시면 비워 두고 마치셔도 됩니다.'));
-    const appLink = el('a', 'a', '인생사계 앱 열기');
-    appLink.href = APP_URL; appLink.target = '_blank'; appLink.rel = 'noopener';
-    m.appendChild(appLink);
-    m.appendChild(textField('f_term', '절기 이름', function () { return C.term; }, function (v) { C.term = v; }, { placeholder: '예: 입춘' }));
-    m.appendChild(textField('f_span', '기간', function () { return C.span; }, function (v) { C.span = v; }, { placeholder: '화면에 나온 대로' }));
+    m.appendChild(el('p', 's', '인생사계 앱에서 결과를 보셨다면, 화면에 나온 절기 이름과 기간만 적어 주세요. 처음이시거나 원하지 않으시면 두 칸 모두 비워 두고 마치셔도 됩니다.'));
+    m.appendChild(el('p', 's', '생년월일은 적지 않으셔도 됩니다. 절기를 비워 두시면 특정 절기를 정하지 않고 계절의 흐름만으로 정리해 드립니다.'));
+    m.appendChild(textField('f_term', '절기 이름 (선택)', function () { return C.term; }, function (v) { C.term = v; }, { placeholder: '예: 입춘' }));
+    m.appendChild(textField('f_span', '기간 (선택)', function () { return C.span; }, function (v) { C.span = v; }, { placeholder: '화면에 나온 대로' }));
 
     const err = el('p', 'm'); err.id = 'err'; err.setAttribute('role', 'alert');
     m.appendChild(err);
@@ -756,22 +890,25 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     go.type = 'button'; go.id = 'go';
     go.onclick = onSubmitCmp;
     m.appendChild(go);
+    const readHint = el('p', 's readHint', ''); readHint.id = 'readHint';
+    m.appendChild(readHint);
+    refreshReadGate();
 
     appendFooter(m);
   }
 
   function demoFillStep2() {
     state.cmp = {
-      na: '"가" 글은 돈을 내기 전에 겪어 보라는 기준이 기억에 남았어요.',
-      nb: '별로 없었어요.',
-      da: '예산을 작은 단위로 먼저 확인해 보려고요.',
+      na: '"가" 글은 돈을 내기 전에 겪어 보라는 기준이 기억에 남았습니다.',
+      nb: '별로 없었습니다.',
+      da: '예산을 작은 단위로 먼저 확인해 보려고 합니다.',
       db: '없음',
-      xa: '특별히 없었어요.',
-      xb: '2018년 원룸 이사 이야기가 조금 억지스러웠어요.',
-      h: '가', why: '지금 결정에 바로 쓸 수 있는 기준이 있었어요.', keep: '가', won: '5000',
-      term: '하지', span: '2024년 8월 ~ 2027년 2월'
+      xa: '특별히 없었습니다.',
+      xb: '2018년 원룸 이사 이야기가 조금 억지스러웠습니다.',
+      h: '가 글이 더 도움이 되었다', why: '지금 결정에 바로 쓸 수 있는 기준이 있었습니다.', keep: '가', won: '5000',
+      term: '', span: ''
     };
-    if (!state.d.ev.length) state.d.ev.push(blankEvent());
+    while (state.d.ev.length < MIN_EVENTS) state.d.ev.push(blankEvent());
     save(); render({ keepScroll: true });
   }
 
@@ -779,7 +916,6 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     const events = state.d.ev.filter(hasEvent).slice(0, 5).map(function (e) {
       return { kind: e.kind || '', what: e.what || '', ending: e.ending || '', when: e.when || '', consulted: e.consulted || '', prep: e.prep || '', retro: e.retro || '' };
     });
-    // 별명(nick)은 이 기기에만 두고 서버로 보내지 않는다.
     return {
       deadline: state.d.due || '', prior_spend: state.d.paid || '',
       decision: state.d.decision || '', worry: state.d.fear || '', events: events
@@ -790,18 +926,24 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 
   async function onSubmitCmp() {
     if (submitInFlight || state.flags.cmp) return;
+    if (!(state.read.a && state.read.b)) {
+      showErr('두 글을 모두 열어 읽으시면 제출할 수 있습니다.');
+      return;
+    }
     if (!state.cmp.h) {
-      showErr('어느 글이 더 나았는지("가"·"나"·"비슷함") 골라 주세요. 이 답이 가장 중요합니다.', 'l_h');
+      showErr('어느 글이 더 도움이 되었는지 골라 주세요. 이 답이 가장 중요합니다.', 'l_h');
       return;
     }
     const btn = $('go');
-    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있어요…'; }
+    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있습니다…'; }
     clearErr();
     submitInFlight = true;
+    const cmpOut = Object.assign({}, state.cmp);
+    if (hideWonForCmpStatic(cmpOut)) cmpOut.won = 'none';
     const payload = {
       step1: step1Payload(),
       essays: { a: state.session.a_text, b: state.session.b_text },
-      cmp: Object.assign({}, state.cmp)
+      cmp: cmpOut
     };
     try {
       if (DEMO) await demoSubmit('cmp', payload);
@@ -814,16 +956,19 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     } catch (e) {
       submitInFlight = false;
       if (btn) { btn.disabled = false; btn.textContent = '2단계 제출하고 다음 단계로'; }
-      showErr(e && e.message ? e.message : '제출하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      showErr(e && e.message ? e.message : '제출하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
     }
   }
 
-  /* ───────────── 3단계 · 29,900원 · 절기 이야기 ───────────── */
+  function hideWonForCmpStatic(cmp) {
+    return cmp.keep === '둘 다 필요 없음' || cmp.h === '두 글 모두 도움이 되지 않았다' || cmp.h === '답변하지 않겠다';
+  }
 
-  function pad2(n) { return ('0' + n).slice(-2); }
+  /* ───────────── 3단계 · 절기 이야기와 마지막 질문 ───────────── */
+
   function fmtDate(ts) {
     const d = new Date(ts);
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
   }
   function generatedAtMs() {
     if (state.session && state.session.generated_at) return state.session.generated_at;
@@ -847,9 +992,19 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     if (paras.length > 1) pick.push(paras[paras.length - 1]);
     const head = term
       ? ('지금 절기 ' + term + (span ? ' (' + span + ')' : '') + '에 놓고 읽으신 글을 다시 보면, ')
-      : '지금의 계절에 놓고 읽으신 글을 다시 보면, ';
+      : '지금의 계절 흐름에 놓고 읽으신 글을 다시 보면, ';
     const tail = term ? ' 이 절기 흐름에 비추어 이번 결정에서 먼저 확인할 것은 무엇인가요?' : ' 이번 결정에서 먼저 확인할 것은 무엇인가요?';
     return head + pick.join(' ') + tail;
+  }
+
+  /* 본앱 링크는 2단계 비교·저장이 끝난 뒤(3단계·완료 화면)에만 보여 준다. */
+  function appLinkNode() {
+    const p = el('p', '');
+    const a = el('a', 'a', '인생사계 앱 열기');
+    a.id = 'appLink';
+    a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener';
+    p.appendChild(a);
+    return p;
   }
 
   /* 3단계 진입 시 Worker의 blind_token 으로 인생사계 쪽을 확인하고, 그 글의 계절·절기 이야기를 받아 온다. */
@@ -869,7 +1024,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
         essays: { a: state.session.a_text, b: state.session.b_text }
       });
       if (!res || (res.insaeng_side !== '가' && res.insaeng_side !== '나')) {
-        throw new Error('계절 이야기를 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        throw new Error('계절 이야기를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
       }
       state.reveal = {
         status: 'done', side: res.insaeng_side,
@@ -877,7 +1032,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
         season_status: res.season_status || (res.season_story ? 'ok' : 'failed')
       };
     } catch (e) {
-      state.reveal = { status: 'error', side: '', story: '', season_status: '', message: (e && e.message) || '' };
+      state.reveal = { status: 'error', side: '', story: '', season_status: '', message: (e && e.message) || '', timeout: !!(e && e.code === 'timeout') };
     }
     revealInFlight = false;
     save();
@@ -890,15 +1045,16 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     const term = String(state.cmp.term || '').trim();
     const span = String(state.cmp.span || '').trim();
 
-    m.appendChild(el('h1', '', '3단계 · 가격과 절기 이야기'));
+    m.appendChild(el('h1', '', '3단계 · 절기 이야기와 마지막 질문'));
     m.appendChild(el('p', 's', '2단계 답을 보내 주셔서 고맙습니다. 마지막 두 가지만 여쭙겠습니다. 2분쯤 걸립니다.'));
 
     const R = state.reveal || {};
     if (R.status !== 'done') {
       if (R.status === 'error') {
         const eb = el('div', 'box');
-        eb.appendChild(el('p', '', '계절 이야기를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'));
-        const rb = el('button', 'wide', '계절 이야기 다시 불러오기');
+        const isTO = !!R.timeout;
+        eb.appendChild(el('p', '', isTO ? TIMEOUT_MSG : '계절 이야기를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'));
+        const rb = el('button', 'wide', isTO ? '다시 시도' : '계절 이야기 다시 불러오기');
         rb.type = 'button'; rb.id = 'retryReveal';
         rb.onclick = function () { state.reveal = { status: '', side: '', story: '', season_status: '' }; save(); render({ keepScroll: true }); };
         eb.appendChild(rb);
@@ -908,7 +1064,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       }
       const wrap = el('div', 'load');
       wrap.appendChild(el('div', 'spin'));
-      wrap.appendChild(el('p', '', '읽으신 글에서 계절·절기 이야기를 꺼내고 있어요. 10초쯤 걸려요.'));
+      wrap.appendChild(el('p', '', '읽으신 글에서 계절·절기 이야기를 꺼내고 있습니다. 10초쯤 걸립니다.'));
       m.appendChild(wrap);
       ensureReveal(false);
       appendFooter(m);
@@ -916,15 +1072,16 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     }
 
     const side = R.side;
+    const hasTerm = !!(term || span);
     const card = el('div', 'box season'); card.id = 'seasonCard';
-    card.appendChild(el('h2', '', '계절 · 절기 이야기'));
-    if (term || span) {
+    card.appendChild(el('h2', '', hasTerm ? '계절 · 절기 이야기' : '계절 관점 성찰'));
+    if (hasTerm) {
       const line = el('p', '');
       line.appendChild(el('b', '', '지금 절기: '));
       line.appendChild(document.createTextNode((term || '(절기 이름 없음)') + (span ? ' · ' + span : '')));
       card.appendChild(line);
     } else {
-      card.appendChild(el('p', 's', '2단계에서 절기를 적어 주시지 않아, 절기 이름 없이 계절의 흐름만으로 정리했습니다.'));
+      card.appendChild(el('p', 's', '계절의 변화를 하나의 관점으로 삼아 지나온 경험과 현재의 결정을 다시 바라봅니다. (미래 예측이나 성공 보장 아님)'));
     }
     let story = String(R.story || '').trim();
     const usedFallback = !story;
@@ -934,12 +1091,23 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     card.appendChild(storyBox);
     if (usedFallback) card.appendChild(el('p', 's', '(계절 이야기를 새로 쓰지 못해, 읽으신 글에서 요약한 내용을 보여 드립니다.)'));
     m.appendChild(card);
+    m.appendChild(appLinkNode());
 
-    const qs = el('div', 'q');
-    const ls = el('div', 'l', "방금 읽으신 '계절/절기' 관점이 앞의 글에 더해졌을 때, 이번 결정에 더 도움이 될까요?"); ls.id = 'l_season';
-    qs.appendChild(ls);
-    qs.appendChild(chipGroup(['더 좋다', '없어도 된다', '오히려 믿음이 줄었다'], function () { return C2.season; }, function (v) { C2.season = v; save(); }, 'l_season'));
-    m.appendChild(qs);
+    m.appendChild(el('h2', '', '계절 관점은 어떻게 보셨나요?'));
+    m.appendChild(el('p', 's', '두 가지만 여쭙습니다. 고르지 않고 건너뛰어도 괜찮습니다.'));
+
+    const qsa = el('div', 'q');
+    const lsa = el('div', 'l', "A. 방금 읽으신 '계절/절기' 관점이 앞의 글에 더해졌을 때, 이번 결정에 도움이 되었나요?"); lsa.id = 'l_help';
+    qsa.appendChild(lsa);
+    qsa.appendChild(chipGroup(['훨씬 더', '조금 더', '차이 없음', '오히려 덜 도움', '판단 어려움'], function () { return C2.help; }, function (v) { C2.help = v; save(); }, 'l_help'));
+    m.appendChild(qsa);
+
+    const qst = el('div', 'q');
+    const lst = el('div', 'l', 'B. 이 계절 관점을 보고 글에 대한 신뢰도는 어떻게 바뀌었나요?'); lst.id = 'l_trust';
+    qst.appendChild(lst);
+    qst.appendChild(chipGroup(['높아졌다', '변화 없다', '낮아졌다', '판단하기 어렵다'], function () { return C2.trust; }, function (v) { C2.trust = v; save(); }, 'l_trust'));
+    m.appendChild(qst);
+
     m.appendChild(textField('f_swhy', '왜 그런가요?', function () { return C2.swhy; }, function (v) { C2.swhy = v; }, { multiline: true }));
 
     m.appendChild(el('h2', '', '값에 대해 한 가지만 여쭙니다'));
@@ -954,7 +1122,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     const qb = el('div', 'q');
     const lb = el('div', 'l', '지금 앞둔 결정 1건을 다룬 맞춤 7쪽 보고서가 29,900원(1회 결제)이라면?'); lb.id = 'l_buy';
     qb.appendChild(lb);
-    qb.appendChild(chipGroup(['사겠다', '구매 생각 없음'], function () { return C2.buy; }, function (v) { C2.buy = v; save(); }, 'l_buy'));
+    qb.appendChild(chipGroup(['구매할 의향이 있다', '필요하지만 가격을 고민해 보겠다', '현재로서는 구매할 의향이 없다', '보고서 내용을 더 확인한 후 결정하고 싶다'], function () { return C2.buy; }, function (v) { C2.buy = v; save(); }, 'l_buy'));
     m.appendChild(qb);
     m.appendChild(textField('f_bwhy', '왜 그런가요?', function () { return C2.bwhy; }, function (v) { C2.bwhy = v; }, { multiline: true }));
     m.appendChild(el('p', 's', "선택지를 고르지 않고 건너뛰면 '응답하지 않음'으로 기록됩니다."));
@@ -978,19 +1146,20 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   }
 
   function demoFillStep3() {
-    state.cmp2 = { season: '더 좋다', swhy: '지나온 일이 계절처럼 이어진다는 느낌이 들었어요.', buy: '구매 생각 없음', bwhy: '지금은 급하지 않아요.' };
+    state.cmp2 = { help: '조금 더', trust: '변화 없다', swhy: '지나온 일이 계절처럼 이어진다는 느낌이 들었습니다.', buy: '현재로서는 구매할 의향이 없다', bwhy: '지금은 급하지 않습니다.' };
     save(); render({ keepScroll: true });
   }
 
   async function onSubmitCmp2() {
     if (submitInFlight || state.flags.cmp2) return;
     const btn = $('go');
-    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있어요…'; }
+    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있습니다…'; }
     clearErr();
     submitInFlight = true;
     const payload = { cmp2: Object.assign({}, state.cmp2), term: state.cmp.term || '', span: state.cmp.span || '' };
     // 선택지를 고르지 않고 건너뛴 경우에도 'no_answer'(응답하지 않음)를 명시해 결측과 부정을 구분한다.
-    if (!payload.cmp2.season) payload.cmp2.season = 'no_answer';
+    if (!payload.cmp2.help) payload.cmp2.help = 'no_answer';
+    if (!payload.cmp2.trust) payload.cmp2.trust = 'no_answer';
     if (!payload.cmp2.buy) payload.cmp2.buy = 'no_answer';
     // 실제 AI 계절 이야기 vs 대체 요약, 경험 2개 vs 3개+ 를 시트에서 분리 집계할 수 있게 함께 남긴다.
     const rv = state.reveal || {};
@@ -1001,6 +1170,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     payload.season_status = seasonFallback ? 'failed' : 'ok';
     payload.season_fallback = seasonFallback;
     payload.event_count = Number.isFinite(evCount) ? evCount : 0;
+    payload.term_entered = !!(String(state.cmp.term || '').trim() || String(state.cmp.span || '').trim());
     try {
       if (DEMO) await demoSubmit('cmp2', payload);
       else await apiPost('/api/submit', { session_id: state.session.session_id, blind_token: state.session.blind_token, step: 'cmp2', payload: payload });
@@ -1012,7 +1182,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     } catch (e) {
       submitInFlight = false;
       if (btn) { btn.disabled = false; btn.textContent = '최종 제출하기'; }
-      showErr(e && e.message ? e.message : '제출하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      showErr(e && e.message ? e.message : '제출하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
     }
   }
 
@@ -1024,7 +1194,9 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     m.appendChild(el('p', '', '두 편의 글을 읽고 답해 주셔서 진심으로 고맙습니다. 적어 주신 이야기와 글은 이 시험을 고치는 데만 쓰고, 글을 받은 날부터 30일 안에 지웁니다. 그 전이라도 말씀하시면 바로 지웁니다.'));
 
     const box = el('div', 'box');
-    box.appendChild(el('p', '', '7일 뒤에 같은 주소를 다시 열면 1분짜리 질문이 기다리고 있어요. 연락처를 받지 않으므로 별도 알림은 가지 않습니다. 7일 뒤(' + day7OpenDate() + ') 이 주소를 북마크해 두셨다가 다시 열어 주세요.'));
+    if (!state.flags.day7) {
+      box.appendChild(el('p', '', '7일 뒤에 같은 주소를 다시 열면 1분짜리 질문이 기다리고 있습니다. 연락처를 받지 않으므로 별도 알림은 가지 않습니다. 7일 뒤(' + day7OpenDate() + ')에는 카카오톡에 남아 있는 이 주소를 같은 휴대폰에서 다시 열어 주세요.'));
+    }
     const ref = el('p', '', '세션 ID: ');
     const code = el('code', 'sid', (state.session && state.session.session_id) || '');
     code.id = 'sid';
@@ -1034,6 +1206,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     box.appendChild(ref);
     box.appendChild(el('p', 's', '삭제를 원하시면 고객지원 페이지에 생년월일 없이 위 세션 ID만 알려 주세요.'));
     m.appendChild(box);
+    m.appendChild(appLinkNode());
 
     if (state.flags.day7) {
       m.appendChild(el('p', 's', '7일 뒤 질문까지 모두 마치셨습니다. 정말 고맙습니다.'));
@@ -1068,9 +1241,9 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       const lockMs = Math.max(clientLocked ? day7DueAt() : 0, serverLocked ? serverLockMs : 0);
       const lockDate = fmtDate(lockMs);
       const box = el('div', 'box lock'); box.id = 'day7Lock';
-      box.appendChild(el('p', '', '아직 7일이 지나지 않았어요 (열리는 날: ' + lockDate + ')'));
-      box.appendChild(el('p', 's', '글을 받은 날부터 7일이 지나면 이 화면에서 질문에 답하실 수 있어요. 연락처를 받지 않아 알림은 가지 않으니, 이 주소를 북마크해 두셨다가 그날 다시 열어 주세요.'));
-      if (serverLocked) box.appendChild(el('p', 's', '서버 확인 결과 아직 잠겨 있어요. 위 날짜에 다시 열어 주세요.'));
+      box.appendChild(el('p', '', '아직 7일이 지나지 않았습니다 (열리는 날: ' + lockDate + ')'));
+      box.appendChild(el('p', 's', '글을 받은 날부터 7일이 지나면 이 화면에서 질문에 답하실 수 있습니다. 연락처를 받지 않아 알림은 가지 않으니, 카카오톡에 남아 있는 이 주소를 같은 휴대폰에서 그날 다시 열어 주세요.'));
+      if (serverLocked) box.appendChild(el('p', 's', '서버 확인 결과 아직 잠겨 있습니다. 위 날짜에 다시 열어 주세요.'));
       m.appendChild(box);
       const back = el('button', 'wide', '완료 화면으로 돌아가기');
       back.type = 'button'; back.id = 'backDone';
@@ -1099,7 +1272,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     const qb = el('div', 'q');
     const lb = el('div', 'l', '7쪽 맞춤 보고서가 29,900원이라면 지금은?'); lb.id = 'l_buy7';
     qb.appendChild(lb);
-    qb.appendChild(chipGroup(['사겠다', '구매 생각 없음'], function () { return D7.buy7; }, function (v) { D7.buy7 = v; save(); }, 'l_buy7'));
+    qb.appendChild(chipGroup(['구매할 의향이 있다', '필요하지만 가격을 고민해 보겠다', '현재로서는 구매할 의향이 없다', '보고서 내용을 더 확인한 후 결정하고 싶다'], function () { return D7.buy7; }, function (v) { D7.buy7 = v; save(); }, 'l_buy7'));
     m.appendChild(qb);
 
     const err = el('p', 'm'); err.id = 'err'; err.setAttribute('role', 'alert');
@@ -1109,7 +1282,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       const fill = el('button', 'wide', '연습용 답 채우기 (데모)');
       fill.type = 'button'; fill.id = 'demoFill4';
       fill.onclick = function () {
-        state.day7 = { mem: '한 달이라도 먼저 겪어 보라는 말이 생각나요.', which: '가', did: '없음', buy7: '구매 생각 없음' };
+        state.day7 = { mem: '한 달이라도 먼저 겪어 보라는 말이 생각납니다.', which: '가', did: '없음', buy7: '현재로서는 구매할 의향이 없다' };
         save(); render({ keepScroll: true });
       };
       m.appendChild(fill);
@@ -1126,7 +1299,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   async function onSubmitDay7() {
     if (submitInFlight || state.flags.day7) return;
     const btn = $('go');
-    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있어요…'; }
+    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있습니다…'; }
     clearErr();
     submitInFlight = true;
     const payload = { day7: Object.assign({}, state.day7) };
@@ -1145,7 +1318,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
         return;
       }
       if (btn) { btn.disabled = false; btn.textContent = '7일 뒤 답 제출하기'; }
-      showErr(e && e.message ? e.message : '제출하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      showErr(e && e.message ? e.message : '제출하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
     }
   }
 
@@ -1154,7 +1327,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   function copyText(text, btn, label) {
     function done(ok) {
       if (!btn) return;
-      btn.textContent = ok ? '복사했어요' : '복사하지 못했어요 — 길게 눌러 선택해 주세요';
+      btn.textContent = ok ? '복사했습니다' : '복사하지 못했습니다 — 길게 눌러 선택해 주세요';
       setTimeout(function () { if (btn.isConnected) btn.textContent = label; }, 1800);
     }
     function fallback() {
@@ -1210,12 +1383,22 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       resetAll();
     };
     f.appendChild(b);
-    f.appendChild(el('p', 's', '적는 동안의 임시 답은 이 기기에만 저장되며, [제출하기]를 누르면 글 생성·비교 기록을 위해 서버(Cloudflare Worker · Google Sheets)로 전송됩니다.'));
+    const p1 = el('p', 's', '적는 동안의 임시 답은 이 기기에만 저장되며, "제출하고 두 편 글 받기" 버튼을 누르면 글 생성·비교 기록을 위해 서버(Cloudflare Worker · Google Sheets)로 전송됩니다.');
     const note = el('p', 's', '이 버튼은 이 기기에 저장된 임시 답만 지웁니다. 이미 서버에 제출한 시험 데이터 삭제가 필요하면 안내된 연락처/지원 페이지로 요청해 주세요. ');
     const sl = el('a', '', '지원 페이지(데이터 삭제 요청)');
     sl.href = SUPPORT_URL; sl.target = '_blank'; sl.rel = 'noopener';
     note.appendChild(sl);
-    f.appendChild(note);
+    if (state.screen === 'step1') {
+      f.appendChild(p1);
+      f.appendChild(note);
+    } else {
+      const det = el('details', 'more footMore');
+      det.id = 'footSaveInfo';
+      det.appendChild(el('summary', '', '저장과 삭제 안내'));
+      det.appendChild(p1);
+      det.appendChild(note);
+      f.appendChild(det);
+    }
     m.appendChild(f);
   }
 
@@ -1268,7 +1451,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
   /* ───────────── 시작 ───────────── */
 
   if (DEMO) {
-    const banner = el('div', 'demo', '데모 모드 · 실제로 전송되지 않아요 (미리보기)');
+    const banner = el('div', 'demo', '데모 모드 · 실제로 전송되지 않습니다 (미리보기)');
     banner.id = 'demoBanner';
     document.body.insertBefore(banner, document.body.firstChild);
   }
