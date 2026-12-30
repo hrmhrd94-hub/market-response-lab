@@ -954,6 +954,7 @@ details.optmore[open]>summary{border-bottom:1px solid var(--hair2)}
 .dp-choice{margin-top:18px}
 .dp-choice h4{font-size:17.5px;line-height:1.5;font-weight:700}
 .dp-choice-lead{margin-top:4px;font-size:14px;line-height:1.68;color:var(--muted)}
+.dp-once{margin-top:6px;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink)}
 .dp-choice-list{display:grid;gap:8px;margin-top:10px}
 .dp-choice-btn{display:block;width:100%;min-height:64px;padding:12px 14px;border:1px solid var(--muted);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .dp-choice-btn[aria-pressed="true"]{border-color:var(--ink);background:var(--tint);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -7398,6 +7399,7 @@ function deepOfferInner(c, tier){
         '<div id="deepPlanQ">' +
           '<h4 id="deepChoiceQ">셋 중 하나를 실제로 산다면 어느 쪽인가요? (선택)</h4>' +
           '<p class="dp-choice-lead">유료 판매 시작 때 열리는 세 가지 리포트입니다. 가격을 보고 궁금한 리포트 하나를 골라 주세요. 결제나 예약이 아닙니다.</p>' +
+          '<p class="dp-once">1회 결제 · 구독 없음</p>' +
           '<div class="dp-choice-list">' + planBtns + '</div>' +
         '</div>' +
       '</div>' +
@@ -7447,8 +7449,8 @@ function paintDeep(c){
   paintDeepPair(); deepWatch();
 }
 function whHash(s){ var h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
-/* 실제로 화면에 60% 이상, 1초 이상 보였을 때만 본 것으로 센다.
-   화면이 가려지거나(document.hidden) 60% 아래로 내려가면 바로 타이머를 거둔다. */
+/* 실제로 화면에 25% 이상, 1초 이상 보였을 때만 본 것으로 센다.
+   화면이 가려지거나(document.hidden) 25% 아래로 내려가면 바로 타이머를 거둔다. */
 var deepObs = null, deepTm = {}, deepWatched = [];
 function deepClearTimers(){
   for (var s in deepTm){ if (deepTm[s]){ clearTimeout(deepTm[s]); deepTm[s] = null; } }
@@ -7464,10 +7466,10 @@ function deepWatch(){
   deepObs = new IntersectionObserver(function(es){
     es.forEach(function(e){
       var s = (e.target.id === 'deepPrice' || e.target.id === 'deepWant') ? 'price_view' : 'link_view';
-      if (e.isIntersecting && e.intersectionRatio >= 0.6 && !document.hidden) deepStartTimer(s);
+      if (e.isIntersecting && e.intersectionRatio >= 0.25 && !document.hidden) deepStartTimer(s);
       else if (deepTm[s]){ clearTimeout(deepTm[s]); deepTm[s] = null; }
     });
-  }, { threshold:[0, 0.6, 1] });
+  }, { threshold:[0, 0.25, 1] });
   deepWatched = [];
   var a = document.querySelector('#deepBlk .dp-p'), b = document.getElementById('deepPrice') || document.getElementById('deepWant');
   if (a){ deepObs.observe(a); deepWatched.push(a); }
