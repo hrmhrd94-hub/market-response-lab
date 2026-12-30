@@ -569,7 +569,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const n = usableEvents().length;
     go.disabled = n < MIN_EVENTS;
     if (hint) {
-      if (n < MIN_EVENTS) hint.textContent = '지나온 일을 최소 ' + MIN_EVENTS + '개 이상(3개 권장) 적으면 제출할 수 있습니다. 지금 ' + n + '개 적으셨습니다.';
+      if (n < MIN_EVENTS) hint.textContent = '지나온 일을 ' + MIN_EVENTS + '개 이상 적으시면 제출할 수 있습니다. 지금 ' + n + '개 적으셨습니다.';
       else if (n === MIN_EVENTS) hint.textContent = '지금 ' + n + '개 적으셨습니다. 이대로 제출하셔도 되고, 3개를 적어 주시면 더 좋습니다.';
       else hint.textContent = '지금 ' + n + '개 적으셨습니다.';
     }

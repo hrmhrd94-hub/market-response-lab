@@ -1118,8 +1118,8 @@ html.fs-plus :is(#quickTabs,#todayStrip,#whoBlk,#bigBlk,#nowBlk,#yearKeyBlk,#tod
             <label class="leap" id="leapWrap" hidden><input type="checkbox" id="leapChk"> 윤달</label>
           </div>
         </div>
-        <input type="text" id="birth" inputmode="numeric" autocomplete="bday" maxlength="10" value="" placeholder="예: 19750405">
-        <p class="hint" id="birthHint">양력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19750405)</p>
+        <input type="text" id="birth" inputmode="numeric" autocomplete="bday" maxlength="10" value="" placeholder="예: 19800515">
+        <p class="hint" id="birthHint">양력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19800515)</p>
       </div>
       <div class="field">
         <span class="label">성별</span>
@@ -4148,8 +4148,8 @@ var elCalSeg = document.getElementById('calSeg');
 var elLeapWrap = document.getElementById('leapWrap');
 var elLeap = document.getElementById('leapChk');
 var elBirthHint = document.getElementById('birthHint');
-var BIRTH_HINT_SOLAR = '양력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19750405)';
-var BIRTH_HINT_LUNAR = "음력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19750224). 윤달이면 '윤달'에 체크해 주세요.";
+var BIRTH_HINT_SOLAR = '양력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19800515)';
+var BIRTH_HINT_LUNAR = "음력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19800402). 윤달이면 '윤달'에 체크해 주세요.";
 var timeDraft = null;   /* 타이핑 중인 시각 원문 (null이면 저장값을 보여 준다) */
 var TIME_HINT = '모르면 비워 두세요. 아는 경우에만 1030처럼 숫자로 적어 주세요.';
 function setTimeHint(msg, warn){
@@ -4219,7 +4219,7 @@ function calcLineText(c, p){
 
 function validate(){
   if (!state.birth) return '생년월일을 입력해 주세요.';
-  if (!parseBirth(state.birth)) return '생년월일 8자리를 정확히 입력해 주세요 (예: ' + (state.cal === 'lunar' ? '19750224' : '19750405') + ').';
+  if (!parseBirth(state.birth)) return '생년월일 8자리를 정확히 입력해 주세요 (예: ' + (state.cal === 'lunar' ? '19800402' : '19800515') + ').';
   if (state.cal === 'lunar'){
     var le = lunarInputError();
     if (le) return le;
@@ -4249,7 +4249,7 @@ function paintStep1(showErr){
   elLeap.checked = !!state.leap;
   elLeapWrap.hidden = state.cal !== 'lunar';
   elBirthHint.textContent = state.cal === 'lunar' ? BIRTH_HINT_LUNAR : BIRTH_HINT_SOLAR;
-  elBirth.placeholder = state.cal === 'lunar' ? '예: 19750224' : '예: 19750405';
+  elBirth.placeholder = state.cal === 'lunar' ? '예: 19800402' : '예: 19800515';
 
   var p = currentInput();
   var bad = validate();
@@ -7006,9 +7006,9 @@ function saveFamCard(){
       var lw = document.getElementById('famLeapWrap');
       if (lw) lw.hidden = fam.cal !== 'lunar';
       var h = document.getElementById('famBirthHint');
-      if (h) h.textContent = fam.cal === 'lunar' ? "음력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19750224). 윤달이면 '윤달'에 체크해 주세요." : '양력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19800515)';
+      if (h) h.textContent = fam.cal === 'lunar' ? "음력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19800402). 윤달이면 '윤달'에 체크해 주세요." : '양력 생년월일 8자리를 숫자로 입력해 주세요 (예: 19800515)';
       var fb2 = document.getElementById('famBirth');
-      if (fb2) fb2.placeholder = fam.cal === 'lunar' ? '예: 19750224' : '예: 19800515';
+      if (fb2) fb2.placeholder = fam.cal === 'lunar' ? '예: 19800402' : '예: 19800515';
     });
   }
   var leapEl = document.getElementById('famLeap');
