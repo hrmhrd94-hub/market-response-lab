@@ -118,6 +118,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       cmp2: { season: '', swhy: '', buy: '', bwhy: '' },
       day7: { mem: '', which: '', did: '', buy7: '' },
       flags: { cmp: false, cmp2: false, day7: false },
+      day7ServerLock: '',
       completedAt: null,
       createdAt: Date.now()
     };
@@ -139,6 +140,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       base.cmp2 = Object.assign(base.cmp2, o.cmp2 || {});
       base.day7 = Object.assign(base.day7, o.day7 || {});
       base.flags = Object.assign(base.flags, o.flags || {});
+      base.day7ServerLock = o.day7ServerLock || '';
       base.completedAt = o.completedAt || null;
       base.createdAt = o.createdAt || Date.now();
       if (base.screen === 'loading') base.screen = 'step1';       // 도중에 닫혔으면 다시 제출
@@ -304,6 +306,12 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     if (!res.ok) {
       if (data && data.error === 'sheet_write_failed') {
         throw new Error('제출한 답이 서버 저장소에 기록되지 않았어요. 잠시 뒤 다시 시도해 주세요.');
+      }
+      if (data && data.error === 'day7_locked') {
+        const e = new Error('아직 7일이 지나지 않았어요.');
+        e.code = 'day7_locked';
+        e.unlockAt = data.unlock_at || '';
+        throw e;
       }
       throw new Error(ERR_TEXT[res.status] || '알 수 없는 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.');
     }
@@ -473,7 +481,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       '적어 주신 내용으로 짧은 글 두 편을 만들어 드리고, 어느 쪽이 나았는지 여쭙니다. 이 시험과 질문지를 고치는 데만 쓰며, 공개하거나 광고에 쓰지 않습니다.',
       '글은 미국 회사 Anthropic의 AI 서비스 Claude로 씁니다. 별명·연락처 항목은 서버에서 제외하고 보내지만, 본문 안에 직접 적으신 이름·회사명은 자동 삭제가 어렵습니다. \'선배\', \'전 회사\'처럼 가명으로 적어 주세요. AI 사용에 동의하지 않으시면 참여하실 수 없습니다.',
       '글을 드린 날부터 30일 안에 저희가 가진 답과 보내 드린 글, AI 대화를 지웁니다. 그 전이라도 말씀하시면 바로 지웁니다. AI 회사의 서버에는 지운 뒤에도 보통 30일까지 더 남을 수 있고, 법이나 안전 규정 때문에 더 오래 남는 예외가 있습니다.',
-      '비교 답은 별명 항목을 빼고 숫자와 짧은 요약만 남깁니다.',
+      '적어 주신 답과 글 두 편은 별명을 빼고 Google Sheets에 저장하며, 30일 안에 지웁니다. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남깁니다.',
       '글을 읽으신 뒤 두 번에 나눠 10분쯤, 7일 뒤에 1분쯤 질문을 드립니다. 7일 뒤에는 연락처를 받지 않아 알림이 가지 않으니 같은 주소를 다시 열어 주셔야 합니다. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 됩니다.',
       '내 이름과 다른 사람의 이름, 회사 이름, 연락처, 병명은 적지 말아 주세요. "선배", "전 회사"처럼 적으시면 됩니다.'
     ].forEach(function (t) { ul.appendChild(el('li', '', t)); });
@@ -910,10 +918,6 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     const side = R.side;
     const card = el('div', 'box season'); card.id = 'seasonCard';
     card.appendChild(el('h2', '', '계절 · 절기 이야기'));
-    const who = el('p', 's', '');
-    who.appendChild(el('b', '', '인생사계 글: 「' + side + '」 글'));
-    who.appendChild(document.createTextNode(' — 2단계에서 읽으신 두 글 중 인생사계 방식으로 쓴 글에 24절기 흐름을 더해 짧게 정리했습니다.'));
-    card.appendChild(who);
     if (term || span) {
       const line = el('p', '');
       line.appendChild(el('b', '', '지금 절기: '));
@@ -943,7 +947,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 
     const prod = el('div', 'box prod'); prod.id = 'productCard';
     prod.appendChild(el('p', 'prod-name', '결정 1건 맞춤 7쪽 보고서 (가칭) · 29,900원 (1회 결제 · 구독 없음)'));
-    prod.appendChild(el('p', '', '본앱과의 차이: 본앱의 10년 나침반(4,900원) · 30년 거울(9,900원) · 평생 인생 지도(19,900원)은 지나온 세월·흐름을 읽는 일반 리포트이고, 이 상품은 지금 앞둔 결정 1건을 다루는 별도 심층 보고서입니다.'));
+    prod.appendChild(el('p', '', '지난 흐름을 읽는 일반 리포트와 별개인, 지금 앞둔 결정 1건 1:1 심층 보고서입니다.'));
     prod.appendChild(el('p', '', '구성: 내 과거 패턴 × 24절기 흐름 × 실행 전 점검표 — 1:1 맞춤 7쪽 분량 + 7일 후 점검 질문'));
     m.appendChild(prod);
 
@@ -953,6 +957,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     qb.appendChild(chipGroup(['사겠다', '구매 생각 없음'], function () { return C2.buy; }, function (v) { C2.buy = v; save(); }, 'l_buy'));
     m.appendChild(qb);
     m.appendChild(textField('f_bwhy', '왜 그런가요?', function () { return C2.bwhy; }, function (v) { C2.bwhy = v; }, { multiline: true }));
+    m.appendChild(el('p', 's', "선택지를 고르지 않고 건너뛰면 '응답하지 않음'으로 기록됩니다."));
 
     const err = el('p', 'm'); err.id = 'err'; err.setAttribute('role', 'alert');
     m.appendChild(err);
@@ -984,6 +989,18 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     clearErr();
     submitInFlight = true;
     const payload = { cmp2: Object.assign({}, state.cmp2), term: state.cmp.term || '', span: state.cmp.span || '' };
+    // 선택지를 고르지 않고 건너뛴 경우에도 'no_answer'(응답하지 않음)를 명시해 결측과 부정을 구분한다.
+    if (!payload.cmp2.season) payload.cmp2.season = 'no_answer';
+    if (!payload.cmp2.buy) payload.cmp2.buy = 'no_answer';
+    // 실제 AI 계절 이야기 vs 대체 요약, 경험 2개 vs 3개+ 를 시트에서 분리 집계할 수 있게 함께 남긴다.
+    const rv = state.reveal || {};
+    const rvStory = String(rv.story || '').trim();
+    const rvStatus = rv.season_status || (rvStory ? 'ok' : 'failed');
+    const seasonFallback = !(rvStatus === 'ok' && rvStory);
+    const evCount = Number(state.session && state.session.event_count);
+    payload.season_status = seasonFallback ? 'failed' : 'ok';
+    payload.season_fallback = seasonFallback;
+    payload.event_count = Number.isFinite(evCount) ? evCount : 0;
     try {
       if (DEMO) await demoSubmit('cmp2', payload);
       else await apiPost('/api/submit', { session_id: state.session.session_id, blind_token: state.session.blind_token, step: 'cmp2', payload: payload });
@@ -1008,11 +1025,14 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 
     const box = el('div', 'box');
     box.appendChild(el('p', '', '7일 뒤에 같은 주소를 다시 열면 1분짜리 질문이 기다리고 있어요. 연락처를 받지 않으므로 별도 알림은 가지 않습니다. 7일 뒤(' + day7OpenDate() + ') 이 주소를 북마크해 두셨다가 다시 열어 주세요.'));
-    const ref = el('p', '', '문의하실 때는 이 번호를 알려 주세요: ');
+    const ref = el('p', '', '세션 ID: ');
     const code = el('code', 'sid', (state.session && state.session.session_id) || '');
     code.id = 'sid';
     ref.appendChild(code);
+    ref.appendChild(document.createTextNode(' '));
+    ref.appendChild(copySidButton('copySid'));
     box.appendChild(ref);
+    box.appendChild(el('p', 's', '삭제를 원하시면 고객지원 페이지에 생년월일 없이 위 세션 ID만 알려 주세요.'));
     m.appendChild(box);
 
     if (state.flags.day7) {
@@ -1039,11 +1059,18 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
     m.appendChild(el('h1', '', '7일 뒤 질문'));
 
     // 실제 시험 모드에서는 글을 받은 날부터 7일이 지나야 열린다 (데모는 바로 체험).
-    const locked = !DEMO && Date.now() < day7DueAt();
+    // 서버가 403 day7_locked 를 돌려준 경우에는 그 잠금 날짜(unlock_at)까지 잠근다.
+    const clientLocked = !DEMO && Date.now() < day7DueAt();
+    const serverLockMs = state.day7ServerLock ? Date.parse(state.day7ServerLock) : NaN;
+    const serverLocked = !DEMO && isFinite(serverLockMs) && Date.now() < serverLockMs;
+    const locked = clientLocked || serverLocked;
     if (locked) {
+      const lockMs = Math.max(clientLocked ? day7DueAt() : 0, serverLocked ? serverLockMs : 0);
+      const lockDate = fmtDate(lockMs);
       const box = el('div', 'box lock'); box.id = 'day7Lock';
-      box.appendChild(el('p', '', '아직 7일이 지나지 않았어요 (열리는 날: ' + day7OpenDate() + ')'));
+      box.appendChild(el('p', '', '아직 7일이 지나지 않았어요 (열리는 날: ' + lockDate + ')'));
       box.appendChild(el('p', 's', '글을 받은 날부터 7일이 지나면 이 화면에서 질문에 답하실 수 있어요. 연락처를 받지 않아 알림은 가지 않으니, 이 주소를 북마크해 두셨다가 그날 다시 열어 주세요.'));
+      if (serverLocked) box.appendChild(el('p', 's', '서버 확인 결과 아직 잠겨 있어요. 위 날짜에 다시 열어 주세요.'));
       m.appendChild(box);
       const back = el('button', 'wide', '완료 화면으로 돌아가기');
       back.type = 'button'; back.id = 'backDone';
@@ -1112,6 +1139,11 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
       save(); render();
     } catch (e) {
       submitInFlight = false;
+      if (e && e.code === 'day7_locked') {
+        state.day7ServerLock = e.unlockAt || '';
+        save(); render();
+        return;
+      }
       if (btn) { btn.disabled = false; btn.textContent = '7일 뒤 답 제출하기'; }
       showErr(e && e.message ? e.message : '제출하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     }
@@ -1119,8 +1151,50 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 
   /* ───────────── 공통 바닥(이 기기 임시 답변 지우기) ───────────── */
 
+  function copyText(text, btn, label) {
+    function done(ok) {
+      if (!btn) return;
+      btn.textContent = ok ? '복사했어요' : '복사하지 못했어요 — 길게 눌러 선택해 주세요';
+      setTimeout(function () { if (btn.isConnected) btn.textContent = label; }, 1800);
+    }
+    function fallback() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text || '');
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(String(text || '')).then(function () { done(true); }, function () { done(fallback()); });
+      } else done(fallback());
+    } catch (e) { done(fallback()); }
+  }
+
+  function copySidButton(id) {
+    const b = el('button', 'linkbtn', '세션 ID 복사');
+    b.type = 'button'; b.id = id;
+    b.onclick = function () { copyText((state.session && state.session.session_id) || '', b, '세션 ID 복사'); };
+    return b;
+  }
+
   function appendFooter(m) {
     const f = el('div', 'foot');
+    if (state.session && state.session.session_id) {
+      const sidRow = el('p', 's', '세션 ID: ');
+      const sidCode = el('code', 'sid', state.session.session_id);
+      sidCode.id = 'footSid';
+      sidRow.appendChild(sidCode);
+      sidRow.appendChild(document.createTextNode(' '));
+      sidRow.appendChild(copySidButton('footCopySid'));
+      f.appendChild(sidRow);
+      f.appendChild(el('p', 's', '삭제를 원하시면 고객지원 페이지에 생년월일 없이 위 세션 ID만 알려 주세요.'));
+    }
     const LABEL = '이 기기 임시 답변 지우기';
     let sure = false;
     let timer = null;
