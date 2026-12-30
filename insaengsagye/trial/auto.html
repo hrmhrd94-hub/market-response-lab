@@ -997,7 +997,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     return head + pick.join(' ') + tail;
   }
 
-  /* 본앱 링크는 2단계 비교·저장이 끝난 뒤(3단계·완료 화면)에만 보여 준다. */
+  /* 본앱 링크는 3단계 구매 질문이 모두 끝난 완료 화면에만 보여 준다. */
   function appLinkNode() {
     const p = el('p', '');
     const a = el('a', 'a', '인생사계 앱 열기');
@@ -1046,7 +1046,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const span = String(state.cmp.span || '').trim();
 
     m.appendChild(el('h1', '', '3단계 · 절기 이야기와 마지막 질문'));
-    m.appendChild(el('p', 's', '2단계 답을 보내 주셔서 고맙습니다. 마지막 두 가지만 여쭙겠습니다. 2분쯤 걸립니다.'));
+    m.appendChild(el('p', 's', '2단계 답을 보내 주셔서 고맙습니다. 마지막으로 몇 가지만 여쭙겠습니다. 2분쯤 걸립니다.'));
 
     const R = state.reveal || {};
     if (R.status !== 'done') {
@@ -1091,7 +1091,6 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     card.appendChild(storyBox);
     if (usedFallback) card.appendChild(el('p', 's', '(계절 이야기를 새로 쓰지 못해, 읽으신 글에서 요약한 내용을 보여 드립니다.)'));
     m.appendChild(card);
-    m.appendChild(appLinkNode());
 
     m.appendChild(el('h2', '', '계절 관점은 어떻게 보셨나요?'));
     m.appendChild(el('p', 's', '두 가지만 여쭙습니다. 고르지 않고 건너뛰어도 괜찮습니다.'));
@@ -1303,6 +1302,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     clearErr();
     submitInFlight = true;
     const payload = { day7: Object.assign({}, state.day7) };
+    // 선택지를 고르지 않았거나 비워 둔 답도 'no_answer'(응답하지 않음)로 명시해 결측과 부정을 구분한다.
+    if (!String(payload.day7.mem || '').trim()) payload.day7.mem = 'no_answer';
+    if (!payload.day7.which) payload.day7.which = 'no_answer';
+    if (!String(payload.day7.did || '').trim()) payload.day7.did = 'no_answer';
+    if (!payload.day7.buy7) payload.day7.buy7 = 'no_answer';
     try {
       if (DEMO) await demoSubmit('day7', payload);
       else await apiPost('/api/submit', { session_id: state.session.session_id, blind_token: state.session.blind_token, step: 'day7', payload: payload });
@@ -1358,7 +1362,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   function appendFooter(m) {
     const f = el('div', 'foot');
-    if (state.session && state.session.session_id) {
+    // 완료 화면 본문에 세션 ID·삭제 안내가 이미 있으므로 바닥에서는 중복해서 보여 주지 않는다.
+    if (state.screen !== 'done' && state.session && state.session.session_id) {
       const sidRow = el('p', 's', '세션 ID: ');
       const sidCode = el('code', 'sid', state.session.session_id);
       sidCode.id = 'footSid';
