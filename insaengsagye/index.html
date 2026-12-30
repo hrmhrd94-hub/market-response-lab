@@ -7449,8 +7449,8 @@ function paintDeep(c){
   paintDeepPair(); deepWatch();
 }
 function whHash(s){ var h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
-/* 실제로 화면에 25% 이상, 1초 이상 보였을 때만 본 것으로 센다.
-   화면이 가려지거나(document.hidden) 25% 아래로 내려가면 바로 타이머를 거둔다. */
+/* 실제로 화면에 60% 이상, 1초 이상 보였을 때만 본 것으로 센다.
+   화면이 가려지거나(document.hidden) 60% 아래로 내려가면 바로 타이머를 거둔다. */
 var deepObs = null, deepTm = {}, deepWatched = [];
 function deepClearTimers(){
   for (var s in deepTm){ if (deepTm[s]){ clearTimeout(deepTm[s]); deepTm[s] = null; } }
@@ -7466,10 +7466,10 @@ function deepWatch(){
   deepObs = new IntersectionObserver(function(es){
     es.forEach(function(e){
       var s = (e.target.id === 'deepPrice' || e.target.id === 'deepWant') ? 'price_view' : 'link_view';
-      if (e.isIntersecting && e.intersectionRatio >= 0.25 && !document.hidden) deepStartTimer(s);
+      if (e.isIntersecting && e.intersectionRatio >= 0.6 && !document.hidden) deepStartTimer(s);
       else if (deepTm[s]){ clearTimeout(deepTm[s]); deepTm[s] = null; }
     });
-  }, { threshold:[0, 0.25, 1] });
+  }, { threshold:[0, 0.6, 1] });
   deepWatched = [];
   var a = document.querySelector('#deepBlk .dp-p'), b = document.getElementById('deepPrice') || document.getElementById('deepWant');
   if (a){ deepObs.observe(a); deepWatched.push(a); }
