@@ -45,6 +45,14 @@ button,.a{font:inherit;min-height:48px;padding:10px 16px;border-radius:10px;bord
 .art h2{font-size:18px;line-height:1.45;margin:20px 0 8px}
 .art h2:first-child{margin-top:0}
 .art p{font-size:16.5px}
+.art .lead{font-weight:700;font-size:17.5px}
+.art .tbl{overflow-x:auto;margin:12px 0}
+.art table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+.art th,.art td{padding:8px 6px;border-bottom:1px solid #E6DCCB;text-align:left;vertical-align:top;word-break:keep-all}
+.art th{font-weight:700;color:#635D54;background:#F1E8DB;white-space:nowrap}
+.art td:first-child{font-weight:600}
+.report{background:#fff;border:2px solid #8A5A2B;border-radius:12px;padding:16px 16px 6px;margin:14px 0 0}
+.report h2{font-size:18px;margin:0 0 8px}
 .essay[hidden]{display:none}
 details.more{margin:18px 0 0;border-top:1px solid #E6DCCB;padding-top:8px}
 details.more summary{min-height:48px;padding:10px 0;font-weight:600;cursor:pointer;color:#635D54}
@@ -108,7 +116,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 <script>
 /* ═══════════════════════════════════════════════════════════════
  *  인생사계 시험 · B안 완전 자동 원스톱 (단일 HTML)
- *  1단계(나의 경험) → 글 생성(15~25초) → 2단계([가]·[나] 비교) → 3단계(29,900원·절기) → 완료
+ *  1단계(나의 경험) → 글 생성(40~70초) → 2단계([가]·[나] 비교) → 3단계(계절·절기 확인·29,900원) → 완료
  *  - API_BASE 에 Worker 주소를 넣으면 실제 동작합니다.
  *  - 주소 뒤에 ?demo=1 을 붙이면 API 호출 없이 모든 화면을 미리 볼 수 있습니다.
  *  - 적는 동안의 임시 답은 이 기기(localStorage)에만 저장되고, 제출하면 서버(Cloudflare Worker · Google Sheets)로 전송됩니다.
@@ -148,7 +156,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     step1: { idx: 0, label: '1단계 · 나의 경험' },
     loading: { idx: 1, label: '글 생성 중 · 두 편을 쓰고 있습니다' },
     step2: { idx: 2, label: '2단계 · 글 두 편 비교' },
-    step3: { idx: 3, label: '3단계 · 절기 이야기와 마지막 질문' },
+    step3: { idx: 3, label: '3단계 · 지금 계절 확인과 마지막 질문' },
     done: { idx: 4, label: '완료 · 고맙습니다' },
     day7: { idx: 4, label: '7일 뒤 질문' }
   };
@@ -159,9 +167,9 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     return {
       v: 1,
       screen: 'step1',
-      d: { adult: false, ok: false, due: '', paid: '', decision: '', fear: '', ev: [] },
+      d: { adult: false, ok: false, due: '', paid: '', birth: '', gender: '', btime: '', flow: '', decision: '', fear: '', ev: [] },
       session: null,
-      reveal: { status: '', side: '', story: '', season_status: '' },
+      reveal: { status: '', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false },
       cmp: { na: '', nb: '', da: '', db: '', xa: '', xb: '', h: '', why: '', keep: '', won: '', term: '', span: '' },
       cmp2: { season: '', swhy: '', buy: '', bwhy: '' },
       day7: { mem: '', which: '', did: '', buy7: '' },
@@ -186,6 +194,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       if (!Array.isArray(base.d.ev)) base.d.ev = [];
       base.session = o.session || null;
       base.reveal = Object.assign(base.reveal, o.reveal || {});
+      if (base.reveal.status === 'regen') base.reveal.status = 'done';   // 도중에 닫혔으면 확인 화면으로
       base.cmp = Object.assign(base.cmp, o.cmp || {});
       base.cmp2 = Object.assign(base.cmp2, o.cmp2 || {});
       base.day7 = Object.assign(base.day7, o.day7 || {});
@@ -209,6 +218,59 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   function blankEvent() { return { kind: '', what: '', ending: '', when: '', consulted: '', prep: '', retro: '' }; }
   function hasEvent(e) { return !!(e && (e.kind || e.what || e.ending || e.when || e.consulted || e.prep || e.retro)); }
+
+  /* 생년월일 "1980-03-15" → {y,m,d} / 만 19세 미만이면 tooYoung / 잘못됐으면 null */
+  function parseBirthInput(raw) {
+    const s = String(raw || '').trim().replace(/[.\/]/g, '-').replace(/\s+/g, '');
+    const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!m) {
+      const m2 = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (!m2) return null;
+      return checkYmd(+m2[1], +m2[2], +m2[3]);
+    }
+    return checkYmd(+m[1], +m[2], +m[3]);
+  }
+  function checkYmd(y, mo, d) {
+    if (y < 1900 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    const t = new Date();
+    const age = t.getFullYear() - y - ((t.getMonth() + 1 < mo || (t.getMonth() + 1 === mo && t.getDate() < d)) ? 1 : 0);
+    if (age < 0 || age > 120) return null;
+    if (age < 19) return { y: y, m: mo, d: d, tooYoung: true };
+    return { y: y, m: mo, d: d };
+  }
+
+  /* 태어난 시간 "07:30" · "7시 30분" → {hh,mi} / 비었으면 null / 잘못됐으면 false */
+  function parseTimeInput(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    if (!/(\d{1,2})\s*(:|시)/.test(s)) return false;
+    const pm = /오후|저녁|밤/.test(s), am = /오전|아침/.test(s);
+    const m = s.match(/(\d{1,2})\s*(?::|시)?\s*(\d{1,2})?/);
+    if (!m) return false;
+    let hh = +m[1], mi = m[2] === undefined ? 0 : +m[2];
+    if (pm && hh < 12) hh += 12;
+    if (am && hh === 12) hh = 0;
+    if (hh < 0 || hh > 23 || mi < 0 || mi > 59) return false;
+    return { hh: hh, mi: mi };
+  }
+
+  /* 생년월일·성별·태어난 시간 확인 (sort: 1단계 제출, 2: 3단계 다시 만들기) */
+  function validateBirthFields(requireBirth) {
+    const birthStr = String(state.d.birth || '').trim();
+    if (!birthStr) {
+      if (requireBirth) return { msg: '생년월일을 적어 주세요. 그래야 성품과 절기를 넣어 다시 만들 수 있습니다.', id: 'f_birth' };
+      return null;
+    }
+    const bp = parseBirthInput(birthStr);
+    if (!bp) return { msg: '생년월일은 1980-03-15처럼 양력 날짜로 적어 주세요. 적지 않으셔도 제출하실 수 있습니다.', id: 'f_birth' };
+    if (bp.tooYoung) return { msg: '만 19세 이상만 참여하실 수 있습니다. 생년월일을 확인해 주세요.', id: 'f_birth' };
+    if (!state.d.gender) return { msg: '성별을 골라 주세요. 성별은 타고난 성품과 절기를 계산하는 데 함께 쓰입니다.', id: 'q_sex' };
+    const bt = String(state.d.btime || '').trim();
+    if (bt && parseTimeInput(bt) === false) return { msg: '태어난 시간은 07:30처럼 적어 주시거나 비워 두세요.', id: 'f_btime' };
+    return null;
+  }
 
   /* ───────────── DOM 도우미 ───────────── */
 
@@ -308,15 +370,52 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     return l;
   }
 
-  /* 글 본문 렌더: 짧고 문장부호로 끝나지 않는 줄은 소제목(h2)으로 (cmp.html 과 같은 규칙) */
+  /* 글 본문 렌더: 짧고 문장부호로 끝나지 않는 줄은 소제목(h2), '|'로 이은 줄은 표로 (cmp.html 과 같은 규칙) */
+  function tableNode(rows) {
+    const wrap = el('div', 'tbl');
+    const t = el('table');
+    const thead = el('thead');
+    const htr = el('tr');
+    rows[0].forEach(function (c) { const th = el('th'); th.textContent = c; htr.appendChild(th); });
+    thead.appendChild(htr);
+    t.appendChild(thead);
+    const tb = el('tbody');
+    for (let r = 1; r < rows.length; r++) {
+      const tr = el('tr');
+      for (let c = 0; c < rows[0].length; c++) {
+        const td = el('td');
+        td.textContent = rows[r][c] === undefined ? '' : rows[r][c];
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+    t.appendChild(tb);
+    wrap.appendChild(t);
+    return wrap;
+  }
+
   function artNode(text) {
     const a = el('div', 'art');
-    String(text || '').split(/\n+/).forEach(function (x) {
-      x = x.trim();
-      if (!x) return;
+    const lines = String(text || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    let firstPara = true;
+    let i = 0;
+    while (i < lines.length) {
+      const x = lines[i];
+      if (x.indexOf('|') !== -1) {
+        const rows = [];
+        while (i < lines.length && lines[i].indexOf('|') !== -1) {
+          const cells = lines[i].split('|').map(function (c) { return c.trim(); });
+          const isRule = cells.every(function (c) { return /^:?-{2,}:?$/.test(c); });
+          if (!isRule) rows.push(cells);
+          i++;
+        }
+        if (rows.length) { a.appendChild(tableNode(rows)); continue; }
+      }
       const isHead = x.length < 40 && !/[.?!]$/.test(x);
-      a.appendChild(el(isHead ? 'h2' : 'p', '', x));
-    });
+      if (isHead) a.appendChild(el('h2', '', x));
+      else { a.appendChild(el('p', firstPara ? 'lead' : '', x)); firstPara = false; }
+      i++;
+    }
     return a;
   }
 
@@ -370,7 +469,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     504: '시간이 너무 오래 걸립니다. 잠시 뒤 다시 시도해 주세요.'
   };
 
-  const API_TIMEOUT_MS = 60000;
+  const API_TIMEOUT_MS = 150000;
   const TIMEOUT_MSG = '응답이 늦어지고 있습니다. 다시 시도해 주세요.';
 
   async function apiPost(path, body) {
@@ -430,17 +529,90 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   ].join('\n\n');
 
   const DEMO_B_TEXT = [
-    '지나온 일을 읽고',
-    '세 번의 일을 견주어 보면 되풀이된 것이 하나 있습니다. 결과를 알기 전에 돈이나 시간을 먼저 들였는지 여부입니다. 2018년 원룸 이사와 2023년 스터디 운영은 알아보는 기간보다 결정이 먼저 나갔고, 2021년 야간 대학원 등록은 친구와 상의하고 한 학기를 먼저 들어 본 뒤에 움직였습니다.',
-    '다르게 볼 수도 있습니다. 세 번 모두 같은 크기의 일은 아니었고, 적은 경험이라는 말을 한 번 붙이면 이 되풀이가 우연일 수도 있습니다. 그래도 지금까지 된 결과만 놓고 보면, 미리 겪어 본 일이 남긴 만족이 더 컸습니다.',
-    '이번 결정에서는 이미 해 본 기준을 그대로 써 볼 수 있습니다. 돈을 내기 전에 한 달이라도 먼저 겪어 볼 것, 결정 전에 친구와 한 번 더 이야기할 것, 되돌릴 수 있는 크기로 먼저 시도할 것.',
-    '마지막으로 스스로에게 물어 보겠습니다. 지금 이 결정에서 결과를 알기 전에 먼저 쓸 수 있는 시간은 얼마입니까?'
+    '바로 그만두지는 마세요. 새 일을 시작하기 전에 두 달을 먼저 겪어 보시는 게 맞습니다.',
+    '다니던 회사를 그만두고 제안받은 일을 시작할지 고민하신다고 하셨습니다. 지나온 일과 타고난 성품, 지금의 계절을 함께 보고 말씀드리겠습니다.',
+    '1. 왜 이렇게 고민이 될까',
+    '새 일이 무서운 게 아니라, 2018년 이사 때처럼 준비 없이 움직였던 기억이 겹쳐 겁이 나는 것입니다',
+    '적어 주신 가장 걱정되는 점은 "새 일이 잘 맞지 않을까 봐"였습니다. 그런데 지나온 일을 보면, 혼자 정하고 먼저 돈을 쓴 일에서 아쉬움이 남았습니다. 지금 겁은 그 기억에서 오는 것으로 보입니다.',
+    '사주로도 절기로도 알 수 없는 것은 그 일이 실제로 손님이 있는지입니다. 이건 직접 확인하셔야 합니다. 나한테 맞는 일일까, 지금 해도 될까, 이 두 가지로 나누어 보겠습니다.',
+    '2. 나는 어떤 사람인가',
+    '여름에 태어난 풀과 덩굴 같은 사람입니다',
+    '여름에 태어나 드러내고 밝히며 힘 있게 밀어붙이는 기질에, 바람이 불면 유연하게 길을 찾는 풀과 덩굴의 기질이 겹칩니다. 사람과 일을 잇고 섬세하게 다듬는 일이 잘 맞습니다.',
+    '조심할 점. 남의 눈치를 보며 이리저리 맞추다 정작 내가 원하는 것을 놓칠 수 있습니다.',
+    '3. 지나온 일과 그때의 계절',
+    '2018년, 원룸 이사 — 인생의 이른 봄 · 우수',
+    '우수는 답이 없던 부탁에 다시 연락이 오는 시기입니다. 그때 미리 겪어 보지 않고 움직여 아쉬움이 남았다고 적으셨습니다.',
+    '2021년, 야간 대학원 — 인생의 봄 · 경칩',
+    '경칩은 가진 것을 세어 보는 고비입니다. 한 학기를 먼저 들어 보고 친구와 상의한 뒤 움직였고, 잘한 일로 남았습니다.',
+    '4. 잘된 일과 안된 일의 차이',
+    '사건 | 상의한 사람 | 미리 해 본 것 | 결과',
+    '2018년 이사 | 없음 | 없음 | 아쉬운 일',
+    '2021년 대학원 | 친구 | 한 학기 먼저 | 잘한 일',
+    '먼저 겪어 본 일은 잘됐고, 준비 없이 움직인 일은 아쉬움이 남았습니다.',
+    '"새 일을 두 달 먼저 해 볼 수 있는 방법이 있습니까?"',
+    '5. 지금 계절과 앞으로',
+    '지금은 인생의 늦봄 · 청명입니다. 2025년 2월에 시작해 2027년 8월까지 이어지며, 다음 계절은 늦봄 · 곡우입니다.',
+    '해 | 어떤 시기인가 | 이렇게 하세요',
+    '2027년 | 곡우. 봄을 마무리하는 때 | 벌여 둔 일을 하나로 좁히세요',
+    '2028년 | 입하. 먼저 연락하기 좋은 때 | 옛 동료에게 먼저 전화해 보세요',
+    '6. 그래서 어떻게 할까',
+    '방법 | 좋은 점 | 조심할 점',
+    '바로 그만두기 | 일에만 집중할 수 있습니다 | 확인하기 전에 월급이 끊깁니다',
+    '두 달 먼저 겪어 보기 (추천) | 큰 결정 전에 맞는지 알 수 있습니다 | 주 10시간을 먼저 정해 두세요',
+    '그대로 다니기 | 생활이 안정됩니다 | 같은 고민이 다시 올 수 있습니다',
+    '가까운 사람에게는 이렇게 말해 보세요',
+    '“바로 그만두기 전에 두 달만 먼저 해 보고 정할게. 그동안 생활비는 그대로 유지할게.”',
+    '7. 이제 할 일',
+    '이번 주 | 새 일을 먼저 해 본 분에게 두 달이면 무엇을 알 수 있는지 물어보세요',
+    '한 달 안에 | 두 달 동안 내가 쓸 시간과 돈을 숫자로 적어 두세요',
+    '석 달 안에 | 두 달을 해 본 뒤, 남길지 그만둘지 기준 세 가지를 적어 보세요',
+    '이번에는 먼저 겪어 보고 정하세요. 그때마다 잘되셨습니다.',
+    '절기와 사주가 앞날을 맞힌다는 것은 증명되지 않았습니다. 지난 일을 돌아보고 다음 일을 정할 때 참고하세요. 퇴사나 대출은 실제 형편까지 살펴보고 결정하셔야 합니다.'
   ].join('\n\n');
 
-  const DEMO_SEASON_TEXT = [
-    '지나온 일을 24절기라는 계절의 흐름에 견주어 보면, 2018년 원룸 이사의 시기는 겨울의 끝자락에 닿아 있었습니다. 겨울은 움츠러드는 시간이 아니라 다음에 올 봄을 위해 자리를 고르는 시간이었습니다.',
-    '2021년 야간 대학원 등록은 봄의 시작인 입춘의 자리에 놓입니다. 씨앗을 땅에 묻고 한 학기를 먼저 배우며 기다린 시기였습니다. 2023년 스터디 운영은 곡우에서 입하로 넘어가는 자리처럼, 배운 것을 조금씩 밖으로 내보내며 싹을 틔운 시간입니다.',
-    '지금 계절의 흐름에서 이번 결정을 바라보면, 낮이 가장 긴 만큼 무엇을 키우고 무엇을 덜어 낼지 스스로 물어 볼 때입니다. 지금 앞둔 결정에서, 한 계절을 더 기다려도 되는 것은 무엇인가요?'
+  /* 데모용 — 생년월일 1986-06-10 남성(가상 인물) 기준 계산 요약 */
+  const DEMO_SUMMARY = {
+    birth_given: true, flow_used: 'A', flow_known: false, same_terms_now: false,
+    nature_head: '여름에 태어난 풀과 덩굴 같은 사람', saju_text: '병인년 · 갑오월 · 을유일', born_season: '여름',
+    now: {
+      term: '청명', stage: '늦봄', group: '봄', nick: '끊긴 연락이 다시 오는 계절',
+      one: '끊겼던 연락과 제안을 다시 이어 보는 구간',
+      now: '오래 연락이 끊겼던 지인에게서 전화가 오거나 작은 부탁이 들어올 수 있는 시기입니다.',
+      care: '이번 주 일정표에 가장 중요한 일 하나의 시간을 먼저 적어 두시면 좋습니다.',
+      good: '끊겼던 연락을 다시 이어 보기 좋은 때입니다.',
+      started: '2025-02', ends: '2027-08', began_in_that_year: false, ends_in_that_year: false
+    },
+    next: { term: '곡우', stage: '늦봄', group: '봄', nick: '봄을 마무리하고 입하를 준비하는 계절', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 구간', starts: '2027-08' },
+    alt: { flow: 'B', term: '한로', stage: '늦가을', group: '가을', nick: '이름값을 지키는 계절', one: '새 판을 벌이는 대신 하던 일의 값을 지키는 구간' },
+    events: [
+      { year: 2018, term: '우수', stage: '이른 봄', group: '봄', alt_term: '처서', alt_stage: '초가을', other_flow: 'B' },
+      { year: 2021, term: '경칩', stage: '봄', group: '봄', alt_term: '백로', alt_stage: '가을', other_flow: 'B' }
+    ],
+    timeline: [
+      { year: 2027, term: '곡우', stage: '늦봄', group: '봄', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 구간', season_from: '2025-02', season_to: '2027-08', year_relation: '태어난 해와 잘 어울리는 해입니다.' },
+      { year: 2028, term: '입하', stage: '초여름', group: '여름', one: '먼저 연락하고 부탁하기 좋은 구간', season_from: '2027-08', season_to: '2030-02', year_relation: '크게 부딪히지 않는 무난한 해입니다.' }
+    ]
+  };
+
+  /* 데모용 — 흐름을 바꿔 다시 만들었을 때 보여 줄 짧은 보고서 */
+  const DEMO_REPORT_TEXT = [
+    'B 흐름으로 다시 보면, 지금은 인생의 늦가을 · 한로입니다',
+    '새 판을 벌이기보다 하던 일의 값을 지키는 때이므로, 두 달을 먼저 겪어 보고 움직이시길 권합니다.',
+    '1. 왜 이렇게 고민이 될까',
+    '새 일이 무서운 게 아니라, 준비 없이 움직였던 기억이 겹쳐 겁이 나는 것입니다.',
+    '2. 나는 어떤 사람인가',
+    '여름에 태어난 풀과 덩굴 같은 사람입니다. 조심할 점. 남의 눈치를 보며 내 몫을 놓칠 수 있습니다.',
+    '3. 지나온 일과 그때의 계절',
+    '2018년 이사 — 인생의 초가을 · 처서. 2021년 대학원 — 인생의 가을 · 백로.',
+    '4. 잘된 일과 안된 일의 차이',
+    '먼저 겪어 본 일은 잘됐고, 준비 없이 움직인 일은 아쉬움이 남았습니다.',
+    '5. 지금 계절과 앞으로',
+    '지금은 늦가을 · 한로입니다. 하던 일의 값을 지키는 시기입니다.',
+    '6. 그래서 어떻게 할까',
+    '두 달 먼저 겪어 보기 (추천). 가까운 사람에게는 “두 달만 먼저 해 보고 정할게”라고 말해 보세요.',
+    '7. 이제 할 일',
+    '이번 주 | 먼저 해 본 분에게 두 달이면 무엇을 알 수 있는지 물어보세요.',
+    '절기와 사주가 앞날을 맞힌다는 것은 증명되지 않았습니다. 지난 일을 돌아보고 다음 일을 정할 때 참고하세요.'
   ].join('\n\n');
 
   async function demoGenerate(body) {
@@ -460,19 +632,26 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   }
 
   async function demoReveal(body) {
-    await demoDelay(800);
-    const term = String((body && body.term) || '').trim();
-    const span = String((body && body.span) || '').trim();
-    if (term) {
-      const label = term + (span ? ' (' + span + ')' : '');
-      const story = [
-        '지금 절기 ' + label + '의 자리에 놓고 이번 결정을 다시 보면, 2021년 야간 대학원 등록처럼 미리 한 학기를 겪어 본 일이 남긴 만족이 더 컸습니다.',
-        term + '의 자리는 다음 계절로 넘어가며 몸을 풀어 두는 때입니다. 2018년 원룸 이사와 2023년 스터디 운영은 준비가 덜 된 채 결정이 먼저 나갔습니다.',
-        '이번 결정에서 ' + term + '의 흐름에 맞춰 먼저 확인할 것은, 지금 시간을 들여 겪어 볼 수 있는 범위가 어디까지인지입니다.'
-      ].join('\n\n');
-      return { ok: true, insaeng_side: '나', season_story: story, season_status: 'ok' };
+    await demoDelay(700);
+    const b = body || {};
+    const hasBirth = String(b.birth_date || '').trim() !== '';
+    const wantB = b.flow === 'B';
+    let summary;
+    if (!hasBirth) summary = { birth_given: false };
+    else {
+      summary = JSON.parse(JSON.stringify(DEMO_SUMMARY));
+      summary.flow_used = wantB ? 'B' : 'A';
+      summary.flow_known = (b.flow === 'A' || b.flow === 'B');
+      if (wantB) {
+        const nA = summary.now, aB = summary.alt;
+        summary.now = Object.assign({}, nA, { term: aB.term, stage: aB.stage, group: aB.group, nick: aB.nick, one: aB.one });
+        summary.alt = Object.assign({}, aB, { flow: 'A', term: nA.term, stage: nA.stage, group: nA.group, nick: nA.nick, one: nA.one });
+        summary.next = { term: '상강', stage: '늦가을', group: '가을', nick: '한 해를 매듭짓고 내 것으로 만드는 계절', one: '해 둔 일의 값을 눈에 보이게 하는 구간', starts: '2027-08' };
+      }
     }
-    return { ok: true, insaeng_side: '나', season_story: DEMO_SEASON_TEXT, season_status: 'ok' };
+    const out = { ok: true, insaeng_side: '나', summary: summary };
+    if (b.regenerate === true) { out.report = DEMO_REPORT_TEXT; out.report_status = 'ok'; }
+    return out;
   }
 
   /* ───────────── 진행 막대 ───────────── */
@@ -608,6 +787,22 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     m.appendChild(textField('f_paid', '이 고민 때문에 이미 돈이나 시간을 쓰신 적이 있나요? 어디에, 얼마쯤인가요?',
       function () { return state.d.paid; }, function (v) { state.d.paid = v; }, { placeholder: '책, 강의, 상담, 사주 등', chips: ['없음'] }));
 
+    m.appendChild(el('h2', '', '타고난 성품과 그때의 계절 (권장)'));
+    m.appendChild(el('p', 's', '생년월일을 적어 주시면 태어난 계절의 기질과 날의 성품, 지나온 일이 있던 해의 인생 절기를 계산해 보고서에 담아 드립니다. 적지 않으셔도 제출하실 수 있습니다. (양력 기준) 생년월일은 이 계산과 보관 기간(30일) 안의 기록에만 쓰고 다른 데 쓰지 않습니다.'));
+    m.appendChild(textField('f_birth', '생년월일 (양력)', function () { return state.d.birth; }, function (v) { state.d.birth = v; }, { placeholder: '예: 1980-03-15' }));
+    const qSex = el('div', 'q'); qSex.id = 'q_sex';
+    const lSex = el('div', 'l', '성별'); lSex.id = 'f_sex_l';
+    qSex.appendChild(lSex);
+    qSex.appendChild(chipGroup(['남성', '여성'], function () { return state.d.gender; }, function (v) { state.d.gender = v; save(); }, 'f_sex_l'));
+    m.appendChild(qSex);
+    m.appendChild(textField('f_btime', '태어난 시간 (선택)', function () { return state.d.btime; }, function (v) { state.d.btime = v; }, { placeholder: '예: 07:30 (모르면 비워 두세요)' }));
+    const qFlow = el('div', 'q'); qFlow.id = 'q_flow';
+    const lFlow = el('div', 'l', '인생사계에서 본 내 흐름 (선택)'); lFlow.id = 'f_flow_l';
+    qFlow.appendChild(lFlow);
+    qFlow.appendChild(chipGroup(['A 흐름', 'B 흐름', '모르겠다'], function () { return state.d.flow; }, function (v) { state.d.flow = v; save(); }, 'f_flow_l'));
+    m.appendChild(qFlow);
+    m.appendChild(el('p', 's', '모르시면 비워 두셔도 됩니다. A 흐름을 기본으로 보고, B 흐름과 절기가 다른 해는 보고서에서 따로 짚어 드립니다.'));
+
     m.appendChild(el('h2', '', '앞두고 있는 결정과 고민'));
     m.appendChild(el('p', 's', '두세 줄이면 됩니다. 글쓰기가 불편하시면 휴대폰 자판의 마이크로 말해서 적으셔도 됩니다.'));
     m.appendChild(textField('f_decision', '어떤 결정을 앞두고 계신가요?',
@@ -652,7 +847,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     m.appendChild(go);
     const gateHint = el('p', 's', ''); gateHint.id = 'gateHint';
     m.appendChild(gateHint);
-    m.appendChild(el('p', 's', '제출하면 두 편의 글을 만드는 데 15~25초쯤 걸립니다. 창을 닫지 마세요.'));
+    m.appendChild(el('p', 's', '제출하면 두 편의 글을 만드는 데 40~70초쯤 걸립니다. 창을 닫지 마세요.'));
     refreshStep1Gate();
 
     appendFooter(m);
@@ -662,6 +857,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     state.d.adult = true; state.d.ok = true;
     state.d.due = '올해 말';
     state.d.paid = '책 한 권과 상담 1회, 10만 원쯤';
+    state.d.birth = '1986-06-10'; state.d.gender = '남성'; state.d.btime = '07:30'; state.d.flow = '모르겠다';
     state.d.decision = '다니던 회사를 그만두고 새로 제안받은 일을 시작할지 고민하고 있습니다.';
     state.d.fear = '새 일이 잘 맞지 않을까 봐 걱정됩니다.';
     state.d.ev = [
@@ -682,6 +878,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (!String(state.d.decision || '').trim()) {
       return { msg: '어떤 결정을 앞두고 계신지 적어 주세요.', id: 'f_decision' };
     }
+    const birthBad = validateBirthFields(false);
+    if (birthBad) return birthBad;
     const usable = usableEvents();
     if (!usable.length) {
       return { msg: '지나온 일을 적어 주세요. "무슨 일이었나요?" 칸이 필요합니다. (2개 이상)', id: 'f_w0' };
@@ -702,6 +900,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       consent: state.d.ok === true,
       deadline: state.d.due || '',
       prior_spend: state.d.paid || '',
+      birth_date: String(state.d.birth || '').trim(),
+      gender: state.d.gender === '여성' ? 'female' : (state.d.gender === '남성' ? 'male' : ''),
+      birth_time: String(state.d.btime || '').trim(),
+      flow: state.d.flow === 'A 흐름' ? 'A' : (state.d.flow === 'B 흐름' ? 'B' : ''),
       decision: state.d.decision || '',
       worry: state.d.fear || '',
       events: events
@@ -732,7 +934,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         event_count: res.event_count,
         generated_at: Date.now()
       };
-      state.reveal = { status: '', side: '', story: '', season_status: '' };
+      state.reveal = { status: '', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false };
       state.read = { a: false, b: false };
       state.timeout = false;
       state.screen = 'step2';
@@ -767,7 +969,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     wrap.appendChild(el('div', 'spin'));
     const h1 = el('h1', '', '두 편의 글을 쓰고 있습니다');
     wrap.appendChild(h1);
-    wrap.appendChild(el('p', '', '15~25초 정도 걸립니다. 창을 닫지 말고 잠시만 기다려 주세요.'));
+    wrap.appendChild(el('p', '', '40~70초 정도 걸립니다. 창을 닫지 말고 잠시만 기다려 주세요.'));
     wrap.appendChild(el('p', 's', '같은 답을 놓고 서로 다른 방법으로 글 두 편을 만들고 있습니다.'));
     const t = el('p', 'elapsed', '0:00 지났습니다'); t.id = 'elapsed';
     wrap.appendChild(t);
@@ -912,12 +1114,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     syncWon();
 
     m.appendChild(peekRow());
-    m.appendChild(el('h2', '', '마지막으로, 지금 내 계절을 확인해 주세요'));
-    m.appendChild(el('p', 's', '인생사계 앱에서 결과를 보셨다면, 화면에 나온 절기 이름과 기간만 적어 주세요. 처음이시거나 원하지 않으시면 두 칸 모두 비워 두고 마치셔도 됩니다.'));
-    m.appendChild(el('p', 's', '생년월일은 적지 않으셔도 됩니다. 절기를 비워 두셔도 계절 이야기는 받아 보실 수 있습니다.'));
-    m.appendChild(textField('f_term', '절기 이름 (선택)', function () { return C.term; }, function (v) { C.term = v; }, { placeholder: '예: 입춘' }));
-    m.appendChild(textField('f_span', '기간 (선택)', function () { return C.span; }, function (v) { C.span = v; }, { placeholder: '화면에 나온 대로' }));
-    m.appendChild(seasonGuideNode());
+    m.appendChild(el('p', 's', '생년월일과 인생사계의 흐름(절기)은 3단계에서 확인하고 고칠 수 있습니다.'));
 
     const err = el('p', 'm'); err.id = 'err'; err.setAttribute('role', 'alert');
     m.appendChild(err);
@@ -961,6 +1158,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     });
     return {
       deadline: state.d.due || '', prior_spend: state.d.paid || '',
+      birth_given: !!String(state.d.birth || '').trim(),
+      birth_year: (function () { const b = parseBirthInput(state.d.birth); return (b && b.y) ? b.y : ''; })(),
+      gender: state.d.gender || '',
+      birth_time_given: !!String(state.d.btime || '').trim(),
+      flow_pref: state.d.flow || '',
       decision: state.d.decision || '', worry: state.d.fear || '', events: events
     };
   }
@@ -992,7 +1194,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       if (DEMO) await demoSubmit('cmp', payload);
       else await apiPost('/api/submit', { session_id: state.session.session_id, blind_token: state.session.blind_token, step: 'cmp', payload: payload });
       state.flags.cmp = true;
-      state.reveal = { status: '', side: '', story: '', season_status: '' };
+      state.reveal = { status: '', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false };
       state.screen = 'step3';
       submitInFlight = false;
       save(); render();
@@ -1021,24 +1223,6 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   function day7OpenDate() { return fmtDate(day7DueAt()); }
 
   let revealInFlight = false;
-
-  function insaengEssayText(side) {
-    const s = state.session || {};
-    return side === '가' ? String(s.a_text || '') : String(s.b_text || '');
-  }
-
-  function buildFallbackStory(text, term, span) {
-    const paras = String(text || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
-    if (paras.length && paras[0].length < 40 && !/[.?!]$/.test(paras[0])) paras.shift();
-    const pick = [];
-    if (paras[0]) pick.push(paras[0]);
-    if (paras.length > 1) pick.push(paras[paras.length - 1]);
-    const head = term
-      ? ('지금 절기 ' + term + (span ? ' (' + span + ')' : '') + '에 맞춰 앞의 글을 다시 보면, ')
-      : '계절에 빗대어 앞의 글을 다시 보면, ';
-    const tail = term ? ' 이 절기에 이번 결정을 하신다면, 무엇부터 확인해 보시겠어요?' : ' 이번 결정을 하기 전에 무엇부터 확인해 보시겠어요?';
-    return head + pick.join(' ') + tail;
-  }
 
   /* 본앱 링크는 3단계 구매 질문이 모두 끝난 완료 화면에만 보여 준다. */
   function appLinkNode() {
@@ -1163,136 +1347,201 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     else if (e.key === 'ArrowRight') { e.preventDefault(); showLightbox(lbIndex + 1); }
   });
 
-  /* 3단계 진입 시 Worker의 blind_token 으로 인생사계 쪽을 확인하고, 그 글의 계절·절기 이야기를 받아 온다.
-   * v1.3.0: 절기 이야기가 실제 결정·경험과 맞물리도록 decision·worry·events 맥락을 함께 보낸다. */
+  /* 3단계 진입 시 Worker의 blind_token 으로 인생사계 쪽을 확인하고,
+   * 생년월일로 계산한 '지금 계절·절기·A/B 흐름' 요약을 받아 온다. (LLM 호출 없음 — 1~2초) */
+  function revealBody(regenerate) {
+    return {
+      session_id: state.session.session_id,
+      blind_token: state.session.blind_token,
+      birth_date: String(state.d.birth || '').trim(),
+      gender: state.d.gender === '여성' ? 'female' : (state.d.gender === '남성' ? 'male' : ''),
+      birth_time: String(state.d.btime || '').trim(),
+      flow: state.d.flow === 'A 흐름' ? 'A' : (state.d.flow === 'B 흐름' ? 'B' : ''),
+      decision: state.d.decision || '',
+      worry: state.d.fear || '',
+      events: step1Payload().events,
+      regenerate: !!regenerate
+    };
+  }
+
   async function ensureReveal(force) {
     if (revealInFlight) return;
     if (!state.session) return;
     if (!force && state.reveal.status === 'done') return;
     revealInFlight = true;
-    state.reveal = { status: 'loading', side: '', story: '', season_status: '' };
+    state.reveal = { status: 'loading', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false };
     save();
     try {
-      const term = state.cmp.term || '', span = state.cmp.span || '';
-      const context = {
-        decision: state.d.decision || '',
-        worry: state.d.fear || '',
-        events: step1Payload().events
-      };
-      const res = DEMO ? await demoReveal({ term: term, span: span, decision: context.decision, worry: context.worry, events: context.events }) : await apiPost('/api/reveal', {
-        session_id: state.session.session_id,
-        blind_token: state.session.blind_token,
-        term: term, span: span,
-        essays: { a: state.session.a_text, b: state.session.b_text },
-        decision: context.decision,
-        worry: context.worry,
-        events: context.events
-      });
+      const res = DEMO ? await demoReveal(revealBody(false)) : await apiPost('/api/reveal', revealBody(false));
       if (!res || (res.insaeng_side !== '가' && res.insaeng_side !== '나')) {
-        throw new Error('계절 이야기를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+        throw new Error('지금 계절과 절기를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
       }
-      state.reveal = {
-        status: 'done', side: res.insaeng_side,
-        story: String(res.season_story || ''),
-        season_status: res.season_status || (res.season_story ? 'ok' : 'failed')
-      };
+      state.reveal = Object.assign({}, state.reveal, {
+        status: 'done', side: res.insaeng_side, summary: res.summary || { birth_given: false }
+      });
     } catch (e) {
-      state.reveal = { status: 'error', side: '', story: '', season_status: '', message: (e && e.message) || '', timeout: !!(e && e.code === 'timeout') };
+      state.reveal = { status: 'error', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: (e && e.message) || '', timeout: !!(e && e.code === 'timeout') };
     }
     revealInFlight = false;
     save();
     if (state.screen === 'step3') render({ keepScroll: true });
   }
 
-  /* 3단계 카드 안에서 절기를 고치고 다시 만들기 — 그 자리에서 POST /api/reveal */
-  function onRegenReveal() {
-    if (revealInFlight) return;
-    const termEl = $('edit_term'), spanEl = $('edit_span');
-    state.cmp.term = termEl ? String(termEl.value || '').trim() : '';
-    state.cmp.span = spanEl ? String(spanEl.value || '').trim() : '';
-    state.reveal = { status: '', side: '', story: '', season_status: '' };
+  let revealRegenInFlight = false;
+
+  /* 3단계 카드 안에서 생년월일·성별·태어난 시간·흐름을 고쳐 보고서를 그 자리에서 다시 만든다 (POST /api/reveal regenerate:true) */
+  async function onRegenReveal() {
+    if (revealRegenInFlight) return;
+    const birthEl = $('edit_birth'), btimeEl = $('edit_btime');
+    if (birthEl) state.d.birth = String(birthEl.value || '').trim();
+    if (btimeEl) state.d.btime = String(btimeEl.value || '').trim();
+    const bad = validateBirthFields(true);
+    if (bad) { showErr(bad.msg, bad.id); return; }
+    clearErr();
+    revealRegenInFlight = true;
+    state.reveal.status = 'regen';
+    state.reveal.report = ''; state.reveal.report_status = ''; state.reveal.message = '';
+    save(); render({ keepScroll: true });
+    try {
+      const res = DEMO ? await demoReveal(revealBody(true)) : await apiPost('/api/reveal', revealBody(true));
+      if (!res || (res.insaeng_side !== '가' && res.insaeng_side !== '나')) {
+        throw new Error('보고서를 다시 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      }
+      state.reveal = Object.assign({}, state.reveal, {
+        status: 'done', side: res.insaeng_side,
+        summary: res.summary || { birth_given: false },
+        report: String(res.report || ''),
+        report_status: res.report_status || (res.report ? 'ok' : 'failed'),
+        regenCount: (state.reveal.regenCount || 0) + 1
+      });
+    } catch (e) {
+      state.reveal.status = 'done';
+      state.reveal.report = ''; state.reveal.report_status = 'failed';
+      state.reveal.message = (e && e.message) || '';
+    }
+    revealRegenInFlight = false;
     save();
-    render({ keepScroll: true });
+    if (state.screen === 'step3') render({ keepScroll: true });
+  }
+
+  function ymKorean(ym) {
+    const parts = String(ym || '').split('-');
+    if (parts.length !== 2) return String(ym || '');
+    return parts[0] + '년 ' + parseInt(parts[1], 10) + '월';
   }
 
   function renderStep3() {
     const m = $('m'); m.textContent = '';
     const C2 = state.cmp2;
-    const term = String(state.cmp.term || '').trim();
-    const span = String(state.cmp.span || '').trim();
 
-    m.appendChild(el('h1', '', '3단계 · 절기 이야기와 마지막 질문'));
+    m.appendChild(el('h1', '', '3단계 · 지금 계절 확인과 마지막 질문'));
     m.appendChild(el('p', 's', '2단계 답을 보내 주셔서 고맙습니다. 마지막으로 몇 가지만 여쭙겠습니다. 2분쯤 걸립니다.'));
 
     const R = state.reveal || {};
-    if (R.status !== 'done') {
-      if (R.status === 'error') {
-        const eb = el('div', 'box');
-        const isTO = !!R.timeout;
-        eb.appendChild(el('p', '', isTO ? TIMEOUT_MSG : '계절 이야기를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'));
-        const rb = el('button', 'wide', isTO ? '다시 시도' : '계절 이야기 다시 불러오기');
-        rb.type = 'button'; rb.id = 'retryReveal';
-        rb.onclick = function () { state.reveal = { status: '', side: '', story: '', season_status: '' }; save(); render({ keepScroll: true }); };
-        eb.appendChild(rb);
-        m.appendChild(eb);
-        appendFooter(m);
-        return;
-      }
+    if (R.status === 'loading' || !R.status) {
       const wrap = el('div', 'load');
       wrap.appendChild(el('div', 'spin'));
-      wrap.appendChild(el('p', '', '계절 이야기를 쓰고 있습니다. 10초쯤 걸립니다.'));
+      wrap.appendChild(el('p', '', '지금 계절과 절기를 확인하고 있습니다. 2초쯤 걸립니다.'));
       m.appendChild(wrap);
       ensureReveal(false);
       appendFooter(m);
       return;
     }
-
-    const side = R.side;
-    const hasTerm = !!(term || span);
-    const card = el('div', 'box season'); card.id = 'seasonCard';
-    card.appendChild(el('h2', '', hasTerm ? '계절 · 절기 이야기' : '계절 이야기'));
-    if (hasTerm) {
-      const line = el('p', '');
-      line.appendChild(el('b', '', '지금 절기: '));
-      line.appendChild(document.createTextNode((term || '(절기 이름 없음)') + (span ? ' · ' + span : '')));
-      card.appendChild(line);
-    } else {
-      card.appendChild(el('p', 's', '지나온 일과 이번 결정을 계절에 빗대어 본 글입니다. 앞날을 맞히는 글은 아닙니다.'));
+    if (R.status === 'error') {
+      const eb = el('div', 'box');
+      eb.appendChild(el('p', '', R.timeout ? TIMEOUT_MSG : '지금 계절과 절기를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'));
+      const rb = el('button', 'wide', R.timeout ? '다시 시도' : '계절 정보 다시 불러오기');
+      rb.type = 'button'; rb.id = 'retryReveal';
+      rb.onclick = function () { state.reveal = { status: '', side: '', summary: null, report: '', report_status: '', regenCount: 0 }; save(); render({ keepScroll: true }); };
+      eb.appendChild(rb);
+      m.appendChild(eb);
+      appendFooter(m);
+      return;
     }
-    let story = String(R.story || '').trim();
-    const usedFallback = !story;
-    if (usedFallback) story = buildFallbackStory(insaengEssayText(side), term, span);
-    const storyBox = el('div', 'season-story'); storyBox.id = 'seasonStory';
-    String(story).split(/\n+/).forEach(function (x) { x = x.trim(); if (x) storyBox.appendChild(el('p', '', x)); });
-    card.appendChild(storyBox);
-    if (usedFallback) card.appendChild(el('p', 's', '(계절 이야기를 새로 쓰지 못해, 읽으신 글에서 요약한 내용을 보여 드립니다.)'));
 
-    // 절기를 넣거나 바꾸면 그 자리에서 계절 이야기를 다시 만든다 (POST /api/reveal).
+    const S = R.summary || { birth_given: false };
+    const card = el('div', 'box season'); card.id = 'seasonCard';
+    card.appendChild(el('h2', '', '지금 계절 · 절기 확인'));
+    if (S.birth_given) {
+      const flowTxt = S.flow_used === 'B' ? 'B 흐름' : 'A 흐름';
+      const line = el('p', '');
+      line.appendChild(el('b', '', '지금은 인생의 ' + S.now.stage + ' · ' + S.now.term + ' 구간입니다'));
+      line.appendChild(document.createTextNode(' (' + flowTxt + ')'));
+      card.appendChild(line);
+      card.appendChild(el('p', '', S.now.one + '. ' + S.now.nick + '입니다.'));
+      card.appendChild(el('p', '', S.now.now));
+      card.appendChild(el('p', 's', '이 계절은 ' + ymKorean(S.now.started) + '에 시작해 ' + ymKorean(S.now.ends) + '까지 이어집니다. 다음 계절은 ' + S.next.stage + ' · ' + S.next.term + ' (' + ymKorean(S.next.starts) + '부터)입니다.'));
+      card.appendChild(el('p', 's', '타고난 성품: ' + S.nature_head + ' · 사주 ' + S.saju_text));
+      if (!S.flow_known) {
+        card.appendChild(el('p', 's', '흐름을 적지 않으셔서 A 흐름을 기본으로 보았습니다. B 흐름으로 보면 지금은 ' + S.alt.stage + ' · ' + S.alt.term + ' 구간입니다. 아래에서 흐름을 바꿔 다시 만들 수 있습니다.'));
+      } else if (S.same_terms_now) {
+        card.appendChild(el('p', 's', 'A 흐름과 B 흐름이 지금 같은 절기입니다.'));
+      }
+      const evLines = (S.events || []).filter(function (e) { return e && e.year; });
+      if (evLines.length) {
+        const det = el('details', 'more');
+        det.appendChild(el('summary', '', '지난 일이 있던 해의 절기 보기'));
+        const ul = el('ul');
+        evLines.forEach(function (e) {
+          let t = e.year + '년은 인생의 ' + e.stage + ' · ' + e.term;
+          if (e.alt_term && e.alt_term !== e.term) t += ' (' + e.other_flow + ' 흐름으로 보면 ' + e.alt_stage + ' · ' + e.alt_term + ')';
+          ul.appendChild(el('li', '', t));
+        });
+        det.appendChild(ul);
+        card.appendChild(det);
+      }
+    } else {
+      card.appendChild(el('p', '', '생년월일을 적지 않으셔서 타고난 성품과 절기 부분은 빠뜨리고 보고서를 썼습니다. 아래에서 생년월일을 적으시면 그 부분까지 넣어 다시 만들어 드립니다.'));
+    }
+
     const edit = el('div', 'seasonEdit'); edit.id = 'seasonEdit';
-    edit.appendChild(el('p', 's', '내 24절기를 알고 있으면 여기에 적고 다시 만들어 보세요. 그 절기에 맞춰 이야기를 다시 써 드립니다.'));
+    edit.appendChild(el('p', 's', '적어 주신 생년월일과 흐름이 맞는지 확인해 주세요. 다르면 고친 뒤 그 자리에서 보고서를 다시 만들 수 있습니다.'));
     const editRow = el('div', 'row');
-    editRow.appendChild(textField('edit_term', '절기 이름 (선택)', function () { return state.cmp.term; }, function (v) { state.cmp.term = v; }, { placeholder: '예: 입하' }));
-    editRow.appendChild(textField('edit_span', '기간 (선택)', function () { return state.cmp.span; }, function (v) { state.cmp.span = v; }, { placeholder: '화면에 나온 대로' }));
+    editRow.appendChild(textField('edit_birth', '생년월일 (양력)', function () { return state.d.birth; }, function (v) { state.d.birth = v; }, { placeholder: '예: 1980-03-15' }));
+    editRow.appendChild(textField('edit_btime', '태어난 시간 (선택)', function () { return state.d.btime; }, function (v) { state.d.btime = v; }, { placeholder: '예: 07:30 (모르면 비워 두세요)' }));
     edit.appendChild(editRow);
-    const regen = el('button', 'wide', '이 절기로 계절 이야기 다시 만들기');
+    const qes = el('div', 'q'); qes.id = 'edit_sex_q';
+    const les = el('div', 'l', '성별'); les.id = 'edit_sex_l';
+    qes.appendChild(les);
+    qes.appendChild(chipGroup(['남성', '여성'], function () { return state.d.gender; }, function (v) { state.d.gender = v; save(); }, 'edit_sex_l'));
+    edit.appendChild(qes);
+    const qef = el('div', 'q'); qef.id = 'edit_flow_q';
+    const lef = el('div', 'l', '인생사계에서 본 내 흐름'); lef.id = 'edit_flow_l';
+    qef.appendChild(lef);
+    qef.appendChild(chipGroup(['A 흐름', 'B 흐름'], function () { return state.d.flow; }, function (v) { state.d.flow = v; save(); }, 'edit_flow_l'));
+    edit.appendChild(qef);
+    const regenBusy = !!(revealRegenInFlight || R.status === 'regen');
+    const regen = el('button', 'wide', regenBusy ? '보고서를 다시 쓰고 있습니다…' : '이 절기·흐름으로 보고서 다시 만들기');
     regen.type = 'button'; regen.id = 'regenReveal';
+    regen.disabled = regenBusy;
     regen.onclick = onRegenReveal;
     edit.appendChild(regen);
+    if (regenBusy) edit.appendChild(el('p', 's', '보고서를 다시 쓰고 있습니다. 1분 안팎 걸립니다.'));
     edit.appendChild(seasonGuideNode());
     card.appendChild(edit);
     m.appendChild(card);
 
-    m.appendChild(el('h2', '', '계절 이야기는 어떠셨나요?'));
+    if (R.status !== 'regen' && R.report_status === 'ok' && R.report) {
+      const rb = el('div', 'report'); rb.id = 'regenReport';
+      const rt = (S.birth_given && S.now) ? ('다시 만든 보고서 (지금 ' + S.now.stage + ' · ' + S.now.term + (S.flow_used === 'B' ? ', B 흐름' : ', A 흐름') + ')') : '다시 만든 보고서';
+      rb.appendChild(el('h2', '', rt));
+      rb.appendChild(artNode(R.report));
+      m.appendChild(rb);
+    } else if (R.status !== 'regen' && R.report_status === 'failed') {
+      m.appendChild(el('p', 's', '보고서를 다시 만들지 못했습니다.' + (R.message ? ' ' + R.message : '') + ' 잠시 뒤 다시 시도해 주세요.'));
+    }
+
+    m.appendChild(el('h2', '', '계절과 성품까지 더해진 보고서는 어떠셨나요?'));
     m.appendChild(el('p', 's', '두 가지만 여쭙습니다. 고르지 않고 건너뛰어도 괜찮습니다.'));
 
     const qsa = el('div', 'q');
-    const lsa = el('div', 'l', "A. 방금 읽으신 계절 이야기가 더해지니, 이번 결정을 생각하는 데 더 도움이 되었나요?"); lsa.id = 'l_help';
+    const lsa = el('div', 'l', 'A. 계절과 성품까지 담긴 보고서가 이번 결정을 생각하는 데 도움이 되었나요?'); lsa.id = 'l_help';
     qsa.appendChild(lsa);
     qsa.appendChild(chipGroup(['훨씬 더', '조금 더', '차이 없음', '오히려 덜 도움', '판단 어려움'], function () { return C2.help; }, function (v) { C2.help = v; save(); }, 'l_help'));
     m.appendChild(qsa);
 
     const qst = el('div', 'q');
-    const lst = el('div', 'l', 'B. 계절 이야기를 읽고 나서, 글을 믿는 마음이 달라졌나요?'); lst.id = 'l_trust';
+    const lst = el('div', 'l', 'B. 이 보고서를 읽고, 글을 믿는 마음이 달라졌나요?'); lst.id = 'l_trust';
     qst.appendChild(lst);
     qst.appendChild(chipGroup(['높아졌다', '변화 없다', '낮아졌다', '판단하기 어렵다'], function () { return C2.trust; }, function (v) { C2.trust = v; save(); }, 'l_trust'));
     m.appendChild(qst);
@@ -1351,16 +1600,20 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (!payload.cmp2.help) payload.cmp2.help = 'no_answer';
     if (!payload.cmp2.trust) payload.cmp2.trust = 'no_answer';
     if (!payload.cmp2.buy) payload.cmp2.buy = 'no_answer';
-    // 실제 AI 계절 이야기 vs 대체 요약, 경험 2개 vs 3개+ 를 시트에서 분리 집계할 수 있게 함께 남긴다.
+    // v2.0.0: 계산된 절기·흐름 요약과 다시 만들기 여부를 시트에서 분리 집계할 수 있게 함께 남긴다.
     const rv = state.reveal || {};
-    const rvStory = String(rv.story || '').trim();
-    const rvStatus = rv.season_status || (rvStory ? 'ok' : 'failed');
-    const seasonFallback = !(rvStatus === 'ok' && rvStory);
+    const sm = rv.summary || {};
     const evCount = Number(state.session && state.session.event_count);
-    payload.season_status = seasonFallback ? 'failed' : 'ok';
-    payload.season_fallback = seasonFallback;
+    payload.season_status = (sm && sm.birth_given) ? 'ok' : 'failed';
+    payload.season_fallback = !(sm && sm.birth_given);
     payload.event_count = Number.isFinite(evCount) ? evCount : 0;
-    payload.term_entered = !!(String(state.cmp.term || '').trim() || String(state.cmp.span || '').trim());
+    payload.birth_given = !!(sm && sm.birth_given);
+    payload.flow_used = sm.flow_used || '';
+    payload.flow_known = !!sm.flow_known;
+    payload.term_now = (sm.now && sm.now.term) || '';
+    payload.term_stage = (sm.now && sm.now.stage) || '';
+    payload.regenerated = !!(rv.report_status === 'ok' && rv.report);
+    payload.regenerated_count = Number(rv.regenCount) || 0;
     try {
       if (DEMO) await demoSubmit('cmp2', payload);
       else await apiPost('/api/submit', { session_id: state.session.session_id, blind_token: state.session.blind_token, step: 'cmp2', payload: payload });
