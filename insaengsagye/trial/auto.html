@@ -133,6 +133,25 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   const DEMO = /[?&]demo=1(&|$)/.test(location.search);
   // 데모와 실제 시험이 같은 기기에서 섞이지 않도록 저장 키를 완전히 분리한다.
   const STORE_KEY = DEMO ? 'insaeng_trial_auto_demo_v1' : 'insaeng_trial_auto_v1';
+  /* 주소(?sid=)로 돌아온 참여자(아이폰 Safari 기록 삭제·다른 브라우저)를 7일 뒤 후기로 잇는 세션 ID 규칙.
+   * 세션 ID = ta_ + 발급 시각(8 hex, 초) + 무작위(8 hex) + 서버 서명 태그(16 hex) = ta_ + 32 hex. */
+  const SID_URL_RE = /^ta_[0-9a-f]{32}$/;
+  function sidIssuedAtMs(sid) {
+    const s = String(sid || '');
+    if (!SID_URL_RE.test(s)) return 0;
+    const ms = parseInt(s.slice(3, 11), 16) * 1000;
+    return (isFinite(ms) && ms >= Date.UTC(2025, 0, 1)) ? ms : 0;
+  }
+  function sidFromUrl() {
+    if (DEMO) return '';
+    try {
+      const s = new URLSearchParams(location.search).get('sid') || '';
+      if (!SID_URL_RE.test(s)) return '';
+      const iatMs = sidIssuedAtMs(s);
+      if (!iatMs || iatMs > Date.now() + 24 * 3600 * 1000) return '';
+      return s;
+    } catch (e) { return ''; }
+  }
   const APP_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/?notrack=1';
   const SUPPORT_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/support.html';
   /* 24절기만 1분 무료로 확인하고 돌아오기 위한 별도 링크 (본앱 홍보·가격 문구 없음) */
@@ -214,6 +233,18 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   }
 
   let state = loadState();
+
+  /* 주소의 ?sid= 복구 — 이 브라우저(localStorage)에 그 세션이 없을 때만.
+   * - 저장된 세션이 이미 있으면(진행 중이거나 완료한 본인 기록) 덮어쓰지 않고 기존 흐름을 그대로 둔다.
+   * - 서버에서 글·답·개인정보를 받아오지 않는다. 세션 ID 만으로 '7일 뒤 짧은 후기' 화면으로 바로 간다.
+   *   (7일 잠금·기간 확인은 서버가 하고, 화면 날짜도 세션 ID 안의 발급 시각으로 계산한다.) */
+  const urlSid = sidFromUrl();
+  if (urlSid && !(state.session && state.session.session_id)) {
+    state = freshState();
+    state.session = { session_id: urlSid, blind_token: '', recovered: true, generated_at: sidIssuedAtMs(urlSid) };
+    state.screen = 'day7';
+  }
+
   let uiTab = '가';
   let elapsedTimer = null;
 
@@ -509,6 +540,12 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         e.unlockAt = data.unlock_at || '';
         throw e;
       }
+      if (data && data.error === 'session_expired') {
+        throw new Error('참여 기록은 30일 동안만 보관해요. 보관 기간이 지나서 후기를 보낼 수 없어요.');
+      }
+      if (data && data.error === 'invalid_token') {
+        throw new Error('이 링크로는 참여 기록을 찾지 못했어요. 참여하신 휴대폰·브라우저에서 다시 열어 보시거나, 고객지원으로 세션 ID를 알려 주세요.');
+      }
       throw new Error(ERR_TEXT[res.status] || '알 수 없는 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.');
     }
     if ((path === '/api/submit' || path === '/api/reveal') && (!data || data.ok !== true)) {
@@ -773,7 +810,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       '글은 미국 회사 Anthropic의 AI 서비스 Claude가 써요. 연락처는 받지 않지만, 본문에 직접 적으신 이름이나 회사명까지 자동으로 지우기는 어려워요. \'선배\', \'전 회사\'처럼 다른 이름으로 적어 주세요. AI 사용에 동의하지 않으시면 참여하기 어려워요.',
       '글을 드린 날부터 30일 안에 저희가 가진 답과 보내 드린 글, AI 대화를 지워요. 그 전에 말씀하시면 바로 지우고요. AI 회사 서버에는 지운 뒤에도 보통 30일까지 더 남을 수 있고, 법이나 안전 규정 때문에 더 오래 남는 경우도 있어요.',
       '적어 주신 답과 글 두 편은 누가 썼는지 알 수 있는 정보 없이 Google Sheets에 저장하고, 30일 안에 지워요. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남아요.',
-      '글을 읽으신 뒤 두 번에 나눠서 10분쯤, 일주일 뒤에 1분쯤 질문을 드려요. 일주일 뒤에는 연락처를 받지 않아서 알림이 가지 않으니 같은 주소를 다시 열어 주셔야 해요. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 돼요.',
+      '글을 읽으신 뒤 두 번에 나눠서 10분쯤, 일주일 뒤에 1분쯤 질문을 드려요. 일주일 뒤에는 연락처를 받지 않아서 알림이 가지 않으니, 참여하신 같은 휴대폰·브라우저에서 같은 주소를 다시 열어 주셔야 해요. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 돼요.',
       '내 이름과 다른 사람 이름, 회사 이름, 연락처, 병명은 적지 말아 주세요. "선배", "전 회사"처럼 적어 주시면 돼요.'
     ].forEach(function (t) { ul.appendChild(el('li', '', t)); });
     box.appendChild(ul);
@@ -1672,14 +1709,58 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   /* ───────────── 완료 ───────────── */
 
+  /* 완료 화면 주소에 참여 세션 값을 붙여 둔다(?sid=ta_...). 이 주소를 메모·즐겨찾기해 두면
+   * 아이폰 Safari 가 7일 뒤 기록을 지우거나 다른 브라우저로 열어도 7일 뒤 후기로 이어진다.
+   * 데모(?demo=1)에서는 주소를 바꾸지 않는다. */
+  function syncUrlSid() {
+    if (DEMO) return;
+    const sid = state.session && state.session.session_id;
+    if (!sid || !SID_URL_RE.test(sid)) return;
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.get('sid') === sid) return;
+      u.searchParams.set('sid', sid);
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  function clearUrlSid() {
+    if (DEMO) return;
+    try {
+      const u = new URL(location.href);
+      if (!u.searchParams.has('sid')) return;
+      u.searchParams.delete('sid');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  /* '7일 뒤 후기 링크' = 지금 페이지 주소에 ?sid=ta_... 를 붙인 전체 주소. */
+  function day7LinkUrl() {
+    const sid = state.session && state.session.session_id;
+    if (!DEMO && sid && SID_URL_RE.test(sid)) {
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('sid', sid);
+        return u.toString();
+      } catch (e) {}
+    }
+    return location.href;
+  }
+
   function renderDone() {
+    syncUrlSid();
     const m = $('m'); m.textContent = '';
     m.appendChild(el('h1', '', '모두 마치셨어요. 고맙습니다.'));
     m.appendChild(el('p', '', '두 편의 글을 읽고 답해 주셔서 진심으로 고마워요. 적어 주신 이야기와 글은 이 시험을 고치는 데만 쓰고, 글을 받은 날부터 30일 안에 지워요. 그 전에 말씀하시면 바로 지우고요.'));
 
     const box = el('div', 'box');
     if (!state.flags.day7) {
-      box.appendChild(el('p', '', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 지금 이 페이지 주소를 메모나 즐겨찾기(북마크)에 저장해 두셨다가, ' + day7OpenDate() + ' 이후에 같은 휴대폰으로 다시 열어 주세요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
+      box.appendChild(el('p', '', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 지금 이 페이지 주소를 메모나 즐겨찾기(북마크)에 저장해 두셨다가, ' + day7OpenDate() + ' 이후에 참여하신 같은 휴대폰·브라우저로 다시 열어 주세요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
+      const linkBtn = el('button', 'wide', '7일 뒤 후기 링크 복사');
+      linkBtn.type = 'button'; linkBtn.id = 'copyDay7Link';
+      linkBtn.onclick = function () { copyText(day7LinkUrl(), linkBtn, '7일 뒤 후기 링크 복사'); };
+      box.appendChild(linkBtn);
+      box.appendChild(el('p', 's', DEMO
+        ? '데모에서는 지금 보고 있는 주소를 복사해요. 실제 시험에서는 세션 ID(?sid=ta_...)가 붙은 주소가 복사돼요.'
+        : '이 링크를 메모나 즐겨찾기에 저장해 두시면, 7일 뒤 휴대폰이나 브라우저가 바뀌었거나 기록이 지워졌어도 후기 칸으로 바로 이어져요.'));
     }
     const ref = el('p', '', '세션 ID: ');
     const code = el('code', 'sid', (state.session && state.session.session_id) || '');
@@ -1697,7 +1778,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     } else {
       const det = el('details', 'more');
       det.appendChild(el('summary', '', '7일 뒤 짧은 후기 (' + day7OpenDate() + '부터 답할 수 있어요)'));
-      det.appendChild(el('p', 's', '글을 읽고 일주일 동안 실제로 해 본 게 있었는지, 도움이 됐는지 1분만 여쭤보는 칸이에요. ' + day7OpenDate() + ' 이후에 저장해 둔 이 페이지 주소를 다시 열어 주시면 바로 답하실 수 있어요. (연락처를 받지 않아 알림은 가지 않아요.)'));
+      det.appendChild(el('p', 's', '글을 읽고 일주일 동안 실제로 해 본 게 있었는지, 도움이 됐는지 1분만 여쭤보는 칸이에요. ' + day7OpenDate() + ' 이후에 저장해 둔 이 페이지 주소를 참여하신 같은 휴대폰·브라우저에서 다시 열어 주시면 바로 답하실 수 있어요. (연락처를 받지 않아 알림은 가지 않아요.)'));
       const d7 = el('button', 'wide', '7일 뒤 짧은 후기 (' + day7OpenDate() + '부터 답할 수 있어요)');
       d7.type = 'button'; d7.id = 'openDay7';
       d7.onclick = function () { state.screen = 'day7'; save(); render(); };
@@ -1711,6 +1792,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   /* ───────────── 7일 뒤 질문 ───────────── */
 
   function renderDay7() {
+    syncUrlSid();
     const m = $('m'); m.textContent = '';
     const D7 = state.day7;
     // 실제 시험 모드에서는 글을 받은 날부터 7일이 지나야 답을 받는다 (데모는 바로 체험).
@@ -1725,7 +1807,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (locked) {
       const box = el('div', 'box lock'); box.id = 'day7Lock';
       box.appendChild(el('p', '', '아직 7일이 지나지 않아 ' + lockDate + '부터 답하실 수 있어요.'));
-      box.appendChild(el('p', 's', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 지금 이 페이지 주소를 메모나 즐겨찾기(북마크)에 저장해 두셨다가, ' + lockDate + ' 이후에 같은 휴대폰으로 다시 열어 주세요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
+      box.appendChild(el('p', 's', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 지금 이 페이지 주소를 메모나 즐겨찾기(북마크)에 저장해 두셨다가, ' + lockDate + ' 이후에 참여하신 같은 휴대폰·브라우저로 다시 열어 주세요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
       if (serverLocked) box.appendChild(el('p', 's', '서버에서 확인해 보니 아직 7일이 지나지 않았어요. 위 날짜부터 답하실 수 있어요.'));
       m.appendChild(box);
       const back = el('button', 'wide', '완료 화면으로 돌아가기');
@@ -1893,6 +1975,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   function resetAll() {
     stopElapsed();
+    clearUrlSid();
     state = freshState();
     uiTab = '가';
     render();
