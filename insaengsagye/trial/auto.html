@@ -51,8 +51,12 @@ button,.a{font:inherit;min-height:48px;padding:10px 16px;border-radius:10px;bord
 .art .tbl{overflow-x:auto;margin:12px 0}
 .art table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
 .art th,.art td{padding:8px 6px;border-bottom:1px solid #E6DCCB;text-align:left;vertical-align:top;word-break:keep-all}
-.art th{font-weight:700;color:#635D54;background:#F1E8DB;white-space:nowrap}
-.art td:first-child{font-weight:600}
+.art th{font-weight:700;color:#635D54;background:#F1E8DB}
+.art td:first-child{font-weight:600;min-width:3.4em}
+.art .todo{margin:0}.art .todo dt{font-weight:700;color:#8A5A2B;padding-top:10px;border-top:1px solid #E6DCCB}.art .todo dd{margin:2px 0 10px;font-size:16.5px;line-height:1.65;word-break:keep-all}
+.flowBox{border:1px solid #E6DCCB;border-radius:14px;background:#FFFDF9;padding:14px 16px;margin:12px 0 0}
+.flowBox .opt{display:block;width:100%;text-align:left;margin:8px 0 0;line-height:1.55;word-break:keep-all}
+.flowBox .opt[aria-pressed=true]{background:#8A5A2B;border-color:#8A5A2B;color:#fff}
 .report{background:#fff;border:2px solid #8A5A2B;border-radius:12px;padding:16px 16px 6px;margin:14px 0 0}
 .report h2{font-size:18px;margin:0 0 8px}
 .essay[hidden]{display:none}
@@ -71,6 +75,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 .prod p:last-child{margin-bottom:0}
 .foot a{color:#635D54}
 .lock{text-align:center;padding:22px 0 8px}
+.ck[hidden]{display:none}
 .ck.hl{outline:3px solid #A3271B;outline-offset:4px;border-radius:8px;background:#FDEDE9}
 .money{display:flex;align-items:stretch}
 .money input{flex:1;min-width:0;border-top-right-radius:0;border-bottom-right-radius:0}
@@ -155,7 +160,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   const APP_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/?notrack=1';
   const SUPPORT_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/support.html';
   /* 24절기만 1분 무료로 확인하고 돌아오기 위한 별도 링크 (본앱 홍보·가격 문구 없음) */
-  const SEASON_GUIDE_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/';
+  const SEASON_GUIDE_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/?notrack=1';
   /* 3단계 29,900원 카드 안 보고서 견본 7장 (가상 인물 48세) */
   const SAMPLE_PAGES = [
     { src: 'sample/page-1.jpg?v=2', label: '먼저 드리는 말씀' },
@@ -189,7 +194,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     return {
       v: 1,
       screen: 'step1',
-      d: { adult: false, ok: false, due: '', paid: '', birth: '', gender: '', btime: '', flow: '', decision: '', fear: '', ev: [] },
+      d: { adult: false, ok: false, due: '', paid: '', birth: '', cal: '양력', leap: false, gender: '', btime: '', flow: '', fans: [], fkey: '', decision: '', fear: '', want: '', near: '', ev: [] },
       session: null,
       reveal: { status: '', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false },
       cmp: { na: '', nb: '', da: '', db: '', xa: '', xb: '', h: '', why: '', keep: '', won: '', term: '', span: '' },
@@ -248,10 +253,16 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   let uiTab = '가';
   let elapsedTimer = null;
 
-  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+  /* 7일 뒤 후기 링크로 열어만 본 경우에는 이 기기에 남기지 않는다.
+     (참여자가 이 주소를 지인에게 보냈을 때, 지인이 원래 주소로 처음부터 참여할 수 있어야 한다.) */
+  function untouchedRecovered() {
+    const s0 = state.session, d7 = state.day7 || {};
+    return !!(s0 && s0.recovered && !(state.flags && state.flags.day7) && !d7.mem && !d7.which && !d7.did && !d7.buy7);
+  }
+  function save() { if (untouchedRecovered()) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
 
-  function blankEvent() { return { kind: '', what: '', ending: '', when: '', consulted: '', prep: '', retro: '' }; }
-  function hasEvent(e) { return !!(e && (e.kind || e.what || e.ending || e.when || e.consulted || e.prep || e.retro)); }
+  function blankEvent() { return { kind: '', what: '', ending: '', when: '', consulted: '', prep: '', reason: '', retro: '' }; }
+  function hasEvent(e) { return !!(e && (e.kind || e.what || e.ending || e.when || e.consulted || e.prep || e.reason || e.retro)); }
 
   /* 생년월일 "1980-03-15" → {y,m,d} / 만 19세 미만이면 tooYoung / 잘못됐으면 null */
   function parseBirthInput(raw) {
@@ -275,6 +286,40 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     return { y: y, m: mo, d: d };
   }
 
+  /* 흐름 찾기·음력 변환 계산 파일 (필요할 때 한 번만 받는다) */
+  let ENG = null, engPromise = null;
+  function loadEngine() {
+    if (ENG) return Promise.resolve(ENG);
+    if (!engPromise) engPromise = import('./flow_engine.js?v=1').then(function (m) { ENG = m; return m; }, function (e) { engPromise = null; throw e; });
+    return engPromise;
+  }
+  /* 적은 생년월일을 양력 {y,m,d} 로. 잘못됐으면 null, 음력인데 계산 파일이 아직 없으면 {wait:true} */
+  function resolveBirth() {
+    const raw = String(state.d.birth || '').trim();
+    if (state.d.cal !== '음력') return parseBirthInput(raw);
+    const m = raw.replace(/[.\/\s]/g, '-').replace(/-+/g, '-').match(/^(\d{4})-?(\d{1,2})-?(\d{1,2})$/);
+    if (!m) return null;
+    if (!ENG) return { wait: true };
+    const t = ENG.toSolar(+m[1], +m[2], +m[3], !!state.d.leap);
+    return t ? checkYmd(t.y, t.m, t.d) : null;
+  }
+  function birthForServer() {
+    const raw = String(state.d.birth || '').trim();
+    if (!raw || state.d.cal !== '음력') return raw;
+    const b = resolveBirth();
+    return (b && b.y) ? b.y + '-' + ('0' + b.m).slice(-2) + '-' + ('0' + b.d).slice(-2) : '';
+  }
+  function joinLines(list) { return list.filter(Boolean).join('\n'); }
+  function decisionForServer() {
+    return joinLines([String(state.d.decision || '').trim(),
+      String(state.d.want || '').trim() ? '이 결정으로 가장 얻고 싶은 것: ' + String(state.d.want).trim() : '',
+      String(state.d.near || '').trim() ? '가까운 사람의 반응: ' + String(state.d.near).trim() : '']);
+  }
+  function endingForServer(e) {
+    const why = String(e.reason || '').trim();
+    return String(e.ending || '') + (why ? ' (지금 생각하는 이유: ' + why + ')' : '');
+  }
+
   /* 태어난 시간 "07:30" · "7시 30분" → {hh,mi} / 비었으면 null / 잘못됐으면 false */
   function parseTimeInput(raw) {
     const s = String(raw || '').trim();
@@ -294,15 +339,17 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   function validateBirthFields(requireBirth) {
     const birthStr = String(state.d.birth || '').trim();
     if (!birthStr) {
-      if (requireBirth) return { msg: '생년월일을 적어 주세요. 그래야 타고난 성품과 지금 계절을 넣어 다시 쓸 수 있어요.', id: 'f_birth' };
+      if (requireBirth) return { msg: '생년월일을 적어 주세요. 그래야 타고난 성품과 지금 계절을 넣어 다시 쓸 수 있어요.', id: 'edit_birth' };
       return null;
     }
-    const bp = parseBirthInput(birthStr);
-    if (!bp) return { msg: '생년월일은 1980-03-15처럼 양력 날짜로 적어 주세요. 비워 두고 제출해도 괜찮아요.', id: 'f_birth' };
-    if (bp.tooYoung) return { msg: '만 19세부터 참여할 수 있어요. 생년월일을 한 번 더 확인해 주세요.', id: 'f_birth' };
-    if (!state.d.gender) return { msg: '성별을 골라 주세요. 타고난 성품과 지금 계절을 계산할 때 함께 써요.', id: 'q_sex' };
+    const bp = resolveBirth();
+    const bid = requireBirth ? 'edit_birth' : 'f_birth';
+    if (bp && bp.wait) { loadEngine().catch(function () {}); return { msg: '음력 날짜를 양력으로 바꾸는 중이에요. 잠시 뒤 다시 눌러 주세요.', id: bid }; }
+    if (!bp) return { msg: state.d.cal === '음력' ? '달력에 없는 음력 날짜예요. 날짜와 윤달 표시를 다시 확인해 주세요.' : '생년월일은 1980-03-15처럼 적어 주세요. 적지 않고 제출해도 괜찮아요.', id: bid };
+    if (bp.tooYoung) return { msg: '만 19세부터 참여할 수 있어요. 생년월일을 한 번 더 확인해 주세요.', id: bid };
+    if (!state.d.gender) return { msg: '성별을 골라 주세요. 타고난 성품과 지금 계절을 계산할 때 함께 써요.', id: requireBirth ? 'edit_sex_q' : 'q_sex' };
     const bt = String(state.d.btime || '').trim();
-    if (bt && parseTimeInput(bt) === false) return { msg: '태어난 시간은 07:30처럼 적어 주세요. 모르면 비워 둬도 돼요.', id: 'f_btime' };
+    if (bt && parseTimeInput(bt) === false) return { msg: '태어난 시간은 07:30처럼 적어 주세요. 모르면 비워 둬도 돼요.', id: requireBirth ? 'edit_btime' : 'f_btime' };
     return null;
   }
 
@@ -317,6 +364,12 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   }
 
   /* 선택 칩 (하나만 눌림, 다시 누르면 해제) */
+  const CHIP_LABEL = {
+    '구매할 의향이 있다': '살 것 같다', '필요하지만 가격을 고민해 보겠다': '필요하지만 가격이 고민된다', '현재로서는 구매할 의향이 없다': '지금은 안 살 것 같다', '보고서 내용을 더 확인한 후 결정하고 싶다': '내용을 더 보고 정하고 싶다',
+    '훨씬 더': '많이 도움 됐다', '조금 더': '조금 도움 됐다', '차이 없음': '별 차이 없었다', '오히려 덜 도움': '오히려 방해가 됐다', '판단 어려움': '잘 모르겠다',
+    '높아졌다': '더 믿게 됐다', '변화 없다': '그대로다', '낮아졌다': '덜 믿게 됐다', '판단하기 어렵다': '잘 모르겠다', '답변하지 않겠다': '답하고 싶지 않다',
+    '가 글이 더 도움이 되었다': '가 글이 더 도움 됐다', '나 글이 더 도움이 되었다': '나 글이 더 도움 됐다', '두 글 모두 비슷하게 도움이 되었다': '둘 다 비슷하게 도움 됐다', '두 글 모두 도움이 되지 않았다': '둘 다 도움이 안 됐다'
+  };
   function chipGroup(options, getVal, setVal, labelledby, onChange) {
     const wrap = el('div', 'c');
     wrap.setAttribute('role', 'group');
@@ -324,11 +377,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const btns = [];
     function sync() {
       const v = getVal();
-      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(v === b.textContent)); });
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(v === b.getAttribute('data-v'))); });
     }
     options.forEach(function (label) {
-      const b = el('button', '', label);
-      b.type = 'button';
+      const b = el('button', '', CHIP_LABEL[label] || label);
+      b.type = 'button'; b.setAttribute('data-v', label);
       b.onclick = function () {
         setVal(getVal() === label ? '' : label);
         sync();
@@ -407,6 +460,12 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   /* 글 본문 렌더: 짧고 문장부호로 끝나지 않는 줄은 소제목(h2), '|'로 이은 줄은 표로 (cmp.html 과 같은 규칙) */
   function tableNode(rows) {
     const wrap = el('div', 'tbl');
+    if (/^(오늘|내일|이번 주|이번 달|일주일|다음 주|한 달|두 달|석 달|세 달|여섯 달|반년|올해|내년|그 뒤|\d+(일|주|달|개월))/.test(rows[0][0] || '')) {
+      const dl = el('dl', 'todo');
+      rows.forEach(function (r) { dl.appendChild(el('dt', '', r[0])); dl.appendChild(el('dd', '', r.slice(1).filter(Boolean).join(' · '))); });
+      wrap.appendChild(dl);
+      return wrap;
+    }
     const t = el('table');
     const thead = el('thead');
     const htr = el('tr');
@@ -594,7 +653,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     '지금은 인생의 늦봄 · 청명입니다. 2025년 2월에 시작해 2027년 8월까지 이어지며, 다음 계절은 늦봄 · 곡우입니다.',
     '해 | 어떤 시기인가 | 이렇게 하세요',
     '2027년 | 곡우. 봄을 마무리하는 때 | 벌여 둔 일을 하나로 좁히세요',
-    '2028년 | 입하. 먼저 연락하기 좋은 때 | 옛 동료에게 먼저 전화해 보세요',
+    '2028년 | 곡우가 이어지는 때 | 남긴 일 하나에 시간을 모아 보세요',
     '6. 그래서 어떻게 할까',
     '방법 | 좋은 점 | 조심할 점',
     '바로 그만두기 | 일에만 집중할 수 있습니다 | 확인하기 전에 월급이 끊깁니다',
@@ -630,7 +689,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     ],
     timeline: [
       { year: 2027, term: '곡우', stage: '늦봄', group: '봄', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 구간', season_from: '2025-02', season_to: '2027-08', year_relation: '태어난 해와 잘 어울리는 해예요.' },
-      { year: 2028, term: '입하', stage: '초여름', group: '여름', one: '먼저 연락하고 부탁하기 좋은 구간', season_from: '2027-08', season_to: '2030-02', year_relation: '크게 부딪히지 않는 무난한 해예요.' }
+      { year: 2028, term: '곡우', stage: '늦봄', group: '봄', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 시기', season_from: '2027-08', season_to: '2030-02', year_relation: '크게 부딪히지 않는 무난한 해예요.' }
     ]
   };
 
@@ -750,6 +809,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       function (v) { state.d.ev[idx].ending = v; },
       { multiline: true, placeholder: ENDING_HINT }));
 
+    card.appendChild(textField('f_v' + idx, '왜 그렇게 됐다고 생각하세요? (선택)',
+      function () { return state.d.ev[idx].reason || ''; },
+      function (v) { state.d.ev[idx].reason = v; },
+      { placeholder: '예: 손님이 많은 자리인지 알아보지 않았다' }));
+
     card.appendChild(textField('f_y' + idx, '언제쯤이었나요?',
       function () { return state.d.ev[idx].when; },
       function (v) { state.d.ev[idx].when = v; },
@@ -794,14 +858,112 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     }
   }
 
+  /* 생년월일(양력·음력)·성별·태어난 시간. pre: 1단계 'f', 3단계 'edit' */
+  function birthFields(box, pre) {
+    function touched() { if (pre === 'f') resetFlowIfChanged(); }
+    const qc = el('div', 'q');
+    const lc = el('div', 'l', '생일은 양력인가요, 음력인가요?'); lc.id = pre + '_cal_l';
+    qc.appendChild(lc);
+    const leap = checkField('윤달이에요', function () { return state.d.leap; }, function (v) { state.d.leap = v; touched(); }, pre + '_leap');
+    leap.hidden = state.d.cal !== '음력';
+    qc.appendChild(chipGroup(['양력', '음력'], function () { return state.d.cal; }, function (v) {
+      state.d.cal = v || '양력'; if (state.d.cal !== '음력') state.d.leap = false; else loadEngine().catch(function () {});
+      leap.hidden = state.d.cal !== '음력'; save(); touched();
+    }, pre + '_cal_l'));
+    box.appendChild(qc);
+    box.appendChild(textField(pre + '_birth', '생년월일', function () { return state.d.birth; }, function (v) { state.d.birth = v; }, { placeholder: '예: 1980-03-15 또는 19800315', onChange: touched }));
+    box.appendChild(leap);
+    const qs = el('div', 'q'); qs.id = pre === 'f' ? 'q_sex' : 'edit_sex_q';
+    const ls = el('div', 'l', '성별'); ls.id = pre + '_sex_l';
+    qs.appendChild(ls);
+    qs.appendChild(chipGroup(['남성', '여성'], function () { return state.d.gender; }, function (v) { state.d.gender = v; save(); touched(); }, pre + '_sex_l'));
+    box.appendChild(qs);
+    box.appendChild(textField(pre + '_btime', '태어난 시간 (선택)', function () { return state.d.btime; }, function (v) { state.d.btime = v; }, { placeholder: '예: 07:30 (모르면 비워 두세요)' }));
+  }
+
+  /* 내 흐름 찾기: 본앱의 일곱 질문과 같은 계산. 답은 기기에만 남고, 서버에는 A·B 결과만 간다. */
+  function flowKey() { return [state.d.cal, state.d.leap ? 1 : 0, String(state.d.birth || '').trim(), state.d.gender].join('|'); }
+  let flowCards = null, flowErr = '';
+  function resetFlowIfChanged() {
+    if (!state.d.fkey || state.d.fkey === flowKey()) return;
+    state.d.fkey = ''; state.d.fans = []; state.d.flow = ''; flowCards = null; save();
+    const old = $('q_flow'); if (old) old.replaceWith(flowNode());
+  }
+  function openFlow() {
+    const bad = String(state.d.birth || '').trim() ? validateBirthFields(true) : { msg: '생년월일과 성별을 먼저 적어 주세요.', id: 'f_birth' };
+    if (bad) { showErr(bad.msg, bad.id.replace('edit_sex_q', 'q_sex').replace('edit_', 'f_')); flowErr = bad.msg; redrawFlow(); return; }
+    clearErr(); flowErr = '';
+    loadEngine().then(function (E) {
+      const b = resolveBirth(), t = parseTimeInput(state.d.btime) || null;
+      if (!b || !b.y) return;
+      flowCards = E.flowCards({ y: b.y, m: b.m, d: b.d, hh: t ? t.hh : null, mi: t ? t.mi : 0, sex: state.d.gender === '여성' ? 'female' : 'male' });
+      if (state.d.fkey !== flowKey()) { state.d.fkey = flowKey(); state.d.fans = []; state.d.flow = ''; }
+      save(); redrawFlow();
+    }).catch(function () { flowErr = '질문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; redrawFlow(); });
+  }
+  function redrawFlow() { const old = $('q_flow'); if (old) old.replaceWith(flowNode()); }
+  function judgeFlow() {
+    let a = 0, b = 0, u = 0;
+    state.d.fans.forEach(function (x) { if (x === 'A') a++; else if (x === 'B') b++; else u++; });
+    if (a === b || u >= 3) return '모르겠다';
+    return a > b ? 'A 흐름' : 'B 흐름';
+  }
+  function flowNode() {
+    const q = el('div', 'q'); q.id = 'q_flow';
+    const l = el('div', 'l', '내 인생의 계절 흐름'); l.id = 'f_flow_l';
+    q.appendChild(l);
+    q.appendChild(el('p', 's', '생일이 같아도 계절 흐름은 A와 B, 두 가지가 있어요. 둘은 계절이 정반대라서 맞는 쪽을 알아야 해요. 모르시면 아래에서 질문 몇 개로 찾아보세요. 2분쯤 걸려요.'));
+    q.appendChild(chipGroup(['A 흐름', 'B 흐름', '모르겠다'], function () { return state.d.flow; }, function (v) { state.d.flow = v; save(); }, 'f_flow_l'));
+    const n = flowCards ? flowCards.length : 0, k = state.d.fans.length;
+    if (!flowCards) {
+      const b = el('button', 'wide', k ? '내 흐름 다시 찾기' : '내 흐름 찾기');
+      b.type = 'button'; b.id = 'findFlow'; b.onclick = function () { state.d.fans = []; openFlow(); };
+      q.appendChild(b);
+      if (flowErr) q.appendChild(el('p', 'm', flowErr));
+      return q;
+    }
+    const box = el('div', 'flowBox'); box.id = 'flowBox';
+    if (k < n) {
+      const c = flowCards[k];
+      box.appendChild(el('p', 's', (k + 1) + ' / ' + n));
+      box.appendChild(el('p', 'l', c.from + '~' + c.to + '년, ' + c.a0 + '~' + c.a1 + '세쯤에는 어느 쪽에 더 가까우셨나요?'));
+      const order = k % 2 ? ['B', 'A'] : ['A', 'B'];
+      order.concat(['U']).forEach(function (x) {
+        const b = el('button', 'opt', x === 'U' ? '잘 모르겠다' : c[x]);
+        b.type = 'button'; b.setAttribute('data-pick', x);
+        b.onclick = function () {
+          state.d.fans.push(x);
+          if (state.d.fans.length === n) state.d.flow = judgeFlow();
+          save(); redrawFlow();
+          const nb = $('flowBox'); if (nb) { nb.tabIndex = -1; try { nb.focus({ preventScroll: true }); nb.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+        };
+        box.appendChild(b);
+      });
+      if (k > 0) {
+        const back = el('button', 'linkbtn', '앞 질문으로'); back.type = 'button';
+        back.onclick = function () { state.d.fans.pop(); save(); redrawFlow(); };
+        box.appendChild(back);
+      }
+    } else {
+      const f = judgeFlow();
+      box.appendChild(el('p', 'l', f === '모르겠다' ? '두 흐름이 비슷하게 나왔어요' : f + '에 더 가까우세요'));
+      box.appendChild(el('p', 's', f === '모르겠다' ? '이럴 때는 A 흐름으로 먼저 쓰고, B 흐름이면 어떻게 달라지는지도 글에서 말씀드려요. 3단계에서 바꿔 볼 수도 있어요.' : '이 흐름으로 글을 써 드릴게요. 나와 다른 것 같으면 위에서 직접 바꾸셔도 돼요.'));
+      const again = el('button', 'linkbtn', '다시 고르기'); again.type = 'button';
+      again.onclick = function () { state.d.fans = []; state.d.flow = ''; save(); redrawFlow(); };
+      box.appendChild(again);
+    }
+    q.appendChild(box);
+    return q;
+  }
+
   function renderStep1() {
     const m = $('m'); m.textContent = '';
     while (state.d.ev.length < MIN_EVENTS) state.d.ev.push(blankEvent());
 
     const h1 = el('h1', '', '나의 경험을 적어 주세요');
     m.appendChild(h1);
-    m.appendChild(el('p', 's', '일이나 사업처럼 큰 결정을 앞두고 계신 분께 부탁드려요. 지금까지 겪으신 일을 2개 이상 적어 주시면, 그걸 읽고 쓴 글 두 편을 드려요. 3개면 더 좋고요. 무료이고 15분쯤 걸려요. 만 19세부터 참여할 수 있어요.'));
-    m.appendChild(el('p', 's', '적는 동안에는 답이 이 기기에만 저장돼요. "제출하고 두 편 글 받기"를 누르면 글을 만들고 비교를 기록하려고 서버(Cloudflare Worker · Google Sheets)로 보내요. 중간에 나갔다가 다시 열어도 이어서 적을 수 있어요.'));
+    m.appendChild(el('p', 's', '일이나 사업처럼 큰 결정을 앞두고 계신 분께 부탁드려요. 지금까지 겪으신 일을 2개 이상 적어 주시면, 그걸 읽고 쓴 글 두 편을 드려요. 3개면 더 좋고요. 무료이고 20분쯤 걸려요. 만 19세부터 참여할 수 있어요.'));
+    m.appendChild(el('p', 's', '적는 동안에는 답이 이 기기에만 저장돼요. "제출하고 글 두 편 받기"를 누르면 글을 만들고 비교를 기록하려고 서버(Cloudflare Worker · Google Sheets)로 보내요. 중간에 나갔다가 다시 열어도 이어서 적을 수 있어요.'));
 
     const box = el('div', 'box');
     const ul = el('ul');
@@ -809,7 +971,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       '적어 주신 내용으로 짧은 글 두 편을 써 드리고, 어느 글이 더 도움이 됐는지 여쭤요. 이 시험과 질문지를 고치는 데만 쓰고, 공개하거나 광고에는 쓰지 않아요.',
       '글은 미국 회사 Anthropic의 AI 서비스 Claude가 써요. 연락처는 받지 않지만, 본문에 직접 적으신 이름이나 회사명까지 자동으로 지우기는 어려워요. \'선배\', \'전 회사\'처럼 다른 이름으로 적어 주세요. AI 사용에 동의하지 않으시면 참여하기 어려워요.',
       '글을 드린 날부터 30일 안에 저희가 가진 답과 보내 드린 글, AI 대화를 지워요. 그 전에 말씀하시면 바로 지우고요. AI 회사 서버에는 지운 뒤에도 보통 30일까지 더 남을 수 있고, 법이나 안전 규정 때문에 더 오래 남는 경우도 있어요.',
-      '적어 주신 답과 글 두 편은 누가 썼는지 알 수 있는 정보 없이 Google Sheets에 저장하고, 30일 안에 지워요. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남아요.',
+      '생년월일, 성별, 태어난 시간은 적으신 분만 받아요. 타고난 성품과 계절을 계산하고 글을 쓰는 데만 쓰고, 적어 주신 답과 함께 시험 서버와 AI 회사로 보내요.',
+      '이름과 연락처는 저장하지 않아요. 적어 주신 답과 글 두 편은 Google Sheets에 저장하고, 생년월일까지 포함해서 30일 안에 지워요. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남아요.',
       '글을 읽으신 뒤 두 번에 나눠서 10분쯤, 일주일 뒤에 1분쯤 질문을 드려요. 일주일 뒤에는 연락처를 받지 않아서 알림이 가지 않으니, 참여하신 같은 휴대폰·브라우저에서 같은 주소를 다시 열어 주셔야 해요. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 돼요.',
       '내 이름과 다른 사람 이름, 회사 이름, 연락처, 병명은 적지 말아 주세요. "선배", "전 회사"처럼 적어 주시면 돼요.'
     ].forEach(function (t) { ul.appendChild(el('li', '', t)); });
@@ -818,7 +981,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
     const ckTop = el('div'); ckTop.id = 'ck_top';
     ckTop.appendChild(checkField('만 19세 이상이에요', function () { return state.d.adult; }, function (v) { state.d.adult = v; }, 'ck_adult'));
-    ckTop.appendChild(checkField('위 내용과 AI 사용에 동의해요', function () { return state.d.ok; }, function (v) { state.d.ok = v; }, 'ck_ok'));
+    ckTop.appendChild(checkField('위 내용을 읽었고, 답을 보내는 것과 AI 사용에 동의해요', function () { return state.d.ok; }, function (v) { state.d.ok = v; }, 'ck_ok'));
     m.appendChild(ckTop);
 
     m.appendChild(el('h2', '', '먼저 몇 가지만 여쭐게요'));
@@ -827,21 +990,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     m.appendChild(textField('f_paid', '이 고민 때문에 돈이나 시간을 이미 써 보셨나요? 어디에, 얼마쯤 쓰셨나요?',
       function () { return state.d.paid; }, function (v) { state.d.paid = v; }, { placeholder: '책, 강의, 상담, 사주 등', chips: ['없음'] }));
 
-    m.appendChild(el('h2', '', '타고난 성품과 그때의 계절 (권장)'));
-    m.appendChild(el('p', 's', '생년월일을 적어 주시면 태어난 계절의 기질과 그날의 성품, 지나온 일이 있던 해의 인생 절기를 계산해서 보고서에 담아 드려요. 적지 않고 제출해도 돼요. (양력 기준) 생년월일은 이 계산과 30일 동안의 보관에만 쓰고, 다른 데는 쓰지 않아요.'));
-    m.appendChild(textField('f_birth', '생년월일 (양력)', function () { return state.d.birth; }, function (v) { state.d.birth = v; }, { placeholder: '예: 1980-03-15' }));
-    const qSex = el('div', 'q'); qSex.id = 'q_sex';
-    const lSex = el('div', 'l', '성별'); lSex.id = 'f_sex_l';
-    qSex.appendChild(lSex);
-    qSex.appendChild(chipGroup(['남성', '여성'], function () { return state.d.gender; }, function (v) { state.d.gender = v; save(); }, 'f_sex_l'));
-    m.appendChild(qSex);
-    m.appendChild(textField('f_btime', '태어난 시간 (선택)', function () { return state.d.btime; }, function (v) { state.d.btime = v; }, { placeholder: '예: 07:30 (모르면 비워 두세요)' }));
-    const qFlow = el('div', 'q'); qFlow.id = 'q_flow';
-    const lFlow = el('div', 'l', '인생사계에서 본 내 흐름 (선택)'); lFlow.id = 'f_flow_l';
-    qFlow.appendChild(lFlow);
-    qFlow.appendChild(chipGroup(['A 흐름', 'B 흐름', '모르겠다'], function () { return state.d.flow; }, function (v) { state.d.flow = v; save(); }, 'f_flow_l'));
-    m.appendChild(qFlow);
-    m.appendChild(el('p', 's', '모르시면 비워 두셔도 돼요. A 흐름을 기본으로 보고, B 흐름과 절기가 다른 해는 보고서에서 따로 짚어 드려요.'));
+    m.appendChild(el('h2', '', '생년월일 (적어 주시면 더 좋아요)'));
+    m.appendChild(el('p', 's', '생년월일을 적어 주시면 타고난 성품과, 지난 일이 있던 해의 계절까지 넣어서 글을 써 드려요. 적지 않고 제출하셔도 돼요.'));
+    birthFields(m, 'f');
+    m.appendChild(flowNode());
 
     m.appendChild(el('h2', '', '지금 앞둔 결정과 고민'));
     m.appendChild(el('p', 's', '두세 줄이면 돼요. 글로 적기 불편하시면 휴대폰 자판의 마이크로 말해서 적으셔도 돼요.'));
@@ -851,6 +1003,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     m.appendChild(textField('f_fear', '이번 결정에서 가장 걱정되는 점은 무엇인가요?',
       function () { return state.d.fear; }, function (v) { state.d.fear = v; },
       { multiline: true, placeholder: '가장 걱정되는 점', chips: ['잘 모르겠다'] }));
+    m.appendChild(textField('f_want', '이 결정으로 가장 얻고 싶은 것은 무엇인가요? (선택)',
+      function () { return state.d.want; }, function (v) { state.d.want = v; }, { placeholder: '예: 돈, 내 시간, 보람' }));
+    m.appendChild(textField('f_near', '가족이나 가까운 사람은 뭐라고 하나요? (선택)',
+      function () { return state.d.near; }, function (v) { state.d.near = v; }, { placeholder: '예: 조금 더 생각해 보라고 한다', chips: ['아직 말하지 않았다'] }));
 
     m.appendChild(el('h2', '', '지나온 일'));
     m.appendChild(el('p', 's', '앞의 고민과 관계없는 일이어도 돼요. 꼭 잘한 일이 아니어도 돼요. 2개 이상 적어 주시고, 3개면 더 좋아요. 짧게 적으셔도 돼요.'));
@@ -881,7 +1037,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       m.appendChild(fill);
     }
 
-    const go = el('button', 'cta', '제출하고 두 편 글 받기');
+    const go = el('button', 'cta', '제출하고 글 두 편 받기');
     go.type = 'button'; go.id = 'go';
     go.onclick = onStep1Go;
     m.appendChild(go);
@@ -913,13 +1069,14 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       return { msg: '만 19세 이상에 체크하셔야 제출할 수 있어요.', id: 'ck_adult' };
     }
     if (!state.d.ok) {
-      return { msg: '위 내용과 AI 사용에 동의하셔야 제출할 수 있어요.', id: 'ck_ok' };
+      return { msg: '위 내용에 동의하셔야 제출할 수 있어요.', id: 'ck_ok' };
     }
     if (!String(state.d.decision || '').trim()) {
       return { msg: '어떤 결정을 앞두고 계신지 적어 주세요.', id: 'f_decision' };
     }
     const birthBad = validateBirthFields(false);
     if (birthBad) return birthBad;
+    if (String(state.d.birth || '').trim() && !state.d.flow) return { msg: '내 흐름을 골라 주세요. 모르시면 "내 흐름 찾기"를 눌러 주세요.', id: 'q_flow' };
     const usable = usableEvents();
     if (!usable.length) {
       return { msg: '지나온 일을 적어 주세요. "무슨 일이었나요?" 칸에 2개 이상 적어 주시면 돼요.', id: 'f_w0' };
@@ -932,7 +1089,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   function step1ApiBody() {
     const events = state.d.ev.filter(hasEvent).slice(0, 5).map(function (e) {
-      return { kind: e.kind || '', what: e.what || '', ending: e.ending || '', when: e.when || '', consulted: e.consulted || '', prep: e.prep || '', retro: e.retro || '' };
+      return { kind: e.kind || '', what: e.what || '', ending: endingForServer(e), when: e.when || '', consulted: e.consulted || '', prep: e.prep || '', retro: e.retro || '' };
     });
     // 별명·연락처는 화면에서도 받지 않고 서버로도 보내지 않는다.
     return {
@@ -940,11 +1097,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       consent: state.d.ok === true,
       deadline: state.d.due || '',
       prior_spend: state.d.paid || '',
-      birth_date: String(state.d.birth || '').trim(),
+      birth_date: birthForServer(),
       gender: state.d.gender === '여성' ? 'female' : (state.d.gender === '남성' ? 'male' : ''),
       birth_time: String(state.d.btime || '').trim(),
       flow: state.d.flow === 'A 흐름' ? 'A' : (state.d.flow === 'B 흐름' ? 'B' : ''),
-      decision: state.d.decision || '',
+      decision: decisionForServer(),
       worry: state.d.fear || '',
       events: events
     };
@@ -1232,16 +1389,17 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   function step1Payload() {
     const events = state.d.ev.filter(hasEvent).slice(0, 5).map(function (e) {
-      return { kind: e.kind || '', what: e.what || '', ending: e.ending || '', when: e.when || '', consulted: e.consulted || '', prep: e.prep || '', retro: e.retro || '' };
+      return { kind: e.kind || '', what: e.what || '', ending: endingForServer(e), when: e.when || '', consulted: e.consulted || '', prep: e.prep || '', retro: e.retro || '' };
     });
     return {
       deadline: state.d.due || '', prior_spend: state.d.paid || '',
       birth_given: !!String(state.d.birth || '').trim(),
-      birth_year: (function () { const b = parseBirthInput(state.d.birth); return (b && b.y) ? b.y : ''; })(),
+      birth_year: (function () { const b = resolveBirth(); return (b && b.y) ? b.y : ''; })(),
       gender: state.d.gender || '',
+      flow_found_here: state.d.fans.length > 0, birth_calendar: state.d.cal || '',
       birth_time_given: !!String(state.d.btime || '').trim(),
       flow_pref: state.d.flow || '',
-      decision: state.d.decision || '', worry: state.d.fear || '', events: events
+      decision: decisionForServer(), worry: state.d.fear || '', events: events
     };
   }
 
@@ -1431,11 +1589,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     return {
       session_id: state.session.session_id,
       blind_token: state.session.blind_token,
-      birth_date: String(state.d.birth || '').trim(),
+      birth_date: birthForServer(),
       gender: state.d.gender === '여성' ? 'female' : (state.d.gender === '남성' ? 'male' : ''),
       birth_time: String(state.d.btime || '').trim(),
       flow: state.d.flow === 'A 흐름' ? 'A' : (state.d.flow === 'B 흐름' ? 'B' : ''),
-      decision: state.d.decision || '',
+      decision: decisionForServer(),
       worry: state.d.fear || '',
       events: step1Payload().events,
       regenerate: !!regenerate
@@ -1543,7 +1701,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (S.birth_given) {
       const flowTxt = S.flow_used === 'B' ? 'B 흐름' : 'A 흐름';
       const line = el('p', '');
-      line.appendChild(el('b', '', '지금은 인생의 ' + S.now.stage + ' · ' + S.now.term + ' 구간이에요'));
+      line.appendChild(el('b', '', '지금은 인생의 ' + S.now.stage + ' · ' + S.now.term + ' 시기예요'));
       line.appendChild(document.createTextNode(' (' + flowTxt + ')'));
       card.appendChild(line);
       card.appendChild(el('p', '', S.now.one + '. ' + S.now.nick + '이에요.'));
@@ -1551,7 +1709,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       card.appendChild(el('p', 's', '이 계절은 ' + ymKorean(S.now.started) + '에 시작해서 ' + ymKorean(S.now.ends) + '까지 이어져요. 다음 계절은 ' + S.next.stage + ' · ' + S.next.term + '이고, ' + ymKorean(S.next.starts) + '부터예요.'));
       card.appendChild(el('p', 's', '타고난 성품: ' + S.nature_head + ' · 사주 ' + S.saju_text));
       if (!S.flow_known) {
-        card.appendChild(el('p', 's', '흐름을 적지 않으셔서 A 흐름을 기본으로 봤어요. B 흐름으로 보면 지금은 ' + S.alt.stage + ' · ' + S.alt.term + ' 구간이에요. 아래에서 흐름을 바꿔 다시 쓸 수 있어요.'));
+        card.appendChild(el('p', 's', '흐름을 모른다고 하셔서 A 흐름으로 먼저 봤어요. B 흐름으로 보면 지금은 ' + S.alt.stage + ' · ' + S.alt.term + ' 시기예요. 아래에서 흐름을 바꿔 다시 쓸 수 있어요.'));
       } else if (S.same_terms_now) {
         card.appendChild(el('p', 's', '지금은 A 흐름과 B 흐름이 같은 절기예요.'));
       }
@@ -1574,15 +1732,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
     const edit = el('div', 'seasonEdit'); edit.id = 'seasonEdit';
     edit.appendChild(el('p', 's', '적어 주신 생년월일과 흐름이 맞는지 확인해 주세요. 다르면 고친 뒤 그 자리에서 보고서를 다시 쓸 수 있어요.'));
-    const editRow = el('div', 'row');
-    editRow.appendChild(textField('edit_birth', '생년월일 (양력)', function () { return state.d.birth; }, function (v) { state.d.birth = v; }, { placeholder: '예: 1980-03-15' }));
-    editRow.appendChild(textField('edit_btime', '태어난 시간 (선택)', function () { return state.d.btime; }, function (v) { state.d.btime = v; }, { placeholder: '예: 07:30 (모르면 비워 두세요)' }));
-    edit.appendChild(editRow);
-    const qes = el('div', 'q'); qes.id = 'edit_sex_q';
-    const les = el('div', 'l', '성별'); les.id = 'edit_sex_l';
-    qes.appendChild(les);
-    qes.appendChild(chipGroup(['남성', '여성'], function () { return state.d.gender; }, function (v) { state.d.gender = v; save(); }, 'edit_sex_l'));
-    edit.appendChild(qes);
+    birthFields(edit, 'edit');
     const qef = el('div', 'q'); qef.id = 'edit_flow_q';
     const lef = el('div', 'l', '인생사계에서 본 내 흐름'); lef.id = 'edit_flow_l';
     qef.appendChild(lef);
@@ -1609,17 +1759,17 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       m.appendChild(el('p', 's', '보고서를 다시 쓰지 못했어요.' + (R.message ? ' ' + R.message : '') + ' 잠시 뒤 다시 시도해 주세요.'));
     }
 
-    m.appendChild(el('h2', '', '계절과 성품까지 더해진 보고서는 어떠셨나요?'));
+    m.appendChild(el('h2', '', S.birth_given ? '계절과 성품까지 넣은 글은 어떠셨나요?' : '지난 일로 쓴 글은 어떠셨나요?'));
     m.appendChild(el('p', 's', '두 가지만 여쭐게요. 고르지 않고 건너뛰어도 괜찮아요.'));
 
     const qsa = el('div', 'q');
-    const lsa = el('div', 'l', 'A. 계절과 성품까지 담긴 보고서가 이번 결정을 생각하는 데 도움이 되었나요?'); lsa.id = 'l_help';
+    const lsa = el('div', 'l', S.birth_given ? 'A. 계절과 성품 이야기가 이번 결정을 생각하는 데 도움이 됐나요?' : 'A. 읽으신 글이 이번 결정을 생각하는 데 도움이 됐나요?'); lsa.id = 'l_help';
     qsa.appendChild(lsa);
     qsa.appendChild(chipGroup(['훨씬 더', '조금 더', '차이 없음', '오히려 덜 도움', '판단 어려움'], function () { return C2.help; }, function (v) { C2.help = v; save(); }, 'l_help'));
     m.appendChild(qsa);
 
     const qst = el('div', 'q');
-    const lst = el('div', 'l', 'B. 이 보고서를 읽고, 글을 믿는 마음이 달라졌나요?'); lst.id = 'l_trust';
+    const lst = el('div', 'l', S.birth_given ? 'B. 계절과 성품 이야기를 읽고 나서, 글을 더 믿게 됐나요?' : 'B. 읽고 나서 이 글을 더 믿게 됐나요?'); lst.id = 'l_trust';
     qst.appendChild(lst);
     qst.appendChild(chipGroup(['높아졌다', '변화 없다', '낮아졌다', '판단하기 어렵다'], function () { return C2.trust; }, function (v) { C2.trust = v; save(); }, 'l_trust'));
     m.appendChild(qst);
@@ -1772,6 +1922,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     box.appendChild(el('p', 's', '지우고 싶으시면 고객지원 페이지에 생년월일 없이 위 세션 ID만 알려 주세요.'));
     m.appendChild(box);
     m.appendChild(appLinkNode());
+    const inv = el('button', 'wide', '지인에게 보낼 참여 링크 복사'); inv.type = 'button'; inv.id = 'copyInvite';
+    inv.onclick = function () { copyText(location.origin + location.pathname, inv, '지인에게 보낼 참여 링크 복사'); };
+    m.appendChild(inv);
+    m.appendChild(el('p', 's', '지인에게는 이 링크를 보내 주세요. 지금 주소창에 있는 주소는 내 후기를 남기는 주소라, 다른 분에게 보내면 안 돼요.'));
 
     if (state.flags.day7) {
       m.appendChild(el('p', 's', '일주일 뒤 후기까지 남겨 주셔서 정말 고마워요.'));
@@ -1804,6 +1958,13 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const lockMs = Math.max(clientLocked ? day7DueAt() : 0, serverLocked ? serverLockMs : 0);
     const lockDate = fmtDate(locked ? lockMs : day7DueAt());
     m.appendChild(el('h1', '', '7일 뒤 짧은 후기 (' + lockDate + '부터 답할 수 있어요)'));
+    if (untouchedRecovered()) {
+      const nb = el('div', 'box'); nb.id = 'newHere';
+      nb.appendChild(el('p', '', '이 주소는 이미 참여하신 분이 후기를 남기는 곳이에요. 처음 오셨다면 아래 버튼을 눌러 처음부터 참여해 주세요.'));
+      const ns = el('button', 'wide', '처음 왔어요 · 처음부터 참여하기');
+      ns.type = 'button'; ns.id = 'startFresh'; ns.onclick = resetAll;
+      nb.appendChild(ns); m.appendChild(nb);
+    }
     if (locked) {
       const box = el('div', 'box lock'); box.id = 'day7Lock';
       box.appendChild(el('p', '', '아직 7일이 지나지 않아 ' + lockDate + '부터 답하실 수 있어요.'));
@@ -1813,7 +1974,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       const back = el('button', 'wide', '완료 화면으로 돌아가기');
       back.type = 'button'; back.id = 'backDone';
       back.onclick = function () { state.screen = 'done'; save(); render(); };
-      m.appendChild(back);
+      if (!untouchedRecovered()) m.appendChild(back);
       appendFooter(m);
       return;
     }
@@ -1835,7 +1996,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     m.appendChild(el('h2', '', '마지막 질문이에요'));
     m.appendChild(el('p', 's', '지금 결제되는 건 없어요.'));
     const qb = el('div', 'q');
-    const lb = el('div', 'l', '7쪽 맞춤 보고서가 29,900원이라면 지금은?'); lb.id = 'l_buy7';
+    const lb = el('div', 'l', '지금 다시 생각해 보면, 7쪽 보고서를 29,900원에 사시겠어요?'); lb.id = 'l_buy7';
     qb.appendChild(lb);
     qb.appendChild(chipGroup(['구매할 의향이 있다', '필요하지만 가격을 고민해 보겠다', '현재로서는 구매할 의향이 없다', '보고서 내용을 더 확인한 후 결정하고 싶다'], function () { return D7.buy7; }, function (v) { D7.buy7 = v; save(); }, 'l_buy7'));
     m.appendChild(qb);
@@ -1954,7 +2115,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       resetAll();
     };
     f.appendChild(b);
-    const p1 = el('p', 's', '적는 동안에는 답이 이 기기에만 저장돼요. "제출하고 두 편 글 받기"를 누르면 글을 만들고 비교를 기록하려고 서버(Cloudflare Worker · Google Sheets)로 보내요.');
+    const p1 = el('p', 's', '적는 동안에는 답이 이 기기에만 저장돼요. "제출하고 글 두 편 받기"를 누르면 글을 만들고 비교를 기록하려고 서버(Cloudflare Worker · Google Sheets)로 보내요.');
     const note = el('p', 's', '이 버튼은 이 기기에 저장된 임시 답만 지워요. 이미 서버로 보낸 시험 자료를 지우고 싶으시면 지원 페이지로 요청해 주세요. ');
     const sl = el('a', '', '지원 페이지(데이터 삭제 요청)');
     sl.href = SUPPORT_URL; sl.target = '_blank'; sl.rel = 'noopener';
@@ -2029,5 +2190,6 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   }
 
   render();
+  if (state.d.cal === '음력') loadEngine().catch(function () {});
 })();
 </script></body></html>
