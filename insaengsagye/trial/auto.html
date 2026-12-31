@@ -460,6 +460,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   /* 글 본문 렌더: 짧고 문장부호로 끝나지 않는 줄은 소제목(h2), '|'로 이은 줄은 표로 (cmp.html 과 같은 규칙) */
   function tableNode(rows) {
     const wrap = el('div', 'tbl');
+    if (rows.length > 1 && rows[0].length === 2 && rows[0][0] === '언제') rows = rows.slice(1);
     if (/^(오늘|내일|이번 주|이번 달|일주일|다음 주|한 달|두 달|석 달|세 달|여섯 달|반년|올해|내년|그 뒤|\d+(일|주|달|개월))/.test(rows[0][0] || '')) {
       const dl = el('dl', 'todo');
       rows.forEach(function (r) { dl.appendChild(el('dt', '', r[0])); dl.appendChild(el('dd', '', r.slice(1).filter(Boolean).join(' · '))); });
@@ -675,20 +676,20 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     nature_head: '여름에 태어난 풀과 덩굴 같은 사람', saju_text: '병인년 · 갑오월 · 을유일', born_season: '여름',
     now: {
       term: '청명', stage: '늦봄', group: '봄', nick: '끊긴 연락이 다시 오는 계절',
-      one: '끊겼던 연락과 제안을 다시 이어 보는 구간',
+      one: '끊겼던 연락과 제안을 다시 이어 보는 시기',
       now: '오래 연락이 끊겼던 지인에게서 전화가 오거나 작은 부탁이 들어올 수 있는 시기예요.',
       care: '이번 주 일정표에 가장 중요한 일 하나의 시간을 먼저 적어 두면 좋아요.',
       good: '끊겼던 연락을 다시 이어 보기 좋은 때예요.',
       started: '2025-02', ends: '2027-08', began_in_that_year: false, ends_in_that_year: false
     },
-    next: { term: '곡우', stage: '늦봄', group: '봄', nick: '봄을 마무리하고 입하를 준비하는 계절', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 구간', starts: '2027-08' },
-    alt: { flow: 'B', term: '한로', stage: '늦가을', group: '가을', nick: '이름값을 지키는 계절', one: '새 판을 벌이는 대신 하던 일의 값을 지키는 구간' },
+    next: { term: '곡우', stage: '늦봄', group: '봄', nick: '봄을 마무리하고 입하를 준비하는 계절', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 시기', starts: '2027-08' },
+    alt: { flow: 'B', term: '한로', stage: '늦가을', group: '가을', nick: '이름값을 지키는 계절', one: '새 판을 벌이는 대신 하던 일의 가치를 지키는 시기' },
     events: [
       { year: 2018, term: '우수', stage: '이른 봄', group: '봄', alt_term: '처서', alt_stage: '초가을', other_flow: 'B' },
       { year: 2021, term: '경칩', stage: '봄', group: '봄', alt_term: '백로', alt_stage: '가을', other_flow: 'B' }
     ],
     timeline: [
-      { year: 2027, term: '곡우', stage: '늦봄', group: '봄', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 구간', season_from: '2025-02', season_to: '2027-08', year_relation: '태어난 해와 잘 어울리는 해예요.' },
+      { year: 2027, term: '곡우', stage: '늦봄', group: '봄', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 시기', season_from: '2025-02', season_to: '2027-08', year_relation: '태어난 해와 잘 어울리는 해예요.' },
       { year: 2028, term: '곡우', stage: '늦봄', group: '봄', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 시기', season_from: '2027-08', season_to: '2030-02', year_relation: '크게 부딪히지 않는 무난한 해예요.' }
     ]
   };
@@ -743,13 +744,13 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       summary.flow_known = (b.flow === 'A' || b.flow === 'B');
       if (wantB) {
         const nA = summary.now, aB = summary.alt;
-        summary.now = Object.assign({}, nA, { term: aB.term, stage: aB.stage, group: aB.group, nick: aB.nick, one: aB.one });
+        summary.now = Object.assign({}, nA, { term: aB.term, stage: aB.stage, group: aB.group, nick: aB.nick, one: aB.one, now: '새 일을 벌이기보다 지금 하는 일을 지키는 게 좋은 시기예요.' });
         summary.alt = Object.assign({}, aB, { flow: 'A', term: nA.term, stage: nA.stage, group: nA.group, nick: nA.nick, one: nA.one });
-        summary.next = { term: '상강', stage: '늦가을', group: '가을', nick: '한 해를 매듭짓고 내 것으로 만드는 계절', one: '해 둔 일의 값을 눈에 보이게 하는 구간', starts: '2027-08' };
+        summary.next = { term: '상강', stage: '늦가을', group: '가을', nick: '한 해를 잘 마무리하는 계절', one: '그동안 한 일을 정리해 보여 주는 시기', starts: '2027-08' };
       }
     }
     const out = { ok: true, insaeng_side: '나', summary: summary };
-    if (b.regenerate === true) { out.report = DEMO_REPORT_TEXT; out.report_status = 'ok'; }
+    if (b.regenerate === true) { out.report = '연습 모드라서 흐름을 바꿔도 아래 글은 그대로예요. 실제로는 새로 써 드려요.\n\n' + DEMO_REPORT_TEXT; out.report_status = 'ok'; }
     return out;
   }
 
@@ -814,10 +815,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       function (v) { state.d.ev[idx].reason = v; },
       { placeholder: '예: 손님이 많은 자리인지 알아보지 않았다' }));
 
-    card.appendChild(textField('f_y' + idx, '언제쯤이었나요?',
+    card.appendChild(textField('f_y' + idx, '언제 정하셨나요? (기억나면 월까지)',
       function () { return state.d.ev[idx].when; },
       function (v) { state.d.ev[idx].when = v; },
-      { placeholder: '예: 2018년쯤, 서른 살 무렵' }));
+      { placeholder: '예: 2018년 3월쯤' }));
 
     card.appendChild(textField('f_t' + idx, '정하기 전에 누구와 이야기했나요?',
       function () { return state.d.ev[idx].consulted; },
@@ -860,7 +861,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   /* 생년월일(양력·음력)·성별·태어난 시간. pre: 1단계 'f', 3단계 'edit' */
   function birthFields(box, pre) {
-    function touched() { if (pre === 'f') resetFlowIfChanged(); }
+    function touched() { resetFlowIfChanged(); }
     const qc = el('div', 'q');
     const lc = el('div', 'l', '생일은 양력인가요, 음력인가요?'); lc.id = pre + '_cal_l';
     qc.appendChild(lc);
@@ -891,8 +892,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const old = $('q_flow'); if (old) old.replaceWith(flowNode());
   }
   function openFlow() {
-    const bad = String(state.d.birth || '').trim() ? validateBirthFields(true) : { msg: '생년월일과 성별을 먼저 적어 주세요.', id: 'f_birth' };
-    if (bad) { showErr(bad.msg, bad.id.replace('edit_sex_q', 'q_sex').replace('edit_', 'f_')); flowErr = bad.msg; redrawFlow(); return; }
+    const bad = String(state.d.birth || '').trim() ? validateBirthFields(true) : { msg: '생년월일과 성별을 먼저 적어 주세요.', id: state.screen === 'step3' ? 'edit_birth' : 'f_birth' };
+    if (bad) { showErr(bad.msg, state.screen === 'step3' ? bad.id : bad.id.replace('edit_sex_q', 'q_sex').replace('edit_', 'f_')); flowErr = bad.msg; redrawFlow(); return; }
     clearErr(); flowErr = '';
     loadEngine().then(function (E) {
       const b = resolveBirth(), t = parseTimeInput(state.d.btime) || null;
@@ -908,10 +909,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     state.d.fans.forEach(function (x) { if (x === 'A') a++; else if (x === 'B') b++; else u++; });
     return { a: a, b: b, u: u, n: state.d.fans.length };
   }
-  /* v2.1.0: A·B 1표 차이(4:3 등)는 단정하지 않고 유보한다 — 동률·모름 3개+ 유보 규칙은 그대로. */
+  /* 한 개 차이(4:3)는 더 많이 고른 쪽으로 쓰되 확실하지 않다고 알린다.
+     '모르겠다'로 보내면 서버가 A로 쓰므로, B를 더 많이 고른 분이 반대 계절의 글을 받게 된다. */
   function judgeFlow() {
     const q = flowCounts();
-    if (q.a === q.b || q.u >= 3 || Math.abs(q.a - q.b) <= 1) return '모르겠다';
+    if (q.a === q.b || q.u >= 3) return '모르겠다';
     return q.a > q.b ? 'A 흐름' : 'B 흐름';
   }
   function flowNode() {
@@ -951,22 +953,17 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         box.appendChild(back);
       }
     } else {
-      const f = judgeFlow();
-      const q = flowCounts();
-      const closeHold = (f === '모르겠다' && q.u < 3 && q.a !== q.b && Math.abs(q.a - q.b) === 1);
-      if (closeHold) {
-        box.appendChild(el('p', 'l', '근소한 차이 · 판정 유보(아직 뚜렷하지 않아요)'));
-        box.appendChild(el('p', 's', 'A 흐름 ' + q.a + '표, B 흐름 ' + q.b + '표로 한 표 차이예요. 한 표 차이로는 어느 흐름으로 단정하지 않아요. 이럴 때는 A 흐름으로 먼저 글을 쓰고, B 흐름이면 어떻게 달라지는지도 글에서 말씀드려요. 3단계에서 바꿔 볼 수도 있어요.'));
-      } else {
-        box.appendChild(el('p', 'l', f === '모르겠다' ? '두 흐름이 비슷하게 나왔어요' : f + '에 더 가까우세요'));
-        box.appendChild(el('p', 's', f === '모르겠다' ? '이럴 때는 A 흐름으로 먼저 쓰고, B 흐름이면 어떻게 달라지는지도 글에서 말씀드려요. 3단계에서 바꿔 볼 수도 있어요.' : '이 흐름으로 글을 써 드릴게요. 나와 다른 것 같으면 위에서 직접 바꾸셔도 돼요.'));
-      }
-      if (f === '모르겠다') {
+      const f = judgeFlow(), q = flowCounts(), close = f !== '모르겠다' && Math.abs(q.a - q.b) === 1;
+      box.appendChild(el('p', 'l', f === '모르겠다' ? '두 흐름이 비슷하게 나왔어요' : close ? f + '에 조금 더 가까우세요 (한 개 차이라 확실하지 않아요)' : f + '에 더 가까우세요'));
+      box.appendChild(el('p', 's', 'A 흐름 ' + q.a + '개, B 흐름 ' + q.b + '개' + (q.u ? ', 잘 모르겠다 ' + q.u + '개' : '') + '를 고르셨어요.' + (close ? ' 글을 읽어 보고 나와 다르면 3단계에서 바꿔 보세요.' : '')));
+      box.appendChild(el('p', 's', f === '모르겠다' ? '이럴 때는 A 흐름으로 먼저 쓰고, B 흐름이면 어떻게 달라지는지도 글에서 말씀드려요. 3단계에서 바꿔 볼 수도 있어요.' : '이 흐름으로 글을 써 드릴게요. 지금 위에서 직접 바꾸셔도 돼요.'));
+      if (f === '모르겠다' || close) {
         const diff = el('details', 'more'); diff.id = 'flowDiff';
-        diff.appendChild(el('summary', '', '두 흐름은 어떻게 다른가요? (A ' + q.a + '표 · B ' + q.b + '표)'));
+        diff.appendChild(el('summary', '', '두 흐름을 나란히 비교해 보기'));
         const ul = el('ul');
         flowCards.forEach(function (fc) {
-          ul.appendChild(el('li', '', fc.from + '~' + fc.to + '년: A 흐름 — ' + fc.A + ' / B 흐름 — ' + fc.B));
+          const li = el('li', ''); li.appendChild(el('b', '', fc.from + '~' + fc.to + '년'));
+          li.appendChild(el('p', 's', 'A 흐름: ' + fc.A)); li.appendChild(el('p', 's', 'B 흐름: ' + fc.B)); ul.appendChild(li);
         });
         diff.appendChild(ul);
         box.appendChild(diff);
@@ -1626,7 +1623,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   /* v2.1.0: 현재 입력칸(생년월일·음력·윤달·성별·태어난 시간·흐름)의 지문.
    * 보고서(summary/report)를 만든 시점의 지문과 다르면 보고서가 오래된 것이다. */
   function reportKey() {
-    return [state.d.cal, state.d.leap ? 1 : 0, String(state.d.birth || '').trim(), state.d.gender, String(state.d.btime || '').trim(), state.d.flow].join('|');
+    return [state.d.cal, state.d.leap ? 1 : 0, String(state.d.birth || '').trim(), state.d.gender, String(state.d.btime || '').trim(), state.d.flow === '모르겠다' ? '' : state.d.flow].join('|');
   }
 
   async function ensureReveal(force) {
@@ -1662,6 +1659,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (btimeEl) state.d.btime = String(btimeEl.value || '').trim();
     const bad = validateBirthFields(true);
     if (bad) { showErr(bad.msg, bad.id); return; }
+    if (!state.d.flow) { showErr('내 흐름을 골라 주세요. 모르시면 "내 흐름 찾기"를 눌러 주세요.', 'q_flow'); return; }
     clearErr();
     revealRegenInFlight = true;
     state.reveal.status = 'regen';
@@ -1763,11 +1761,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const edit = el('div', 'seasonEdit'); edit.id = 'seasonEdit';
     edit.appendChild(el('p', 's', '적어 주신 생년월일과 흐름이 맞는지 확인해 주세요. 다르면 고친 뒤 그 자리에서 보고서를 다시 쓸 수 있어요.'));
     birthFields(edit, 'edit');
-    const qef = el('div', 'q'); qef.id = 'edit_flow_q';
-    const lef = el('div', 'l', '인생사계에서 본 내 흐름'); lef.id = 'edit_flow_l';
-    qef.appendChild(lef);
-    qef.appendChild(chipGroup(['A 흐름', 'B 흐름'], function () { return state.d.flow; }, function (v) { state.d.flow = v; save(); }, 'edit_flow_l'));
-    edit.appendChild(qef);
+    edit.appendChild(flowNode());
     const regenBusy = !!(revealRegenInFlight || R.status === 'regen');
     edit.addEventListener('input', syncSubmitGate);
     edit.addEventListener('change', syncSubmitGate);
@@ -1794,6 +1788,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
     m.appendChild(el('h2', '', S.birth_given ? '계절과 성품까지 넣은 글은 어떠셨나요?' : '지난 일로 쓴 글은 어떠셨나요?'));
     m.appendChild(el('p', 's', '두 가지만 여쭐게요. 고르지 않고 건너뛰어도 괜찮아요.'));
+    if (R.report_status === 'ok' && R.report && (C2.help || C2.trust || C2.buy)) {
+      const ag = el('p', 's', '보고서를 다시 썼어요. 앞에서 고른 답이 그대로 남아 있으니, 생각이 달라졌으면 바꿔 주세요.'); ag.id = 'againNote';
+      m.appendChild(ag);
+    }
 
     const qsa = el('div', 'q');
     const lsa = el('div', 'l', S.birth_given ? 'A. 계절과 성품 이야기가 이번 결정을 생각하는 데 도움이 됐나요?' : 'A. 읽으신 글이 이번 결정을 생각하는 데 도움이 됐나요?'); lsa.id = 'l_help';
@@ -1863,7 +1861,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     b.disabled = st.blocked;
     if (note) {
       note.textContent = st.blocked
-        ? (st.busy ? '보고서를 다시 쓰는 중이에요. 다 쓰이면 최종 제출할 수 있어요.' : '바뀐 생년월일·시간·흐름이 아직 보고서에 반영되지 않았어요. 위의 "이 절기·흐름으로 보고서 다시 쓰기"를 먼저 눌러 주세요.')
+        ? (st.busy ? '보고서를 다시 쓰고 있어요. 다 쓰면 제출할 수 있어요.' : '생년월일이나 흐름을 바꾸셨어요. 위의 "이 절기·흐름으로 보고서 다시 쓰기"를 눌러 주세요. 바꾸지 않으시려면 원래대로 되돌려 주세요.')
         : '';
     }
   }
@@ -1876,8 +1874,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   async function onSubmitCmp2() {
     if (submitInFlight || state.flags.cmp2) return;
     const gate = submitGateState();
-    if (gate.busy) { showErr('보고서를 다시 쓰는 중이에요. 다 쓰이면 최종 제출할 수 있어요.'); return; }
-    if (gate.stale) { showErr('바뀐 생년월일·시간·흐름이 아직 보고서에 반영되지 않았어요. 위의 "이 절기·흐름으로 보고서 다시 쓰기"를 먼저 눌러 주세요.'); return; }
+    if (gate.busy) { showErr('보고서를 다시 쓰고 있어요. 다 쓰면 제출할 수 있어요.'); return; }
+    if (gate.stale) { showErr('생년월일이나 흐름을 바꾸셨어요. 위의 "이 절기·흐름으로 보고서 다시 쓰기"를 눌러 주세요. 바꾸지 않으시려면 원래대로 되돌려 주세요.'); return; }
     const btn = $('go');
     if (btn) { btn.disabled = true; btn.textContent = '보내고 있어요…'; }
     clearErr();
