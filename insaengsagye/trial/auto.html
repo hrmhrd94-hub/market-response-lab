@@ -1672,7 +1672,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       if (!res || (res.insaeng_side !== '가' && res.insaeng_side !== '나')) {
         throw new Error('지금 계절과 절기를 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
-      if (askedSid !== sidNow()) { revealInFlight = false; return; }   // 그 사이 '처음부터 다시'를 누른 경우
+      if (askedSid !== sidNow()) { revealInFlight = false; return; }   // 그 사이 처음 화면으로 돌아간 경우
       state.reveal = Object.assign({}, state.reveal, {
         status: 'done', side: res.insaeng_side, summary: res.summary || { birth_given: false }, key: askedKey
       });
@@ -1711,7 +1711,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       if (askedSid !== sidNow()) { revealRegenInFlight = false; return; }
       if (askedKey !== reportKey()) {
         // 요청할 때와 지금의 생년월일·시간·흐름이 다르면 받은 글은 쓰지 않는다.
-        if (!restoreSnapReveal('글을 쓰는 동안 생년월일이나 흐름이 바뀌어서, 새로 받은 글은 쓰지 않았어요.')) {
+        if (!restoreSnapReveal('글을 쓰는 동안 생년월일이나 흐름이 바뀌어서, 새로 받은 글은 쓰지 않았어요. 보고서를 다시 써 주세요.')) {
           state.reveal.status = 'done'; state.reveal.report = ''; state.reveal.report_status = 'failed'; state.reveal.message = '글을 쓰는 동안 생년월일이나 흐름이 바뀌었어요.';
         }
       } else if (!res.report || (res.report_status && res.report_status !== 'ok')) {
@@ -1726,7 +1726,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         });
         keepSnap(askedInputs);
         // 새 글을 읽고 다시 고르도록, 앞에서 고른 답만 비운다. 직접 적은 글은 남긴다.
-        state.reveal.cleared = !!(state.cmp2.help || state.cmp2.trust || state.cmp2.buy);
+        // 새 글로 바뀌었으니 앞 보고서 기준으로 고른 답을 비운다(직접 적은 글은 남김). 안내는 늘 한 줄 보여 준다.
+        state.reveal.cleared = true;
         state.cmp2.help = ''; state.cmp2.trust = ''; state.cmp2.buy = '';
       }
     } catch (e) {
