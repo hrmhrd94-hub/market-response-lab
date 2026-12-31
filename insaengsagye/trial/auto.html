@@ -221,7 +221,17 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       if (!Array.isArray(base.d.ev)) base.d.ev = [];
       base.session = o.session || null;
       base.reveal = Object.assign(base.reveal, o.reveal || {});
-      if (base.reveal.status === 'regen') base.reveal.status = 'done';   // 도중에 닫혔으면 확인 화면으로
+      if (base.reveal.status === 'regen') {   // 다시 쓰는 도중에 닫혔으면 다시 쓰기 전의 글로
+        const p = base.reveal.snap;
+        base.reveal = Object.assign(base.reveal, p ? { side: p.side, summary: p.summary, report: p.report, report_status: p.report_status, regenCount: p.regenCount, key: p.key } : {}, { status: 'done', message: '' });
+      }
+      if (base.reveal.status === 'done' && base.reveal.summary && !base.reveal.snap) {
+        // 예전 버전에서 이어서 연 경우: 되돌릴 자리를 만들어 둔다. 확인된 입력값(key)이 있으면 그 값으로.
+        const v = base.reveal, d = {}, k = String(v.key || '').split('|');
+        ['birth', 'cal', 'leap', 'gender', 'btime', 'flow', 'fans', 'fkey'].forEach(function (n) { d[n] = base.d[n]; });
+        if (k.length === 6 && v.key !== keyOf(base.d)) { d.cal = k[0]; d.leap = k[1] === '1'; d.birth = k[2]; d.gender = k[3]; d.btime = k[4]; d.flow = k[5] || '모르겠다'; d.fans = freshState().d.fans; d.fkey = ''; }
+        v.snap = JSON.parse(JSON.stringify({ d: d, side: v.side, summary: v.summary, report: v.report, report_status: v.report_status === 'failed' ? '' : v.report_status, regenCount: v.regenCount || 0, key: v.key || '' }));
+      }
       base.cmp = Object.assign(base.cmp, o.cmp || {});
       base.cmp2 = Object.assign(base.cmp2, o.cmp2 || {});
       base.day7 = Object.assign(base.day7, o.day7 || {});
@@ -1622,15 +1632,39 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   /* v2.1.0: 현재 입력칸(생년월일·음력·윤달·성별·태어난 시간·흐름)의 지문.
    * 보고서(summary/report)를 만든 시점의 지문과 다르면 보고서가 오래된 것이다. */
-  function reportKey() {
-    return [state.d.cal, state.d.leap ? 1 : 0, String(state.d.birth || '').trim(), state.d.gender, String(state.d.btime || '').trim(), state.d.flow === '모르겠다' ? '' : state.d.flow].join('|');
+  function keyOf(d) {
+    return [d.cal, d.leap ? 1 : 0, String(d.birth || '').trim(), d.gender, String(d.btime || '').trim(), d.flow === '모르겠다' ? '' : d.flow].join('|');
   }
+  function reportKey() { return keyOf(state.d); }
+
+  /* 보고서와 짝이 맞는 입력값을 함께 남겨 둔다. 다시 쓰기가 실패하거나 마음이 바뀌면 이 상태로 되돌린다. */
+  const BIRTH_KEYS = ['birth', 'cal', 'leap', 'gender', 'btime', 'flow', 'fans', 'fkey'];
+  function inputsNow() { const o = {}; BIRTH_KEYS.forEach(function (k) { o[k] = state.d[k]; }); return JSON.parse(JSON.stringify(o)); }
+  function keepSnap(inputs) {
+    const v = state.reveal;
+    v.snap = { d: inputs, side: v.side, summary: v.summary, report: v.report, report_status: v.report_status, regenCount: v.regenCount || 0, key: v.key };
+  }
+  function restoreSnapReveal(message) {
+    const p = state.reveal.snap;
+    if (!p) return false;
+    state.reveal = { status: 'done', side: p.side, summary: p.summary, report: p.report, report_status: p.report_status, regenCount: p.regenCount, message: message || '', timeout: false, key: p.key, snap: p };
+    return true;
+  }
+  function undoEdit() {
+    const p = state.reveal.snap;
+    if (!p || revealRegenInFlight) return;
+    BIRTH_KEYS.forEach(function (k) { state.d[k] = JSON.parse(JSON.stringify(p.d[k] === undefined ? '' : p.d[k])); });
+    flowCards = null; flowErr = '';
+    restoreSnapReveal(''); save(); render({ keepScroll: true });
+  }
+  function sidNow() { return (state.session && state.session.session_id) || ''; }
 
   async function ensureReveal(force) {
     if (revealInFlight) return;
     if (!state.session) return;
     if (!force && state.reveal.status === 'done') return;
     revealInFlight = true;
+    const askedKey = reportKey(), askedInputs = inputsNow(), askedSid = sidNow();
     state.reveal = { status: 'loading', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false, key: '' };
     save();
     try {
@@ -1638,10 +1672,13 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       if (!res || (res.insaeng_side !== '가' && res.insaeng_side !== '나')) {
         throw new Error('지금 계절과 절기를 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
+      if (askedSid !== sidNow()) { revealInFlight = false; return; }   // 그 사이 '처음부터 다시'를 누른 경우
       state.reveal = Object.assign({}, state.reveal, {
-        status: 'done', side: res.insaeng_side, summary: res.summary || { birth_given: false }, key: reportKey()
+        status: 'done', side: res.insaeng_side, summary: res.summary || { birth_given: false }, key: askedKey
       });
+      keepSnap(askedInputs);
     } catch (e) {
+      if (askedSid !== sidNow()) { revealInFlight = false; return; }
       state.reveal = { status: 'error', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: (e && e.message) || '', timeout: !!(e && e.code === 'timeout'), key: '' };
     }
     revealInFlight = false;
@@ -1662,6 +1699,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (!state.d.flow) { showErr('내 흐름을 골라 주세요. 모르시면 "내 흐름 찾기"를 눌러 주세요.', 'q_flow'); return; }
     clearErr();
     revealRegenInFlight = true;
+    const askedKey = reportKey(), askedInputs = inputsNow(), askedSid = sidNow();
     state.reveal.status = 'regen';
     state.reveal.report = ''; state.reveal.report_status = ''; state.reveal.message = '';
     save(); render({ keepScroll: true });
@@ -1670,15 +1708,29 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       if (!res || (res.insaeng_side !== '가' && res.insaeng_side !== '나')) {
         throw new Error('보고서를 다시 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
-      state.reveal = Object.assign({}, state.reveal, {
-        status: 'done', side: res.insaeng_side,
-        summary: res.summary || { birth_given: false },
-        report: String(res.report || ''),
-        report_status: res.report_status || (res.report ? 'ok' : 'failed'),
-        regenCount: (state.reveal.regenCount || 0) + 1,
-        key: reportKey()
-      });
+      if (askedSid !== sidNow()) { revealRegenInFlight = false; return; }
+      if (askedKey !== reportKey()) {
+        // 요청할 때와 지금의 생년월일·시간·흐름이 다르면 받은 글은 쓰지 않는다.
+        if (!restoreSnapReveal('글을 쓰는 동안 생년월일이나 흐름이 바뀌어서, 새로 받은 글은 쓰지 않았어요.')) {
+          state.reveal.status = 'done'; state.reveal.report = ''; state.reveal.report_status = 'failed'; state.reveal.message = '글을 쓰는 동안 생년월일이나 흐름이 바뀌었어요.';
+        }
+      } else if (!res.report || (res.report_status && res.report_status !== 'ok')) {
+        throw new Error('');
+      } else {
+        state.reveal = Object.assign({}, state.reveal, {
+          status: 'done', side: res.insaeng_side,
+          summary: res.summary || { birth_given: false },
+          report: String(res.report), report_status: 'ok', message: '',
+          regenCount: (state.reveal.regenCount || 0) + 1,
+          key: askedKey
+        });
+        keepSnap(askedInputs);
+        // 새 글을 읽고 다시 고르도록, 앞에서 고른 답만 비운다. 직접 적은 글은 남긴다.
+        state.reveal.cleared = !!(state.cmp2.help || state.cmp2.trust || state.cmp2.buy);
+        state.cmp2.help = ''; state.cmp2.trust = ''; state.cmp2.buy = '';
+      }
     } catch (e) {
+      if (askedSid !== sidNow()) { revealRegenInFlight = false; return; }
       state.reveal.status = 'done';
       state.reveal.report = ''; state.reveal.report_status = 'failed';
       state.reveal.message = (e && e.message) || '';
@@ -1772,7 +1824,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     regen.onclick = onRegenReveal;
     edit.appendChild(regen);
     if (regenBusy) edit.appendChild(el('p', 's', '보고서를 다시 쓰고 있어요. 1분 안팎 걸려요.'));
+    const undo = el('button', 'wide', '바꾸기 전으로 되돌리기');
+    undo.type = 'button'; undo.id = 'undoEdit'; undo.hidden = true; undo.onclick = undoEdit;
+    edit.appendChild(undo);
     edit.appendChild(seasonGuideNode());
+    if (regenBusy) edit.querySelectorAll('input,button').forEach(function (n) { n.disabled = true; });
     card.appendChild(edit);
     m.appendChild(card);
 
@@ -1783,13 +1839,15 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       rb.appendChild(artNode(R.report));
       m.appendChild(rb);
     } else if (R.status !== 'regen' && R.report_status === 'failed') {
-      m.appendChild(el('p', 's', '보고서를 다시 쓰지 못했어요.' + (R.message ? ' ' + R.message : '') + ' 잠시 뒤 다시 시도해 주세요.'));
+      m.appendChild(el('p', 's', '보고서를 다시 쓰지 못했어요.' + (R.message ? ' ' + R.message : '') + ' 다시 눌러 보시거나, "바꾸기 전으로 되돌리기"를 누르면 앞의 글로 이어서 답하실 수 있어요.'));
+    } else if (R.status !== 'regen' && R.message) {
+      m.appendChild(el('p', 's', R.message));
     }
 
     m.appendChild(el('h2', '', S.birth_given ? '계절과 성품까지 넣은 글은 어떠셨나요?' : '지난 일로 쓴 글은 어떠셨나요?'));
     m.appendChild(el('p', 's', '두 가지만 여쭐게요. 고르지 않고 건너뛰어도 괜찮아요.'));
-    if (R.report_status === 'ok' && R.report && (C2.help || C2.trust || C2.buy)) {
-      const ag = el('p', 's', '보고서를 다시 썼어요. 앞에서 고른 답이 그대로 남아 있으니, 생각이 달라졌으면 바꿔 주세요.'); ag.id = 'againNote';
+    if (R.report_status === 'ok' && R.report && R.cleared) {
+      const ag = el('p', 's', '보고서를 새로 썼으니 아래 질문과 가격 질문을 다시 골라 주세요. 직접 적으신 글은 그대로 남아 있어요.'); ag.id = 'againNote';
       m.appendChild(ag);
     }
 
@@ -1842,6 +1900,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const gateNote = el('p', 's'); gateNote.id = 'submitGateNote';
     gateNote.setAttribute('role', 'status');
     m.appendChild(gateNote);
+    const okBtn = el('button', 'wide', '네, 맞아요');
+    okBtn.type = 'button'; okBtn.id = 'confirmOld'; okBtn.hidden = true;
+    okBtn.onclick = function () { state.reveal.key = reportKey(); keepSnap(inputsNow()); save(); syncSubmitGate(); };
+    m.appendChild(okBtn);
     syncSubmitGate();
 
     appendFooter(m);
@@ -1851,19 +1913,27 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   function submitGateState() {
     const rv = state.reveal || {};
     const busy = !!(revealRegenInFlight || rv.status === 'regen');
-    const stale = !!rv.key && rv.key !== reportKey();
-    return { busy: busy, stale: stale, blocked: busy || stale };
+    const failed = !busy && rv.report_status === 'failed';
+    const base = rv.key || (rv.snap ? keyOf(rv.snap.d) : '');
+    const stale = !busy && !failed && !!base && base !== reportKey();
+    const old = !busy && !failed && !stale && rv.status === 'done' && !rv.key;   // 예전 버전에서 이어서 연 경우
+    return { busy: busy, failed: failed, old: old, stale: stale, blocked: busy || failed || old || stale };
+  }
+  function gateMessage(st) {
+    if (st.busy) return '보고서를 다시 쓰고 있어요. 다 쓰면 제출할 수 있어요.';
+    if (st.failed) return '보고서를 다시 쓰지 못했어요. 위에서 다시 눌러 보시거나, "바꾸기 전으로 되돌리기"를 누르면 제출할 수 있어요.';
+    if (st.old) return '전에 적으시던 내용을 이어서 열었어요. 위에 적힌 생년월일과 흐름이 맞나요? 다르면 고친 뒤 보고서를 다시 써 주세요.';
+    if (st.stale) return '생년월일이나 흐름을 바꾸셨어요. 위에서 보고서를 다시 쓰거나, "바꾸기 전으로 되돌리기"를 눌러 주세요.';
+    return '';
   }
   function syncSubmitGate() {
     const b = $('go'); const note = $('submitGateNote');
     if (!b) return;
     const st = submitGateState();
     b.disabled = st.blocked;
-    if (note) {
-      note.textContent = st.blocked
-        ? (st.busy ? '보고서를 다시 쓰고 있어요. 다 쓰면 제출할 수 있어요.' : '생년월일이나 흐름을 바꾸셨어요. 위의 "이 절기·흐름으로 보고서 다시 쓰기"를 눌러 주세요. 바꾸지 않으시려면 원래대로 되돌려 주세요.')
-        : '';
-    }
+    if (note) note.textContent = gateMessage(st);
+    const u = $('undoEdit'); if (u) u.hidden = !((st.failed || st.stale) && state.reveal.snap);
+    const c = $('confirmOld'); if (c) c.hidden = !st.old;
   }
 
   function demoFillStep3() {
@@ -1874,8 +1944,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   async function onSubmitCmp2() {
     if (submitInFlight || state.flags.cmp2) return;
     const gate = submitGateState();
-    if (gate.busy) { showErr('보고서를 다시 쓰고 있어요. 다 쓰면 제출할 수 있어요.'); return; }
-    if (gate.stale) { showErr('생년월일이나 흐름을 바꾸셨어요. 위의 "이 절기·흐름으로 보고서 다시 쓰기"를 눌러 주세요. 바꾸지 않으시려면 원래대로 되돌려 주세요.'); return; }
+    if (gate.blocked) { showErr(gateMessage(gate)); return; }
     const btn = $('go');
     if (btn) { btn.disabled = true; btn.textContent = '보내고 있어요…'; }
     clearErr();
