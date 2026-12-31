@@ -196,7 +196,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       screen: 'step1',
       d: { adult: false, ok: false, due: '', paid: '', birth: '', cal: '양력', leap: false, gender: '', btime: '', flow: '', fans: [], fkey: '', decision: '', fear: '', want: '', near: '', ev: [] },
       session: null,
-      reveal: { status: '', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false },
+      reveal: { status: '', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false, key: '' },
       cmp: { na: '', nb: '', da: '', db: '', xa: '', xb: '', h: '', why: '', keep: '', won: '', term: '', span: '' },
       cmp2: { season: '', swhy: '', buy: '', bwhy: '' },
       day7: { mem: '', which: '', did: '', buy7: '' },
@@ -878,11 +878,12 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     qs.appendChild(ls);
     qs.appendChild(chipGroup(['남성', '여성'], function () { return state.d.gender; }, function (v) { state.d.gender = v; save(); touched(); }, pre + '_sex_l'));
     box.appendChild(qs);
-    box.appendChild(textField(pre + '_btime', '태어난 시간 (선택)', function () { return state.d.btime; }, function (v) { state.d.btime = v; }, { placeholder: '예: 07:30 (모르면 비워 두세요)' }));
+    box.appendChild(textField(pre + '_btime', '태어난 시간 (선택)', function () { return state.d.btime; }, function (v) { state.d.btime = v; }, { placeholder: '예: 07:30 (모르면 비워 두세요)', onChange: touched }));
   }
 
   /* 내 흐름 찾기: 본앱의 일곱 질문과 같은 계산. 답은 기기에만 남고, 서버에는 A·B 결과만 간다. */
-  function flowKey() { return [state.d.cal, state.d.leap ? 1 : 0, String(state.d.birth || '').trim(), state.d.gender].join('|'); }
+  /* v2.1.0: 태어난 시간도 흐름 질문 계산에 들어가므로 flowKey 에 포함한다. */
+  function flowKey() { return [state.d.cal, state.d.leap ? 1 : 0, String(state.d.birth || '').trim(), state.d.gender, String(state.d.btime || '').trim()].join('|'); }
   let flowCards = null, flowErr = '';
   function resetFlowIfChanged() {
     if (!state.d.fkey || state.d.fkey === flowKey()) return;
@@ -902,11 +903,16 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     }).catch(function () { flowErr = '질문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; redrawFlow(); });
   }
   function redrawFlow() { const old = $('q_flow'); if (old) old.replaceWith(flowNode()); }
-  function judgeFlow() {
+  function flowCounts() {
     let a = 0, b = 0, u = 0;
     state.d.fans.forEach(function (x) { if (x === 'A') a++; else if (x === 'B') b++; else u++; });
-    if (a === b || u >= 3) return '모르겠다';
-    return a > b ? 'A 흐름' : 'B 흐름';
+    return { a: a, b: b, u: u, n: state.d.fans.length };
+  }
+  /* v2.1.0: A·B 1표 차이(4:3 등)는 단정하지 않고 유보한다 — 동률·모름 3개+ 유보 규칙은 그대로. */
+  function judgeFlow() {
+    const q = flowCounts();
+    if (q.a === q.b || q.u >= 3 || Math.abs(q.a - q.b) <= 1) return '모르겠다';
+    return q.a > q.b ? 'A 흐름' : 'B 흐름';
   }
   function flowNode() {
     const q = el('div', 'q'); q.id = 'q_flow';
@@ -946,8 +952,25 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       }
     } else {
       const f = judgeFlow();
-      box.appendChild(el('p', 'l', f === '모르겠다' ? '두 흐름이 비슷하게 나왔어요' : f + '에 더 가까우세요'));
-      box.appendChild(el('p', 's', f === '모르겠다' ? '이럴 때는 A 흐름으로 먼저 쓰고, B 흐름이면 어떻게 달라지는지도 글에서 말씀드려요. 3단계에서 바꿔 볼 수도 있어요.' : '이 흐름으로 글을 써 드릴게요. 나와 다른 것 같으면 위에서 직접 바꾸셔도 돼요.'));
+      const q = flowCounts();
+      const closeHold = (f === '모르겠다' && q.u < 3 && q.a !== q.b && Math.abs(q.a - q.b) === 1);
+      if (closeHold) {
+        box.appendChild(el('p', 'l', '근소한 차이 · 판정 유보(아직 뚜렷하지 않아요)'));
+        box.appendChild(el('p', 's', 'A 흐름 ' + q.a + '표, B 흐름 ' + q.b + '표로 한 표 차이예요. 한 표 차이로는 어느 흐름으로 단정하지 않아요. 이럴 때는 A 흐름으로 먼저 글을 쓰고, B 흐름이면 어떻게 달라지는지도 글에서 말씀드려요. 3단계에서 바꿔 볼 수도 있어요.'));
+      } else {
+        box.appendChild(el('p', 'l', f === '모르겠다' ? '두 흐름이 비슷하게 나왔어요' : f + '에 더 가까우세요'));
+        box.appendChild(el('p', 's', f === '모르겠다' ? '이럴 때는 A 흐름으로 먼저 쓰고, B 흐름이면 어떻게 달라지는지도 글에서 말씀드려요. 3단계에서 바꿔 볼 수도 있어요.' : '이 흐름으로 글을 써 드릴게요. 나와 다른 것 같으면 위에서 직접 바꾸셔도 돼요.'));
+      }
+      if (f === '모르겠다') {
+        const diff = el('details', 'more'); diff.id = 'flowDiff';
+        diff.appendChild(el('summary', '', '두 흐름은 어떻게 다른가요? (A ' + q.a + '표 · B ' + q.b + '표)'));
+        const ul = el('ul');
+        flowCards.forEach(function (fc) {
+          ul.appendChild(el('li', '', fc.from + '~' + fc.to + '년: A 흐름 — ' + fc.A + ' / B 흐름 — ' + fc.B));
+        });
+        diff.appendChild(ul);
+        box.appendChild(diff);
+      }
       const again = el('button', 'linkbtn', '다시 고르기'); again.type = 'button';
       again.onclick = function () { state.d.fans = []; state.d.flow = ''; save(); redrawFlow(); };
       box.appendChild(again);
@@ -1600,12 +1623,18 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     };
   }
 
+  /* v2.1.0: 현재 입력칸(생년월일·음력·윤달·성별·태어난 시간·흐름)의 지문.
+   * 보고서(summary/report)를 만든 시점의 지문과 다르면 보고서가 오래된 것이다. */
+  function reportKey() {
+    return [state.d.cal, state.d.leap ? 1 : 0, String(state.d.birth || '').trim(), state.d.gender, String(state.d.btime || '').trim(), state.d.flow].join('|');
+  }
+
   async function ensureReveal(force) {
     if (revealInFlight) return;
     if (!state.session) return;
     if (!force && state.reveal.status === 'done') return;
     revealInFlight = true;
-    state.reveal = { status: 'loading', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false };
+    state.reveal = { status: 'loading', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: '', timeout: false, key: '' };
     save();
     try {
       const res = DEMO ? await demoReveal(revealBody(false)) : await apiPost('/api/reveal', revealBody(false));
@@ -1613,10 +1642,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         throw new Error('지금 계절과 절기를 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
       state.reveal = Object.assign({}, state.reveal, {
-        status: 'done', side: res.insaeng_side, summary: res.summary || { birth_given: false }
+        status: 'done', side: res.insaeng_side, summary: res.summary || { birth_given: false }, key: reportKey()
       });
     } catch (e) {
-      state.reveal = { status: 'error', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: (e && e.message) || '', timeout: !!(e && e.code === 'timeout') };
+      state.reveal = { status: 'error', side: '', summary: null, report: '', report_status: '', regenCount: 0, message: (e && e.message) || '', timeout: !!(e && e.code === 'timeout'), key: '' };
     }
     revealInFlight = false;
     save();
@@ -1648,7 +1677,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         summary: res.summary || { birth_given: false },
         report: String(res.report || ''),
         report_status: res.report_status || (res.report ? 'ok' : 'failed'),
-        regenCount: (state.reveal.regenCount || 0) + 1
+        regenCount: (state.reveal.regenCount || 0) + 1,
+        key: reportKey()
       });
     } catch (e) {
       state.reveal.status = 'done';
@@ -1739,6 +1769,9 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     qef.appendChild(chipGroup(['A 흐름', 'B 흐름'], function () { return state.d.flow; }, function (v) { state.d.flow = v; save(); }, 'edit_flow_l'));
     edit.appendChild(qef);
     const regenBusy = !!(revealRegenInFlight || R.status === 'regen');
+    edit.addEventListener('input', syncSubmitGate);
+    edit.addEventListener('change', syncSubmitGate);
+    edit.addEventListener('click', syncSubmitGate);
     const regen = el('button', 'wide', regenBusy ? '보고서를 다시 쓰는 중…' : '이 절기·흐름으로 보고서 다시 쓰기');
     regen.type = 'button'; regen.id = 'regenReveal';
     regen.disabled = regenBusy;
@@ -1808,8 +1841,31 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     go.type = 'button'; go.id = 'go';
     go.onclick = onSubmitCmp2;
     m.appendChild(go);
+    const gateNote = el('p', 's'); gateNote.id = 'submitGateNote';
+    gateNote.setAttribute('role', 'status');
+    m.appendChild(gateNote);
+    syncSubmitGate();
 
     appendFooter(m);
+  }
+
+  /* v2.1.0: 보고서 재생성 중이거나, 적은 생년월일·시간·흐름이 보고서와 달라졌으면 최종 제출을 막는다. */
+  function submitGateState() {
+    const rv = state.reveal || {};
+    const busy = !!(revealRegenInFlight || rv.status === 'regen');
+    const stale = !!rv.key && rv.key !== reportKey();
+    return { busy: busy, stale: stale, blocked: busy || stale };
+  }
+  function syncSubmitGate() {
+    const b = $('go'); const note = $('submitGateNote');
+    if (!b) return;
+    const st = submitGateState();
+    b.disabled = st.blocked;
+    if (note) {
+      note.textContent = st.blocked
+        ? (st.busy ? '보고서를 다시 쓰는 중이에요. 다 쓰이면 최종 제출할 수 있어요.' : '바뀐 생년월일·시간·흐름이 아직 보고서에 반영되지 않았어요. 위의 "이 절기·흐름으로 보고서 다시 쓰기"를 먼저 눌러 주세요.')
+        : '';
+    }
   }
 
   function demoFillStep3() {
@@ -1819,6 +1875,9 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   async function onSubmitCmp2() {
     if (submitInFlight || state.flags.cmp2) return;
+    const gate = submitGateState();
+    if (gate.busy) { showErr('보고서를 다시 쓰는 중이에요. 다 쓰이면 최종 제출할 수 있어요.'); return; }
+    if (gate.stale) { showErr('바뀐 생년월일·시간·흐름이 아직 보고서에 반영되지 않았어요. 위의 "이 절기·흐름으로 보고서 다시 쓰기"를 먼저 눌러 주세요.'); return; }
     const btn = $('go');
     if (btn) { btn.disabled = true; btn.textContent = '보내고 있어요…'; }
     clearErr();
