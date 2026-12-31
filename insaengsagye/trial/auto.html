@@ -111,11 +111,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 </style></head><body>
 <header class="top" id="top"><div class="in">
 <div class="bar" aria-hidden="true"><i id="progFill"></i></div>
-<ol class="steps5" id="progSteps"><li>1단계</li><li>글 생성 중</li><li>2단계</li><li>3단계</li><li>완료</li></ol>
+<ol class="steps5" id="progSteps"><li>1단계</li><li>글 쓰는 중</li><li>2단계</li><li>3단계</li><li>완료</li></ol>
 <p class="n" id="progLabel"></p>
 </div></header>
 <main id="m"></main>
-<noscript><main><p>이 페이지는 자바스크립트가 필요합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></main></noscript>
+<noscript><main><p>이 페이지를 보려면 자바스크립트가 켜져 있어야 해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></main></noscript>
 <script>
 /* ═══════════════════════════════════════════════════════════════
  *  인생사계 시험 · B안 완전 자동 원스톱 (단일 HTML)
@@ -156,12 +156,12 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   const ENDING_HINT = '예: 2년쯤 하다가 정리했다';
 
   const SCREENS = {
-    step1: { idx: 0, label: '1단계 · 나의 경험' },
-    loading: { idx: 1, label: '글 생성 중 · 두 편을 쓰고 있습니다' },
+    step1: { idx: 0, label: '1단계 · 겪어 오신 일' },
+    loading: { idx: 1, label: '글 쓰는 중 · 두 편을 만들고 있어요' },
     step2: { idx: 2, label: '2단계 · 글 두 편 비교' },
     step3: { idx: 3, label: '3단계 · 지금 계절 확인과 마지막 질문' },
     done: { idx: 4, label: '완료 · 고맙습니다' },
-    day7: { idx: 4, label: '7일 뒤 질문' }
+    day7: { idx: 4, label: '7일 뒤 짧은 후기' }
   };
 
   /* ───────────── 상태 ───────────── */
@@ -263,15 +263,15 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   function validateBirthFields(requireBirth) {
     const birthStr = String(state.d.birth || '').trim();
     if (!birthStr) {
-      if (requireBirth) return { msg: '생년월일을 적어 주세요. 그래야 성품과 절기를 넣어 다시 만들 수 있습니다.', id: 'f_birth' };
+      if (requireBirth) return { msg: '생년월일을 적어 주세요. 그래야 타고난 성품과 지금 계절을 넣어 다시 쓸 수 있어요.', id: 'f_birth' };
       return null;
     }
     const bp = parseBirthInput(birthStr);
-    if (!bp) return { msg: '생년월일은 1980-03-15처럼 양력 날짜로 적어 주세요. 적지 않으셔도 제출하실 수 있습니다.', id: 'f_birth' };
-    if (bp.tooYoung) return { msg: '만 19세 이상만 참여하실 수 있습니다. 생년월일을 확인해 주세요.', id: 'f_birth' };
-    if (!state.d.gender) return { msg: '성별을 골라 주세요. 성별은 타고난 성품과 절기를 계산하는 데 함께 쓰입니다.', id: 'q_sex' };
+    if (!bp) return { msg: '생년월일은 1980-03-15처럼 양력 날짜로 적어 주세요. 비워 두고 제출해도 괜찮아요.', id: 'f_birth' };
+    if (bp.tooYoung) return { msg: '만 19세부터 참여할 수 있어요. 생년월일을 한 번 더 확인해 주세요.', id: 'f_birth' };
+    if (!state.d.gender) return { msg: '성별을 골라 주세요. 타고난 성품과 지금 계절을 계산할 때 함께 써요.', id: 'q_sex' };
     const bt = String(state.d.btime || '').trim();
-    if (bt && parseTimeInput(bt) === false) return { msg: '태어난 시간은 07:30처럼 적어 주시거나 비워 두세요.', id: 'f_btime' };
+    if (bt && parseTimeInput(bt) === false) return { msg: '태어난 시간은 07:30처럼 적어 주세요. 모르면 비워 둬도 돼요.', id: 'f_btime' };
     return null;
   }
 
@@ -454,7 +454,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       const node = $('elapsed');
       if (!node) return;
       const sec = Math.floor((Date.now() - start) / 1000);
-      node.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2) + ' 지났습니다';
+      node.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2) + ' 지났어요';
     }, 1000);
   }
 
@@ -462,18 +462,18 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   const ERR_TEXT = {
     400: '입력한 내용을 다시 확인해 주세요.',
-    403: '지금 주소에서는 제출할 수 없습니다.',
-    404: '서버 주소가 아직 연결되지 않았습니다.',
-    413: '내용이 너무 깁니다. 조금 줄여서 다시 시도해 주세요.',
-    429: '잠시 뒤에 다시 시도해 주세요.',
-    500: '서버 설정이 아직 끝나지 않았습니다.',
-    502: 'AI가 글을 쓰지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
-    503: '지금 이용이 많습니다. 1~2분 뒤 다시 시도해 주세요.',
-    504: '시간이 너무 오래 걸립니다. 잠시 뒤 다시 시도해 주세요.'
+    403: '지금 주소에서는 제출할 수 없어요.',
+    404: '아직 서버가 연결되지 않았어요.',
+    413: '내용이 너무 길어요. 조금 줄여서 다시 보내 주세요.',
+    429: '잠시 뒤에 다시 해 주세요.',
+    500: '서버 준비가 아직 끝나지 않았어요.',
+    502: 'AI가 글을 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+    503: '지금 이용하는 분이 많아요. 1~2분 뒤에 다시 시도해 주세요.',
+    504: '시간이 너무 오래 걸려요. 잠시 뒤 다시 시도해 주세요.'
   };
 
   const API_TIMEOUT_MS = 150000;
-  const TIMEOUT_MSG = '응답이 늦어지고 있습니다. 다시 시도해 주세요.';
+  const TIMEOUT_MSG = '답이 늦어지고 있어요. 다시 시도해 주세요.';
 
   async function apiPost(path, body) {
     const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -494,29 +494,29 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         te.code = 'timeout';
         throw te;
       }
-      throw new Error('인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+      throw new Error('인터넷 연결을 확인하고 다시 시도해 주세요.');
     }
     if (timer) clearTimeout(timer);
     let data = null;
     try { data = await res.json(); } catch (e) {}
     if (!res.ok) {
       if (data && data.error === 'sheet_write_failed') {
-        throw new Error('제출한 답이 서버 저장소에 기록되지 않았습니다. 잠시 뒤 다시 시도해 주세요.');
+        throw new Error('보낸 답이 서버에 저장되지 않았어요. 잠시 뒤 다시 시도해 주세요.');
       }
       if (data && data.error === 'day7_locked') {
-        const e = new Error('아직 7일이 지나지 않았습니다.');
+        const e = new Error('아직 7일이 지나지 않았어요. 그날부터 답하실 수 있어요.');
         e.code = 'day7_locked';
         e.unlockAt = data.unlock_at || '';
         throw e;
       }
-      throw new Error(ERR_TEXT[res.status] || '알 수 없는 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.');
+      throw new Error(ERR_TEXT[res.status] || '알 수 없는 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.');
     }
     if ((path === '/api/submit' || path === '/api/reveal') && (!data || data.ok !== true)) {
-      throw new Error('서버 응답을 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      throw new Error('서버 답을 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     }
     // 제출 응답은 시트 저장까지 "ok" 로 확인된 경우에만 성공으로 본다.
     if (path === '/api/submit' && data.sheet !== 'ok') {
-      throw new Error('제출한 답이 저장되었는지 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      throw new Error('보낸 답이 저장됐는지 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     }
     return data;
   }
@@ -525,28 +525,28 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   const DEMO_A_TEXT = [
     '지나온 일을 읽고',
-    '지나온 세 가지 일을 읽으며 먼저 눈에 들어온 것은, 큰일을 정하기 전에 누군가와 이야기를 나눴는지 여부였습니다.',
-    '이사처럼 돈이 크게 걸린 일에서는 혼자 결정을 밀어붙인 순간이 있었습니다. 반면 야간 대학원 등록은 충분히 알아보고 움직였기에 지금까지도 만족이 남아 있습니다.',
-    '이번 결정에서는 세 가지를 스스로에게 물어 보면 좋겠습니다. 지금 느끼는 조바심과 실제 근거를 나눠 적어 보기, 이미 겪어 본 사람에게 한 번 더 확인하기, 결정을 미뤄도 되는 부분과 그렇지 않은 부분을 구분하기.',
-    '결정은 내가 감당할 수 있는 크기로 나누었을 때 가장 편안해집니다.'
+    '지나온 세 가지 일을 읽고 보니, 큰일을 정하기 전에 누군가와 이야기를 나눴는지가 먼저 눈에 들어왔습니다.',
+    '이사처럼 돈이 크게 걸린 일은 혼자 밀어붙였습니다. 반면 야간 대학원은 충분히 알아본 뒤 움직여서 지금까지도 만족하고 있습니다.',
+    '이번 결정에서는 세 가지를 스스로에게 물어 보면 좋겠습니다. 지금 느끼는 조바심과 실제로 확인한 내용을 나눠 적어 보기, 이미 겪어 본 사람에게 한 번 더 물어보기, 미뤄도 되는 일과 아닌 일 나눠 보기.',
+    '결정은 내가 감당할 수 있는 크기로 나누었을 때 가장 편합니다.'
   ].join('\n\n');
 
   const DEMO_B_TEXT = [
     '바로 그만두지는 마세요. 새 일을 시작하기 전에 두 달을 먼저 겪어 보시는 게 맞습니다.',
     '다니던 회사를 그만두고 제안받은 일을 시작할지 고민하신다고 하셨습니다. 지나온 일과 타고난 성품, 지금의 계절을 함께 보고 말씀드리겠습니다.',
     '1. 왜 이렇게 고민이 될까',
-    '새 일이 무서운 게 아니라, 2018년 이사 때처럼 준비 없이 움직였던 기억이 겹쳐 겁이 나는 것입니다',
-    '적어 주신 가장 걱정되는 점은 "새 일이 잘 맞지 않을까 봐"였습니다. 그런데 지나온 일을 보면, 혼자 정하고 먼저 돈을 쓴 일에서 아쉬움이 남았습니다. 지금 겁은 그 기억에서 오는 것으로 보입니다.',
-    '사주로도 절기로도 알 수 없는 것은 그 일이 실제로 손님이 있는지입니다. 이건 직접 확인하셔야 합니다. 나한테 맞는 일일까, 지금 해도 될까, 이 두 가지로 나누어 보겠습니다.',
+    '새 일이 무서운 게 아니라, 2018년 이사 때처럼 준비 없이 움직였던 기억이 겹쳐서 겁이 나는 것입니다',
+    '적어 주신 가장 걱정되는 점은 "새 일이 잘 맞지 않을까 봐"였습니다. 그런데 지나온 일을 보면, 혼자 정하고 돈부터 쓴 일에서 아쉬움이 남았습니다. 지금 느끼는 겁도 그 기억에서 온 것 같습니다.',
+    '사주로도 절기로도 알 수 없는 것은 그 일에 정말 손님이 있을지입니다. 이건 직접 확인해 보셔야 합니다. "나한테 맞는 일일까?", "지금 해도 될까?" 이 두 가지로 나눠 보겠습니다.',
     '2. 나는 어떤 사람인가',
     '여름에 태어난 풀과 덩굴 같은 사람입니다',
     '여름에 태어나 드러내고 밝히며 힘 있게 밀어붙이는 기질에, 바람이 불면 유연하게 길을 찾는 풀과 덩굴의 기질이 겹칩니다. 사람과 일을 잇고 섬세하게 다듬는 일이 잘 맞습니다.',
     '조심할 점. 남의 눈치를 보며 이리저리 맞추다 정작 내가 원하는 것을 놓칠 수 있습니다.',
     '3. 지나온 일과 그때의 계절',
     '2018년, 원룸 이사 — 인생의 이른 봄 · 우수',
-    '우수는 답이 없던 부탁에 다시 연락이 오는 시기입니다. 그때 미리 겪어 보지 않고 움직여 아쉬움이 남았다고 적으셨습니다.',
+    '우수는 답이 없던 부탁에 다시 연락이 오는 시기입니다. 그때 미리 겪어 보지 않고 움직여서 아쉬움이 남았다고 적으셨습니다.',
     '2021년, 야간 대학원 — 인생의 봄 · 경칩',
-    '경칩은 가진 것을 세어 보는 고비입니다. 한 학기를 먼저 들어 보고 친구와 상의한 뒤 움직였고, 잘한 일로 남았습니다.',
+    '경칩은 가진 것을 세어 보는 고비입니다. 한 학기를 먼저 들어 보고 친구와 상의한 뒤 움직여서 잘한 일로 남았습니다.',
     '4. 잘된 일과 안된 일의 차이',
     '사건 | 상의한 사람 | 미리 해 본 것 | 결과',
     '2018년 이사 | 없음 | 없음 | 아쉬운 일',
@@ -580,9 +580,9 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     now: {
       term: '청명', stage: '늦봄', group: '봄', nick: '끊긴 연락이 다시 오는 계절',
       one: '끊겼던 연락과 제안을 다시 이어 보는 구간',
-      now: '오래 연락이 끊겼던 지인에게서 전화가 오거나 작은 부탁이 들어올 수 있는 시기입니다.',
-      care: '이번 주 일정표에 가장 중요한 일 하나의 시간을 먼저 적어 두시면 좋습니다.',
-      good: '끊겼던 연락을 다시 이어 보기 좋은 때입니다.',
+      now: '오래 연락이 끊겼던 지인에게서 전화가 오거나 작은 부탁이 들어올 수 있는 시기예요.',
+      care: '이번 주 일정표에 가장 중요한 일 하나의 시간을 먼저 적어 두면 좋아요.',
+      good: '끊겼던 연락을 다시 이어 보기 좋은 때예요.',
       started: '2025-02', ends: '2027-08', began_in_that_year: false, ends_in_that_year: false
     },
     next: { term: '곡우', stage: '늦봄', group: '봄', nick: '봄을 마무리하고 입하를 준비하는 계절', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 구간', starts: '2027-08' },
@@ -592,15 +592,15 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       { year: 2021, term: '경칩', stage: '봄', group: '봄', alt_term: '백로', alt_stage: '가을', other_flow: 'B' }
     ],
     timeline: [
-      { year: 2027, term: '곡우', stage: '늦봄', group: '봄', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 구간', season_from: '2025-02', season_to: '2027-08', year_relation: '태어난 해와 잘 어울리는 해입니다.' },
-      { year: 2028, term: '입하', stage: '초여름', group: '여름', one: '먼저 연락하고 부탁하기 좋은 구간', season_from: '2027-08', season_to: '2030-02', year_relation: '크게 부딪히지 않는 무난한 해입니다.' }
+      { year: 2027, term: '곡우', stage: '늦봄', group: '봄', one: '넣은 돈과 시간을 정리해 입하 앞에서 마무리하는 구간', season_from: '2025-02', season_to: '2027-08', year_relation: '태어난 해와 잘 어울리는 해예요.' },
+      { year: 2028, term: '입하', stage: '초여름', group: '여름', one: '먼저 연락하고 부탁하기 좋은 구간', season_from: '2027-08', season_to: '2030-02', year_relation: '크게 부딪히지 않는 무난한 해예요.' }
     ]
   };
 
   /* 데모용 — 흐름을 바꿔 다시 만들었을 때 보여 줄 짧은 보고서 */
   const DEMO_REPORT_TEXT = [
     'B 흐름으로 다시 보면, 지금은 인생의 늦가을 · 한로입니다',
-    '새 판을 벌이기보다 하던 일의 값을 지키는 때이므로, 두 달을 먼저 겪어 보고 움직이시길 권합니다.',
+    '하던 일의 값을 지키는 때입니다. 그래서 두 달을 먼저 겪어 보고 움직이시길 권합니다.',
     '1. 왜 이렇게 고민이 될까',
     '새 일이 무서운 게 아니라, 준비 없이 움직였던 기억이 겹쳐 겁이 나는 것입니다.',
     '2. 나는 어떤 사람인가',
@@ -751,9 +751,9 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const n = usableEvents().length;
     go.disabled = n < MIN_EVENTS;
     if (hint) {
-      if (n < MIN_EVENTS) hint.textContent = '지나온 일을 ' + MIN_EVENTS + '개 이상 적으시면 제출할 수 있습니다. 지금 ' + n + '개 적으셨습니다.';
-      else if (n === MIN_EVENTS) hint.textContent = '지금 ' + n + '개 적으셨습니다. 이대로 제출하셔도 되고, 3개를 적어 주시면 더 좋습니다.';
-      else hint.textContent = '지금 ' + n + '개 적으셨습니다.';
+      if (n < MIN_EVENTS) hint.textContent = '지나온 일을 ' + MIN_EVENTS + '개 이상 적어 주시면 제출할 수 있어요. 지금 ' + n + '개 적으셨어요.';
+      else if (n === MIN_EVENTS) hint.textContent = '지금 ' + n + '개 적으셨어요. 이대로 제출해도 되고, 3개를 적어 주시면 더 좋아요.';
+      else hint.textContent = '지금 ' + n + '개 적으셨어요.';
     }
   }
 
@@ -763,35 +763,35 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
     const h1 = el('h1', '', '나의 경험을 적어 주세요');
     m.appendChild(h1);
-    m.appendChild(el('p', 's', '일과 관련된 큰 결정을 앞둔 분께 부탁드립니다. 지금까지 겪은 일을 2개 이상 적어 주시면, 그것을 읽고 쓴 글 두 편을 드립니다. 3개면 더 좋습니다. 무료이고 15분쯤 걸립니다. 만 19세 이상만 부탁드립니다.'));
-    m.appendChild(el('p', 's', '적는 동안의 임시 답은 이 기기에만 저장되며, "제출하고 두 편 글 받기" 버튼을 누르면 글 생성·비교 기록을 위해 서버(Cloudflare Worker · Google Sheets)로 전송됩니다. 중간에 나갔다가 다시 열면 이어서 적을 수 있습니다.'));
+    m.appendChild(el('p', 's', '일이나 사업처럼 큰 결정을 앞두고 계신 분께 부탁드려요. 지금까지 겪으신 일을 2개 이상 적어 주시면, 그걸 읽고 쓴 글 두 편을 드려요. 3개면 더 좋고요. 무료이고 15분쯤 걸려요. 만 19세부터 참여할 수 있어요.'));
+    m.appendChild(el('p', 's', '적는 동안에는 답이 이 기기에만 저장돼요. "제출하고 두 편 글 받기"를 누르면 글을 만들고 비교를 기록하려고 서버(Cloudflare Worker · Google Sheets)로 보내요. 중간에 나갔다가 다시 열어도 이어서 적을 수 있어요.'));
 
     const box = el('div', 'box');
     const ul = el('ul');
     [
-      '적어 주신 내용으로 짧은 글 두 편을 만들어 드리고, 어느 글이 더 도움이 되었는지 여쭙니다. 이 시험과 질문지를 고치는 데만 쓰며, 공개하거나 광고에 쓰지 않습니다.',
-      '글은 미국 회사 Anthropic의 AI 서비스 Claude로 씁니다. 연락처 항목은 받지 않지만, 본문 안에 직접 적으신 이름·회사명은 자동 삭제가 어렵습니다. \'선배\', \'전 회사\'처럼 가명으로 적어 주세요. AI 사용에 동의하지 않으시면 참여하실 수 없습니다.',
-      '글을 드린 날부터 30일 안에 저희가 가진 답과 보내 드린 글, AI 대화를 지웁니다. 그 전이라도 말씀하시면 바로 지웁니다. AI 회사의 서버에는 지운 뒤에도 보통 30일까지 더 남을 수 있고, 법이나 안전 규정 때문에 더 오래 남는 예외가 있습니다.',
-      '적어 주신 답과 글 두 편은 누가 썼는지 알 수 있는 정보 없이 Google Sheets에 저장하며, 30일 안에 지웁니다. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남깁니다.',
-      '글을 읽으신 뒤 두 번에 나눠 10분쯤, 7일 뒤에 1분쯤 질문을 드립니다. 7일 뒤에는 연락처를 받지 않아 알림이 가지 않으니 같은 주소를 다시 열어 주셔야 합니다. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 됩니다.',
-      '내 이름과 다른 사람의 이름, 회사 이름, 연락처, 병명은 적지 말아 주세요. "선배", "전 회사"처럼 적으시면 됩니다.'
+      '적어 주신 내용으로 짧은 글 두 편을 써 드리고, 어느 글이 더 도움이 됐는지 여쭤요. 이 시험과 질문지를 고치는 데만 쓰고, 공개하거나 광고에는 쓰지 않아요.',
+      '글은 미국 회사 Anthropic의 AI 서비스 Claude가 써요. 연락처는 받지 않지만, 본문에 직접 적으신 이름이나 회사명까지 자동으로 지우기는 어려워요. \'선배\', \'전 회사\'처럼 다른 이름으로 적어 주세요. AI 사용에 동의하지 않으시면 참여하기 어려워요.',
+      '글을 드린 날부터 30일 안에 저희가 가진 답과 보내 드린 글, AI 대화를 지워요. 그 전에 말씀하시면 바로 지우고요. AI 회사 서버에는 지운 뒤에도 보통 30일까지 더 남을 수 있고, 법이나 안전 규정 때문에 더 오래 남는 경우도 있어요.',
+      '적어 주신 답과 글 두 편은 누가 썼는지 알 수 있는 정보 없이 Google Sheets에 저장하고, 30일 안에 지워요. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남아요.',
+      '글을 읽으신 뒤 두 번에 나눠서 10분쯤, 일주일 뒤에 1분쯤 질문을 드려요. 일주일 뒤에는 연락처를 받지 않아서 알림이 가지 않으니 같은 주소를 다시 눌러 주셔야 해요. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 돼요.',
+      '내 이름과 다른 사람 이름, 회사 이름, 연락처, 병명은 적지 말아 주세요. "선배", "전 회사"처럼 적어 주시면 돼요.'
     ].forEach(function (t) { ul.appendChild(el('li', '', t)); });
     box.appendChild(ul);
     m.appendChild(box);
 
     const ckTop = el('div'); ckTop.id = 'ck_top';
-    ckTop.appendChild(checkField('만 19세 이상입니다', function () { return state.d.adult; }, function (v) { state.d.adult = v; }, 'ck_adult'));
-    ckTop.appendChild(checkField('위 내용과 AI 사용에 동의합니다', function () { return state.d.ok; }, function (v) { state.d.ok = v; }, 'ck_ok'));
+    ckTop.appendChild(checkField('만 19세 이상이에요', function () { return state.d.adult; }, function (v) { state.d.adult = v; }, 'ck_adult'));
+    ckTop.appendChild(checkField('위 내용과 AI 사용에 동의해요', function () { return state.d.ok; }, function (v) { state.d.ok = v; }, 'ck_ok'));
     m.appendChild(ckTop);
 
-    m.appendChild(el('h2', '', '먼저 몇 가지만 여쭙니다'));
+    m.appendChild(el('h2', '', '먼저 몇 가지만 여쭐게요'));
     m.appendChild(textField('f_due', '지금 앞둔 결정은 언제까지 정하셔야 하나요?',
       function () { return state.d.due; }, function (v) { state.d.due = v; }, { placeholder: '결정 기한', chips: ['없음'] }));
-    m.appendChild(textField('f_paid', '이 고민 때문에 이미 돈이나 시간을 쓰신 적이 있나요? 어디에, 얼마쯤인가요?',
+    m.appendChild(textField('f_paid', '이 고민 때문에 돈이나 시간을 이미 써 보셨나요? 어디에, 얼마쯤 쓰셨나요?',
       function () { return state.d.paid; }, function (v) { state.d.paid = v; }, { placeholder: '책, 강의, 상담, 사주 등', chips: ['없음'] }));
 
     m.appendChild(el('h2', '', '타고난 성품과 그때의 계절 (권장)'));
-    m.appendChild(el('p', 's', '생년월일을 적어 주시면 태어난 계절의 기질과 날의 성품, 지나온 일이 있던 해의 인생 절기를 계산해 보고서에 담아 드립니다. 적지 않으셔도 제출하실 수 있습니다. (양력 기준) 생년월일은 이 계산과 보관 기간(30일) 안의 기록에만 쓰고 다른 데 쓰지 않습니다.'));
+    m.appendChild(el('p', 's', '생년월일을 적어 주시면 태어난 계절의 기질과 그날의 성품, 지나온 일이 있던 해의 인생 절기를 계산해서 보고서에 담아 드려요. 적지 않고 제출해도 돼요. (양력 기준) 생년월일은 이 계산과 30일 동안의 보관에만 쓰고, 다른 데는 쓰지 않아요.'));
     m.appendChild(textField('f_birth', '생년월일 (양력)', function () { return state.d.birth; }, function (v) { state.d.birth = v; }, { placeholder: '예: 1980-03-15' }));
     const qSex = el('div', 'q'); qSex.id = 'q_sex';
     const lSex = el('div', 'l', '성별'); lSex.id = 'f_sex_l';
@@ -804,10 +804,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     qFlow.appendChild(lFlow);
     qFlow.appendChild(chipGroup(['A 흐름', 'B 흐름', '모르겠다'], function () { return state.d.flow; }, function (v) { state.d.flow = v; save(); }, 'f_flow_l'));
     m.appendChild(qFlow);
-    m.appendChild(el('p', 's', '모르시면 비워 두셔도 됩니다. A 흐름을 기본으로 보고, B 흐름과 절기가 다른 해는 보고서에서 따로 짚어 드립니다.'));
+    m.appendChild(el('p', 's', '모르시면 비워 두셔도 돼요. A 흐름을 기본으로 보고, B 흐름과 절기가 다른 해는 보고서에서 따로 짚어 드려요.'));
 
-    m.appendChild(el('h2', '', '앞두고 있는 결정과 고민'));
-    m.appendChild(el('p', 's', '두세 줄이면 됩니다. 글쓰기가 불편하시면 휴대폰 자판의 마이크로 말해서 적으셔도 됩니다.'));
+    m.appendChild(el('h2', '', '지금 앞둔 결정과 고민'));
+    m.appendChild(el('p', 's', '두세 줄이면 돼요. 글로 적기 불편하시면 휴대폰 자판의 마이크로 말해서 적으셔도 돼요.'));
     m.appendChild(textField('f_decision', '어떤 결정을 앞두고 계신가요?',
       function () { return state.d.decision; }, function (v) { state.d.decision = v; },
       { multiline: true, placeholder: '앞둔 결정과 고민' }));
@@ -816,7 +816,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       { multiline: true, placeholder: '가장 걱정되는 점', chips: ['잘 모르겠다'] }));
 
     m.appendChild(el('h2', '', '지나온 일'));
-    m.appendChild(el('p', 's', '앞의 고민과 관계없어도 됩니다. 꼭 잘한 일이 아니어도 됩니다. 2개 이상 적어 주시고, 3개면 더 좋습니다. 짧게 적으셔도 됩니다.'));
+    m.appendChild(el('p', 's', '앞의 고민과 관계없는 일이어도 돼요. 꼭 잘한 일이 아니어도 돼요. 2개 이상 적어 주시고, 3개면 더 좋아요. 짧게 적으셔도 돼요.'));
 
     for (let i = 0; i < state.d.ev.length; i++) {
       m.appendChild(eventCard(i, i >= MIN_EVENTS));
@@ -831,7 +831,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       };
       m.appendChild(addBtn);
     } else {
-      m.appendChild(el('p', 's', '다섯 가지까지 적으셨습니다.'));
+      m.appendChild(el('p', 's', '다섯 가지까지 적으셨어요.'));
     }
 
     const err = el('p', 'm'); err.id = 'err'; err.setAttribute('role', 'alert');
@@ -850,7 +850,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     m.appendChild(go);
     const gateHint = el('p', 's', ''); gateHint.id = 'gateHint';
     m.appendChild(gateHint);
-    m.appendChild(el('p', 's', '제출하면 두 편의 글을 만드는 데 40~70초쯤 걸립니다. 창을 닫지 마세요.'));
+    m.appendChild(el('p', 's', '제출하면 두 편의 글을 쓰는 데 40~70초쯤 걸려요. 창을 닫지 마세요.'));
     refreshStep1Gate();
 
     appendFooter(m);
@@ -861,8 +861,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     state.d.due = '올해 말';
     state.d.paid = '책 한 권과 상담 1회, 10만 원쯤';
     state.d.birth = '1986-06-10'; state.d.gender = '남성'; state.d.btime = '07:30'; state.d.flow = '모르겠다';
-    state.d.decision = '다니던 회사를 그만두고 새로 제안받은 일을 시작할지 고민하고 있습니다.';
-    state.d.fear = '새 일이 잘 맞지 않을까 봐 걱정됩니다.';
+    state.d.decision = '다니던 회사를 그만두고 새로 제안받은 일을 시작할지 고민하고 있어요.';
+    state.d.fear = '새 일이 잘 맞지 않을까 봐 걱정돼요.';
     state.d.ev = [
       { kind: '큰돈을 쓰거나 빌린 일', what: '원룸으로 이사를 갔다', ending: '보증금을 돌려받고 잘 지내고 있다', when: '2018년', consulted: '없음', prep: '없음', retro: '아쉬운 일' },
       { kind: '배우거나 자격을 딴 일', what: '야간 대학원에 등록했다', ending: '학위를 마치고 만족하며 지내고 있다', when: '2021년', consulted: '친구', prep: '한 학기 먼저 들어 봄', retro: '잘한 일' },
@@ -873,10 +873,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   function validateStep1() {
     if (!state.d.adult) {
-      return { msg: '만 19세 이상입니다에 체크해 주셔야 제출할 수 있습니다.', id: 'ck_adult' };
+      return { msg: '만 19세 이상에 체크하셔야 제출할 수 있어요.', id: 'ck_adult' };
     }
     if (!state.d.ok) {
-      return { msg: '위 내용과 AI 사용에 동의해 주셔야 제출할 수 있습니다.', id: 'ck_ok' };
+      return { msg: '위 내용과 AI 사용에 동의하셔야 제출할 수 있어요.', id: 'ck_ok' };
     }
     if (!String(state.d.decision || '').trim()) {
       return { msg: '어떤 결정을 앞두고 계신지 적어 주세요.', id: 'f_decision' };
@@ -885,10 +885,10 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (birthBad) return birthBad;
     const usable = usableEvents();
     if (!usable.length) {
-      return { msg: '지나온 일을 적어 주세요. "무슨 일이었나요?" 칸이 필요합니다. (2개 이상)', id: 'f_w0' };
+      return { msg: '지나온 일을 적어 주세요. "무슨 일이었나요?" 칸에 2개 이상 적어 주시면 돼요.', id: 'f_w0' };
     }
     if (usable.length < MIN_EVENTS) {
-      return { msg: '지나온 일은 2개 이상 적어 주세요. "＋ 하나 더 적기"로 하나 더 적어 주시면 됩니다.', id: 'addEv' };
+      return { msg: '지나온 일은 2개 이상 적어 주세요. "＋ 하나 더 적기"를 눌러 하나 더 적어 주시면 돼요.', id: 'addEv' };
     }
     return null;
   }
@@ -927,7 +927,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       const body = step1ApiBody();
       const res = DEMO ? await demoGenerate(body) : await apiPost('/api/generate', body);
       if (!res || !res.a_text || !res.b_text || !res.blind_token || !res.session_id) {
-        throw new Error('두 편의 글을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+        throw new Error('두 편의 글을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
       state.session = {
         session_id: res.session_id,
@@ -949,7 +949,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         return;
       }
       state.screen = 'step1'; state.timeout = false; save(); render();
-      showErr((e && e.message ? e.message : '글을 만드는 중에 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.') + ' 적어 주신 내용은 그대로 남아 있습니다.');
+      showErr((e && e.message ? e.message : '글을 쓰는 중에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.') + ' 적어 주신 내용은 그대로 남아 있어요.');
     }
   }
 
@@ -960,7 +960,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (state.timeout) {
       const wrap = el('div', 'load'); wrap.id = 'timeoutBox';
       wrap.appendChild(el('h1', '', TIMEOUT_MSG));
-      wrap.appendChild(el('p', 's', '적어 주신 내용은 그대로 남아 있습니다.'));
+      wrap.appendChild(el('p', 's', '적어 주신 내용은 그대로 남아 있어요.'));
       const retry = el('button', 'cta', '다시 시도');
       retry.type = 'button'; retry.id = 'retryGo';
       retry.onclick = function () { state.timeout = false; save(); startGenerate(); };
@@ -970,11 +970,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     }
     const wrap = el('div', 'load');
     wrap.appendChild(el('div', 'spin'));
-    const h1 = el('h1', '', '두 편의 글을 쓰고 있습니다');
+    const h1 = el('h1', '', '두 편의 글을 쓰고 있어요');
     wrap.appendChild(h1);
-    wrap.appendChild(el('p', '', '40~70초 정도 걸립니다. 창을 닫지 말고 잠시만 기다려 주세요.'));
-    wrap.appendChild(el('p', 's', '같은 답을 놓고 서로 다른 방법으로 글 두 편을 만들고 있습니다.'));
-    const t = el('p', 'elapsed', '0:00 지났습니다'); t.id = 'elapsed';
+    wrap.appendChild(el('p', '', '40~70초쯤 걸려요. 창을 닫지 말고 잠시만 기다려 주세요.'));
+    wrap.appendChild(el('p', 's', '같은 답을 놓고 서로 다른 방법으로 두 편을 쓰고 있어요.'));
+    const t = el('p', 'elapsed', '0:00 지났어요'); t.id = 'elapsed';
     wrap.appendChild(t);
     m.appendChild(wrap);
   }
@@ -986,8 +986,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const sess = state.session || { a_text: '', b_text: '' };
 
     m.appendChild(el('h1', '', '2단계 · 글 두 편을 읽어 주세요'));
-    m.appendChild(el('p', 's', '지나온 일로 쓴 글 두 편을 이어서 보여 드립니다. 두 편은 같은 답을 놓고 서로 다른 방법으로 썼습니다. 읽고 답하는 데 7분쯤 걸립니다.'));
-    m.appendChild(el('p', 's', '좋다는 말보다 아쉬운 점이 더 큰 도움이 됩니다.'));
+    m.appendChild(el('p', 's', '지나온 일로 쓴 글 두 편을 이어서 보여 드려요. 두 편은 같은 답을 놓고 서로 다른 방법으로 썼어요. 읽고 답하는 데 7분쯤 걸려요.'));
+    m.appendChild(el('p', 's', '좋다는 말보다 아쉬운 점이 더 큰 도움이 돼요.'));
 
     const tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', '글 두 편');
     const names = ['가', '나'];
@@ -1015,8 +1015,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       if (!state.read.a) left.push('가');
       if (!state.read.b) left.push('나');
       h.appendChild(document.createTextNode(left.length === 2
-        ? '아직 두 글 모두 열지 않으셨습니다.'
-        : '아직 "' + left[0] + '" 글을 열지 않으셨습니다.'));
+        ? '아직 두 글 모두 열지 않으셨어요.'
+        : '아직 "' + left[0] + '" 글을 열지 않으셨어요.'));
       left.forEach(function (n) {
         const b = el('button', 'linkbtn', '"' + n + '" 글 열기');
         b.type = 'button'; b.id = 'readOpen_' + (n === '가' ? 'a' : 'b');
@@ -1051,7 +1051,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       btn.onclick = function () { selectTab(n); };
       tabs.appendChild(btn);
     });
-    const guide = el('p', 'tabsGuide', '아래 "가" 글 · "나" 글 두 탭을 모두 눌러 읽어 주세요. 두 글을 다 읽어야 제출할 수 있습니다.');
+    const guide = el('p', 'tabsGuide', '아래 "가" 글 · "나" 글 두 탭을 모두 눌러 읽어 주세요. 두 글을 다 읽어야 제출할 수 있어요.');
     guide.id = 'tabsGuide';
     m.appendChild(guide);
     m.appendChild(tabs);
@@ -1078,7 +1078,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     m.appendChild(essays);
     selectTab(uiTab === '나' ? '나' : '가');
 
-    m.appendChild(el('p', 's', '두 편을 다 읽으셨으면 아래 질문에 답해 주세요. 글이 다시 필요하면 위의 "가"·"나" 탭이나 질문 사이의 "가 글 다시 보기"·"나 글 다시 보기"를 눌러 펼쳐 보실 수 있습니다.'));
+    m.appendChild(el('p', 's', '두 편을 다 읽으셨으면 아래 질문에 답해 주세요. 글이 다시 필요하면 위의 "가"·"나" 탭이나 질문 사이의 "가 글 다시 보기"·"나 글 다시 보기"를 눌러 펼쳐 보세요.'));
 
     function peekRow() {
       const row = el('div', 'peekRow');
@@ -1149,13 +1149,13 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     qk.appendChild(chipGroup(['가', '나', '둘 다 필요 없음'], function () { return C.keep; }, function (v) { C.keep = v; save(); }, 'l_keep', syncWon));
     m.appendChild(qk);
 
-    wonQ = textField('f_won', '그 글을 내 돈으로 산다면 얼마까지 내시겠어요? (0원도 괜찮습니다)', function () { return C.won; }, function (v) { C.won = v; }, { numeric: true, unit: '원' });
+    wonQ = textField('f_won', '그 글을 내 돈으로 산다면 얼마까지 내시겠어요? (0원도 괜찮아요)', function () { return C.won; }, function (v) { C.won = v; }, { numeric: true, unit: '원' });
     wonQ.id = 'qWon';
     m.appendChild(wonQ);
     syncWon();
 
     m.appendChild(peekRow());
-    m.appendChild(el('p', 's', '생년월일과 인생사계의 흐름(절기)은 3단계에서 확인하고 고칠 수 있습니다.'));
+    m.appendChild(el('p', 's', '생년월일과 인생사계의 흐름(절기)은 3단계에서 확인하고 고칠 수 있어요.'));
 
     const err = el('p', 'm'); err.id = 'err'; err.setAttribute('role', 'alert');
     m.appendChild(err);
@@ -1180,13 +1180,13 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   function demoFillStep2() {
     state.cmp = {
-      na: '"가" 글은 돈을 내기 전에 겪어 보라는 기준이 기억에 남았습니다.',
-      nb: '별로 없었습니다.',
-      da: '예산을 작은 단위로 먼저 확인해 보려고 합니다.',
+      na: '"가" 글은 돈을 내기 전에 겪어 보라는 기준이 기억에 남았어요.',
+      nb: '별로 없었어요.',
+      da: '예산을 작은 단위로 먼저 확인해 보려고 해요.',
       db: '없음',
-      xa: '특별히 없었습니다.',
-      xb: '2018년 원룸 이사 이야기가 조금 억지스러웠습니다.',
-      h: '가 글이 더 도움이 되었다', why: '지금 결정에 바로 쓸 수 있는 기준이 있었습니다.', keep: '가', won: '5000',
+      xa: '특별히 없었어요.',
+      xb: '2018년 원룸 이사 이야기가 조금 억지스러웠어요.',
+      h: '가 글이 더 도움이 되었다', why: '지금 결정에 바로 쓸 수 있는 기준이 있었어요.', keep: '가', won: '5000',
       term: '', span: ''
     };
     while (state.d.ev.length < MIN_EVENTS) state.d.ev.push(blankEvent());
@@ -1213,15 +1213,15 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   async function onSubmitCmp() {
     if (submitInFlight || state.flags.cmp) return;
     if (!(state.read.a && state.read.b)) {
-      showErr('두 글을 모두 열어 읽으시면 제출할 수 있습니다.');
+      showErr('두 글을 모두 열어서 읽어야 보낼 수 있어요.');
       return;
     }
     if (!state.cmp.h) {
-      showErr('어느 글이 더 도움이 되었는지 골라 주세요. 이 답이 가장 중요합니다.', 'l_h');
+      showErr('어느 글이 더 도움이 되었는지 골라 주세요. 이 답이 가장 중요해요.', 'l_h');
       return;
     }
     const btn = $('go');
-    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있습니다…'; }
+    if (btn) { btn.disabled = true; btn.textContent = '보내고 있어요…'; }
     clearErr();
     submitInFlight = true;
     const cmpOut = Object.assign({}, state.cmp);
@@ -1242,7 +1242,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     } catch (e) {
       submitInFlight = false;
       if (btn) { btn.disabled = false; btn.textContent = '2단계 제출하고 다음 단계로'; }
-      showErr(e && e.message ? e.message : '제출하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      showErr(e && e.message ? e.message : '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     }
   }
 
@@ -1285,7 +1285,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     a.target = '_blank';
     a.rel = 'noopener';
     wrap.appendChild(a);
-    wrap.appendChild(el('p', 'seasonNote', '새 탭에서 열리니 지금 적은 답은 그대로 남습니다. 내 24절기(계절) 이름만 무료로 확인하고 돌아오실 수 있습니다.'));
+    wrap.appendChild(el('p', 'seasonNote', '새 탭에서 열려요. 지금 적은 답은 그대로 남아 있어요. 내 24절기(계절) 이름만 무료로 확인하고 돌아오실 수 있어요.'));
     return wrap;
   }
 
@@ -1294,7 +1294,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const box = el('div', 'sample');
     box.id = 'samplePreview';
     box.appendChild(el('p', 'sample-title', '보고서 견본 7쪽 (가상 인물 48세 정우 님)'));
-    box.appendChild(el('p', 'sample-note', '누르면 크게 볼 수 있습니다. 글자가 작으면 아래 버튼으로 읽어 보세요.'));
+    box.appendChild(el('p', 'sample-note', '누르면 크게 볼 수 있어요. 글자가 작으면 아래 버튼으로 읽어 보세요.'));
     const row = el('div', 'thumbs');
     row.id = 'sampleThumbs';
     SAMPLE_PAGES.forEach(function (page, i) {
@@ -1319,7 +1319,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     full.target = '_blank';
     full.rel = 'noopener';
     box.appendChild(full);
-    box.appendChild(el('p', 's', '새 탭에서 열립니다. 지금 적은 답은 그대로 남습니다.'));
+    box.appendChild(el('p', 's', '새 탭에서 열려요. 지금 적은 답은 그대로 남아 있어요.'));
     return box;
   }
 
@@ -1415,7 +1415,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     try {
       const res = DEMO ? await demoReveal(revealBody(false)) : await apiPost('/api/reveal', revealBody(false));
       if (!res || (res.insaeng_side !== '가' && res.insaeng_side !== '나')) {
-        throw new Error('지금 계절과 절기를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+        throw new Error('지금 계절과 절기를 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
       state.reveal = Object.assign({}, state.reveal, {
         status: 'done', side: res.insaeng_side, summary: res.summary || { birth_given: false }
@@ -1446,7 +1446,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     try {
       const res = DEMO ? await demoReveal(revealBody(true)) : await apiPost('/api/reveal', revealBody(true));
       if (!res || (res.insaeng_side !== '가' && res.insaeng_side !== '나')) {
-        throw new Error('보고서를 다시 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+        throw new Error('보고서를 다시 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
       state.reveal = Object.assign({}, state.reveal, {
         status: 'done', side: res.insaeng_side,
@@ -1476,13 +1476,13 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     const C2 = state.cmp2;
 
     m.appendChild(el('h1', '', '3단계 · 지금 계절 확인과 마지막 질문'));
-    m.appendChild(el('p', 's', '2단계 답을 보내 주셔서 고맙습니다. 마지막으로 몇 가지만 여쭙겠습니다. 2분쯤 걸립니다.'));
+    m.appendChild(el('p', 's', '2단계 답을 보내 주셔서 고마워요. 마지막으로 몇 가지만 여쭐게요. 2분쯤 걸려요.'));
 
     const R = state.reveal || {};
     if (R.status === 'loading' || !R.status) {
       const wrap = el('div', 'load');
       wrap.appendChild(el('div', 'spin'));
-      wrap.appendChild(el('p', '', '지금 계절과 절기를 확인하고 있습니다. 2초쯤 걸립니다.'));
+      wrap.appendChild(el('p', '', '지금 계절과 절기를 확인하고 있어요. 2초쯤 걸려요.'));
       m.appendChild(wrap);
       ensureReveal(false);
       appendFooter(m);
@@ -1490,7 +1490,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     }
     if (R.status === 'error') {
       const eb = el('div', 'box');
-      eb.appendChild(el('p', '', R.timeout ? TIMEOUT_MSG : '지금 계절과 절기를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'));
+      eb.appendChild(el('p', '', R.timeout ? TIMEOUT_MSG : '지금 계절과 절기를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'));
       const rb = el('button', 'wide', R.timeout ? '다시 시도' : '계절 정보 다시 불러오기');
       rb.type = 'button'; rb.id = 'retryReveal';
       rb.onclick = function () { state.reveal = { status: '', side: '', summary: null, report: '', report_status: '', regenCount: 0 }; save(); render({ keepScroll: true }); };
@@ -1506,17 +1506,17 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (S.birth_given) {
       const flowTxt = S.flow_used === 'B' ? 'B 흐름' : 'A 흐름';
       const line = el('p', '');
-      line.appendChild(el('b', '', '지금은 인생의 ' + S.now.stage + ' · ' + S.now.term + ' 구간입니다'));
+      line.appendChild(el('b', '', '지금은 인생의 ' + S.now.stage + ' · ' + S.now.term + ' 구간이에요'));
       line.appendChild(document.createTextNode(' (' + flowTxt + ')'));
       card.appendChild(line);
-      card.appendChild(el('p', '', S.now.one + '. ' + S.now.nick + '입니다.'));
+      card.appendChild(el('p', '', S.now.one + '. ' + S.now.nick + '이에요.'));
       card.appendChild(el('p', '', S.now.now));
-      card.appendChild(el('p', 's', '이 계절은 ' + ymKorean(S.now.started) + '에 시작해 ' + ymKorean(S.now.ends) + '까지 이어집니다. 다음 계절은 ' + S.next.stage + ' · ' + S.next.term + ' (' + ymKorean(S.next.starts) + '부터)입니다.'));
+      card.appendChild(el('p', 's', '이 계절은 ' + ymKorean(S.now.started) + '에 시작해서 ' + ymKorean(S.now.ends) + '까지 이어져요. 다음 계절은 ' + S.next.stage + ' · ' + S.next.term + '이고, ' + ymKorean(S.next.starts) + '부터예요.'));
       card.appendChild(el('p', 's', '타고난 성품: ' + S.nature_head + ' · 사주 ' + S.saju_text));
       if (!S.flow_known) {
-        card.appendChild(el('p', 's', '흐름을 적지 않으셔서 A 흐름을 기본으로 보았습니다. B 흐름으로 보면 지금은 ' + S.alt.stage + ' · ' + S.alt.term + ' 구간입니다. 아래에서 흐름을 바꿔 다시 만들 수 있습니다.'));
+        card.appendChild(el('p', 's', '흐름을 적지 않으셔서 A 흐름을 기본으로 봤어요. B 흐름으로 보면 지금은 ' + S.alt.stage + ' · ' + S.alt.term + ' 구간이에요. 아래에서 흐름을 바꿔 다시 쓸 수 있어요.'));
       } else if (S.same_terms_now) {
-        card.appendChild(el('p', 's', 'A 흐름과 B 흐름이 지금 같은 절기입니다.'));
+        card.appendChild(el('p', 's', '지금은 A 흐름과 B 흐름이 같은 절기예요.'));
       }
       const evLines = (S.events || []).filter(function (e) { return e && e.year; });
       if (evLines.length) {
@@ -1532,11 +1532,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         card.appendChild(det);
       }
     } else {
-      card.appendChild(el('p', '', '생년월일을 적지 않으셔서 타고난 성품과 절기 부분은 빠뜨리고 보고서를 썼습니다. 아래에서 생년월일을 적으시면 그 부분까지 넣어 다시 만들어 드립니다.'));
+      card.appendChild(el('p', '', '생년월일을 적지 않으셔서 타고난 성품과 절기 부분은 빼고 보고서를 썼어요. 아래에서 생년월일을 적어 주시면 그 부분까지 넣어 다시 써 드려요.'));
     }
 
     const edit = el('div', 'seasonEdit'); edit.id = 'seasonEdit';
-    edit.appendChild(el('p', 's', '적어 주신 생년월일과 흐름이 맞는지 확인해 주세요. 다르면 고친 뒤 그 자리에서 보고서를 다시 만들 수 있습니다.'));
+    edit.appendChild(el('p', 's', '적어 주신 생년월일과 흐름이 맞는지 확인해 주세요. 다르면 고친 뒤 그 자리에서 보고서를 다시 쓸 수 있어요.'));
     const editRow = el('div', 'row');
     editRow.appendChild(textField('edit_birth', '생년월일 (양력)', function () { return state.d.birth; }, function (v) { state.d.birth = v; }, { placeholder: '예: 1980-03-15' }));
     editRow.appendChild(textField('edit_btime', '태어난 시간 (선택)', function () { return state.d.btime; }, function (v) { state.d.btime = v; }, { placeholder: '예: 07:30 (모르면 비워 두세요)' }));
@@ -1552,12 +1552,12 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     qef.appendChild(chipGroup(['A 흐름', 'B 흐름'], function () { return state.d.flow; }, function (v) { state.d.flow = v; save(); }, 'edit_flow_l'));
     edit.appendChild(qef);
     const regenBusy = !!(revealRegenInFlight || R.status === 'regen');
-    const regen = el('button', 'wide', regenBusy ? '보고서를 다시 쓰고 있습니다…' : '이 절기·흐름으로 보고서 다시 만들기');
+    const regen = el('button', 'wide', regenBusy ? '보고서를 다시 쓰는 중…' : '이 절기·흐름으로 보고서 다시 쓰기');
     regen.type = 'button'; regen.id = 'regenReveal';
     regen.disabled = regenBusy;
     regen.onclick = onRegenReveal;
     edit.appendChild(regen);
-    if (regenBusy) edit.appendChild(el('p', 's', '보고서를 다시 쓰고 있습니다. 1분 안팎 걸립니다.'));
+    if (regenBusy) edit.appendChild(el('p', 's', '보고서를 다시 쓰고 있어요. 1분 안팎 걸려요.'));
     edit.appendChild(seasonGuideNode());
     card.appendChild(edit);
     m.appendChild(card);
@@ -1569,11 +1569,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       rb.appendChild(artNode(R.report));
       m.appendChild(rb);
     } else if (R.status !== 'regen' && R.report_status === 'failed') {
-      m.appendChild(el('p', 's', '보고서를 다시 만들지 못했습니다.' + (R.message ? ' ' + R.message : '') + ' 잠시 뒤 다시 시도해 주세요.'));
+      m.appendChild(el('p', 's', '보고서를 다시 쓰지 못했어요.' + (R.message ? ' ' + R.message : '') + ' 잠시 뒤 다시 시도해 주세요.'));
     }
 
     m.appendChild(el('h2', '', '계절과 성품까지 더해진 보고서는 어떠셨나요?'));
-    m.appendChild(el('p', 's', '두 가지만 여쭙습니다. 고르지 않고 건너뛰어도 괜찮습니다.'));
+    m.appendChild(el('p', 's', '두 가지만 여쭐게요. 고르지 않고 건너뛰어도 괜찮아요.'));
 
     const qsa = el('div', 'q');
     const lsa = el('div', 'l', 'A. 계절과 성품까지 담긴 보고서가 이번 결정을 생각하는 데 도움이 되었나요?'); lsa.id = 'l_help';
@@ -1589,13 +1589,13 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
     m.appendChild(textField('f_swhy', '왜 그런가요?', function () { return C2.swhy; }, function (v) { C2.swhy = v; }, { multiline: true }));
 
-    m.appendChild(el('h2', '', '가격에 대해 한 가지만 여쭙니다'));
-    m.appendChild(el('p', 's', '지금 결제되는 것은 없습니다. 사지 않겠다는 답도 큰 도움이 됩니다.'));
+    m.appendChild(el('h2', '', '가격에 대해 한 가지만 여쭐게요'));
+    m.appendChild(el('p', 's', '지금 결제되는 건 없어요. 사지 않겠다는 답도 큰 도움이 돼요.'));
 
     const prod = el('div', 'box prod'); prod.id = 'productCard';
     prod.appendChild(el('p', 'prod-name', '결정 보고서 7쪽 (가칭) · 29,900원 · 한 번만 결제'));
-    prod.appendChild(el('p', '', '지금 고민하시는 결정 하나에 대해, 상담하듯 써 드리는 보고서입니다.'));
-    prod.appendChild(el('p', '', '지나온 일이 왜 잘되고 왜 안됐는지, 나는 어떤 사람인지, 지금은 어떤 계절인지 살펴보고, 그래서 어떻게 하면 좋을지까지 말씀드립니다.'));
+    prod.appendChild(el('p', '', '지금 고민하시는 결정 하나를 두고, 상담하듯 써 드리는 보고서예요.'));
+    prod.appendChild(el('p', '', '지나온 일이 왜 잘됐고 왜 아쉬웠는지, 나는 어떤 사람인지, 지금은 어떤 계절인지 살펴보고, 그래서 어떻게 하면 좋을지까지 말씀드려요.'));
     prod.appendChild(samplePreviewNode());
     m.appendChild(prod);
 
@@ -1605,7 +1605,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     qb.appendChild(chipGroup(['구매할 의향이 있다', '필요하지만 가격을 고민해 보겠다', '현재로서는 구매할 의향이 없다', '보고서 내용을 더 확인한 후 결정하고 싶다'], function () { return C2.buy; }, function (v) { C2.buy = v; save(); }, 'l_buy'));
     m.appendChild(qb);
     m.appendChild(textField('f_bwhy', '왜 그런가요?', function () { return C2.bwhy; }, function (v) { C2.bwhy = v; }, { multiline: true }));
-    m.appendChild(el('p', 's', "선택지를 고르지 않고 건너뛰면 '응답하지 않음'으로 기록됩니다."));
+    m.appendChild(el('p', 's', "선택지를 고르지 않고 건너뛰면 '응답하지 않음'으로 기록돼요."));
 
     const err = el('p', 'm'); err.id = 'err'; err.setAttribute('role', 'alert');
     m.appendChild(err);
@@ -1626,14 +1626,14 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   }
 
   function demoFillStep3() {
-    state.cmp2 = { help: '조금 더', trust: '변화 없다', swhy: '지나온 일이 계절처럼 이어진다는 느낌이 들었습니다.', buy: '현재로서는 구매할 의향이 없다', bwhy: '지금은 급하지 않습니다.' };
+    state.cmp2 = { help: '조금 더', trust: '변화 없다', swhy: '지나온 일이 계절처럼 이어진다는 느낌이 들었어요.', buy: '현재로서는 구매할 의향이 없다', bwhy: '지금은 급하지 않아요.' };
     save(); render({ keepScroll: true });
   }
 
   async function onSubmitCmp2() {
     if (submitInFlight || state.flags.cmp2) return;
     const btn = $('go');
-    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있습니다…'; }
+    if (btn) { btn.disabled = true; btn.textContent = '보내고 있어요…'; }
     clearErr();
     submitInFlight = true;
     const payload = { cmp2: Object.assign({}, state.cmp2), term: state.cmp.term || '', span: state.cmp.span || '' };
@@ -1666,7 +1666,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     } catch (e) {
       submitInFlight = false;
       if (btn) { btn.disabled = false; btn.textContent = '최종 제출하기'; }
-      showErr(e && e.message ? e.message : '제출하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      showErr(e && e.message ? e.message : '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     }
   }
 
@@ -1674,12 +1674,12 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
   function renderDone() {
     const m = $('m'); m.textContent = '';
-    m.appendChild(el('h1', '', '모두 마치셨습니다. 고맙습니다.'));
-    m.appendChild(el('p', '', '두 편의 글을 읽고 답해 주셔서 진심으로 고맙습니다. 적어 주신 이야기와 글은 이 시험을 고치는 데만 쓰고, 글을 받은 날부터 30일 안에 지웁니다. 그 전이라도 말씀하시면 바로 지웁니다.'));
+    m.appendChild(el('h1', '', '모두 마치셨어요. 고맙습니다.'));
+    m.appendChild(el('p', '', '두 편의 글을 읽고 답해 주셔서 진심으로 고마워요. 적어 주신 이야기와 글은 이 시험을 고치는 데만 쓰고, 글을 받은 날부터 30일 안에 지워요. 그 전에 말씀하시면 바로 지우고요.'));
 
     const box = el('div', 'box');
     if (!state.flags.day7) {
-      box.appendChild(el('p', '', '7일 뒤에 같은 주소를 다시 열면 1분짜리 질문이 기다리고 있습니다. 연락처를 받지 않으므로 별도 알림은 가지 않습니다. 7일 뒤(' + day7OpenDate() + ')에는 카카오톡에 남아 있는 이 주소를 같은 휴대폰에서 다시 열어 주세요.'));
+      box.appendChild(el('p', '', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 ' + day7OpenDate() + ' 이후에 카카오톡에 남아 있는 이 주소를 같은 휴대폰에서 한 번만 더 눌러 주세요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
     }
     const ref = el('p', '', '세션 ID: ');
     const code = el('code', 'sid', (state.session && state.session.session_id) || '');
@@ -1688,17 +1688,17 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     ref.appendChild(document.createTextNode(' '));
     ref.appendChild(copySidButton('copySid'));
     box.appendChild(ref);
-    box.appendChild(el('p', 's', '삭제를 원하시면 고객지원 페이지에 생년월일 없이 위 세션 ID만 알려 주세요.'));
+    box.appendChild(el('p', 's', '지우고 싶으시면 고객지원 페이지에 생년월일 없이 위 세션 ID만 알려 주세요.'));
     m.appendChild(box);
     m.appendChild(appLinkNode());
 
     if (state.flags.day7) {
-      m.appendChild(el('p', 's', '7일 뒤 질문까지 모두 마치셨습니다. 정말 고맙습니다.'));
+      m.appendChild(el('p', 's', '일주일 뒤 후기까지 남겨 주셔서 정말 고마워요.'));
     } else {
       const det = el('details', 'more');
-      det.appendChild(el('summary', '', '7일 뒤 질문 (글을 받은 날부터 7일 뒤에 열어 주세요 · 열리는 날: ' + day7OpenDate() + ')'));
-      det.appendChild(el('p', 's', '글을 다시 열지 말고 떠오르는 대로 답하는 1분짜리 질문입니다. 7일이 지나면 이 버튼으로 들어와 답해 주세요. (연락처를 받지 않아 알림은 가지 않습니다.)'));
-      const d7 = el('button', 'wide', '7일 뒤 질문 열기');
+      det.appendChild(el('summary', '', '7일 뒤 짧은 후기 (' + day7OpenDate() + '부터 답할 수 있어요)'));
+      det.appendChild(el('p', 's', '글을 읽고 일주일 동안 실제로 해 본 게 있었는지, 도움이 됐는지 1분만 여쭤보는 칸이에요. ' + day7OpenDate() + ' 이후에 이 주소를 다시 눌러 주시면 바로 답하실 수 있어요. (연락처를 받지 않아 알림은 가지 않아요.)'));
+      const d7 = el('button', 'wide', '7일 뒤 짧은 후기 (' + day7OpenDate() + '부터 답할 수 있어요)');
       d7.type = 'button'; d7.id = 'openDay7';
       d7.onclick = function () { state.screen = 'day7'; save(); render(); };
       det.appendChild(d7);
@@ -1713,21 +1713,20 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   function renderDay7() {
     const m = $('m'); m.textContent = '';
     const D7 = state.day7;
-    m.appendChild(el('h1', '', '7일 뒤 질문'));
-
-    // 실제 시험 모드에서는 글을 받은 날부터 7일이 지나야 열린다 (데모는 바로 체험).
-    // 서버가 403 day7_locked 를 돌려준 경우에는 그 잠금 날짜(unlock_at)까지 잠근다.
+    // 실제 시험 모드에서는 글을 받은 날부터 7일이 지나야 답을 받는다 (데모는 바로 체험).
+    // 서버가 403 day7_locked 를 돌려준 경우에는 그 날짜(unlock_at)부터 답을 받는다.
     const clientLocked = !DEMO && Date.now() < day7DueAt();
     const serverLockMs = state.day7ServerLock ? Date.parse(state.day7ServerLock) : NaN;
     const serverLocked = !DEMO && isFinite(serverLockMs) && Date.now() < serverLockMs;
     const locked = clientLocked || serverLocked;
+    const lockMs = Math.max(clientLocked ? day7DueAt() : 0, serverLocked ? serverLockMs : 0);
+    const lockDate = fmtDate(locked ? lockMs : day7DueAt());
+    m.appendChild(el('h1', '', '7일 뒤 짧은 후기 (' + lockDate + '부터 답할 수 있어요)'));
     if (locked) {
-      const lockMs = Math.max(clientLocked ? day7DueAt() : 0, serverLocked ? serverLockMs : 0);
-      const lockDate = fmtDate(lockMs);
       const box = el('div', 'box lock'); box.id = 'day7Lock';
-      box.appendChild(el('p', '', '아직 7일이 지나지 않았습니다 (열리는 날: ' + lockDate + ')'));
-      box.appendChild(el('p', 's', '글을 받은 날부터 7일이 지나면 이 화면에서 질문에 답하실 수 있습니다. 연락처를 받지 않아 알림은 가지 않으니, 카카오톡에 남아 있는 이 주소를 같은 휴대폰에서 그날 다시 열어 주세요.'));
-      if (serverLocked) box.appendChild(el('p', 's', '서버 확인 결과 아직 잠겨 있습니다. 위 날짜에 다시 열어 주세요.'));
+      box.appendChild(el('p', '', '아직 7일이 지나지 않아 ' + lockDate + '부터 답하실 수 있어요.'));
+      box.appendChild(el('p', 's', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 ' + lockDate + ' 이후에 카카오톡에 남아 있는 이 주소를 같은 휴대폰에서 한 번만 더 눌러 주세요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
+      if (serverLocked) box.appendChild(el('p', 's', '서버에서 확인해 보니 아직 7일이 지나지 않았어요. 위 날짜부터 답하실 수 있어요.'));
       m.appendChild(box);
       const back = el('button', 'wide', '완료 화면으로 돌아가기');
       back.type = 'button'; back.id = 'backDone';
@@ -1737,7 +1736,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       return;
     }
 
-    m.appendChild(el('p', 's', '글을 다시 열지 말고 떠오르는 대로 답해 주세요. 1분쯤 걸립니다.'));
+    m.appendChild(el('p', 's', '지난번 글은 다시 열지 말고, 지금 떠오르는 대로 답해 주세요. 1분쯤 걸려요.'));
 
     m.appendChild(el('h2', '', '지금 기억나는 것이 있나요?'));
     m.appendChild(el('p', 's', '없으면 "없음"을 눌러 주세요.'));
@@ -1751,8 +1750,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
     m.appendChild(textField('f_did', '그 뒤로 해 보거나 다르게 한 일이 있나요?', function () { return D7.did; }, function (v) { D7.did = v; }, { placeholder: '다르게 한 일', chips: ['없음'] }));
 
-    m.appendChild(el('h2', '', '마지막 질문입니다'));
-    m.appendChild(el('p', 's', '지금 결제되는 것은 없습니다.'));
+    m.appendChild(el('h2', '', '마지막 질문이에요'));
+    m.appendChild(el('p', 's', '지금 결제되는 건 없어요.'));
     const qb = el('div', 'q');
     const lb = el('div', 'l', '7쪽 맞춤 보고서가 29,900원이라면 지금은?'); lb.id = 'l_buy7';
     qb.appendChild(lb);
@@ -1766,13 +1765,13 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       const fill = el('button', 'wide', '연습용 답 채우기 (데모)');
       fill.type = 'button'; fill.id = 'demoFill4';
       fill.onclick = function () {
-        state.day7 = { mem: '한 달이라도 먼저 겪어 보라는 말이 생각납니다.', which: '가', did: '없음', buy7: '현재로서는 구매할 의향이 없다' };
+        state.day7 = { mem: '한 달이라도 먼저 겪어 보라는 말이 생각나요.', which: '가', did: '없음', buy7: '현재로서는 구매할 의향이 없다' };
         save(); render({ keepScroll: true });
       };
       m.appendChild(fill);
     }
 
-    const go = el('button', 'cta', '7일 뒤 답 제출하기');
+    const go = el('button', 'cta', '짧은 후기 보내기');
     go.type = 'button'; go.id = 'go';
     go.onclick = onSubmitDay7;
     m.appendChild(go);
@@ -1783,7 +1782,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   async function onSubmitDay7() {
     if (submitInFlight || state.flags.day7) return;
     const btn = $('go');
-    if (btn) { btn.disabled = true; btn.textContent = '제출하고 있습니다…'; }
+    if (btn) { btn.disabled = true; btn.textContent = '보내고 있어요…'; }
     clearErr();
     submitInFlight = true;
     const payload = { day7: Object.assign({}, state.day7) };
@@ -1806,8 +1805,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
         save(); render();
         return;
       }
-      if (btn) { btn.disabled = false; btn.textContent = '7일 뒤 답 제출하기'; }
-      showErr(e && e.message ? e.message : '제출하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      if (btn) { btn.disabled = false; btn.textContent = '짧은 후기 보내기'; }
+      showErr(e && e.message ? e.message : '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     }
   }
 
@@ -1816,7 +1815,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   function copyText(text, btn, label) {
     function done(ok) {
       if (!btn) return;
-      btn.textContent = ok ? '복사했습니다' : '복사하지 못했습니다 — 길게 눌러 선택해 주세요';
+      btn.textContent = ok ? '복사했어요' : '복사하지 못했어요 — 길게 눌러 선택해 주세요';
       setTimeout(function () { if (btn.isConnected) btn.textContent = label; }, 1800);
     }
     function fallback() {
@@ -1856,7 +1855,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       sidRow.appendChild(document.createTextNode(' '));
       sidRow.appendChild(copySidButton('footCopySid'));
       f.appendChild(sidRow);
-      f.appendChild(el('p', 's', '삭제를 원하시면 고객지원 페이지에 생년월일 없이 위 세션 ID만 알려 주세요.'));
+      f.appendChild(el('p', 's', '지우고 싶으시면 고객지원 페이지에 생년월일 없이 위 세션 ID만 알려 주세요.'));
     }
     const LABEL = '이 기기 임시 답변 지우기';
     let sure = false;
@@ -1865,7 +1864,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     b.type = 'button'; b.id = 'reset';
     b.onclick = function () {
       if (!sure) {
-        sure = true; b.textContent = '한 번 더 누르면 이 기기의 임시 답변이 지워집니다';
+        sure = true; b.textContent = '한 번 더 누르면 이 기기에 저장된 임시 답이 지워져요';
         timer = setTimeout(function () { sure = false; b.textContent = LABEL; }, 5000);
         return;
       }
@@ -1873,8 +1872,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       resetAll();
     };
     f.appendChild(b);
-    const p1 = el('p', 's', '적는 동안의 임시 답은 이 기기에만 저장되며, "제출하고 두 편 글 받기" 버튼을 누르면 글 생성·비교 기록을 위해 서버(Cloudflare Worker · Google Sheets)로 전송됩니다.');
-    const note = el('p', 's', '이 버튼은 이 기기에 저장된 임시 답만 지웁니다. 이미 서버에 제출한 시험 데이터 삭제가 필요하면 안내된 연락처/지원 페이지로 요청해 주세요. ');
+    const p1 = el('p', 's', '적는 동안에는 답이 이 기기에만 저장돼요. "제출하고 두 편 글 받기"를 누르면 글을 만들고 비교를 기록하려고 서버(Cloudflare Worker · Google Sheets)로 보내요.');
+    const note = el('p', 's', '이 버튼은 이 기기에 저장된 임시 답만 지워요. 이미 서버로 보낸 시험 자료를 지우고 싶으시면 지원 페이지로 요청해 주세요. ');
     const sl = el('a', '', '지원 페이지(데이터 삭제 요청)');
     sl.href = SUPPORT_URL; sl.target = '_blank'; sl.rel = 'noopener';
     note.appendChild(sl);
@@ -1941,7 +1940,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   /* ───────────── 시작 ───────────── */
 
   if (DEMO) {
-    const banner = el('div', 'demo', '데모 모드 · 실제로 전송되지 않습니다 (미리보기)');
+    const banner = el('div', 'demo', '데모 모드 · 실제로는 아무것도 보내지 않아요 (미리보기)');
     banner.id = 'demoBanner';
     document.body.insertBefore(banner, document.body.firstChild);
   }
