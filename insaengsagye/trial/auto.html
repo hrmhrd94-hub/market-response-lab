@@ -81,6 +81,7 @@ code.sid{display:inline-block;background:#F1E8DB;border-radius:8px;padding:4px 1
 .money input{flex:1;min-width:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .money .won{display:flex;align-items:center;padding:0 14px;border:1px solid #A99C88;border-left:0;border-radius:0 10px 10px 0;background:#F1E8DB;font-weight:700}
 .q[hidden]{display:none}
+.locked button:disabled,.locked input:disabled{opacity:.45;cursor:default}
 .peekRow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 details.peek{flex:1 1 140px;margin:0;border:1px solid #A99C88;border-radius:10px;background:#fff;padding:0 12px}
 details.peek[open]{flex-basis:100%;order:9;padding-bottom:6px}
@@ -1003,7 +1004,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
       '글을 드린 날부터 30일 안에 저희가 가진 답과 보내 드린 글, AI 대화를 지워요. 그 전에 말씀하시면 바로 지우고요. AI 회사 서버에는 지운 뒤에도 보통 30일까지 더 남을 수 있고, 법이나 안전 규정 때문에 더 오래 남는 경우도 있어요.',
       '생년월일, 성별, 태어난 시간은 적으신 분만 받아요. 타고난 성품과 계절을 계산하고 글을 쓰는 데만 쓰고, 적어 주신 답과 함께 시험 서버와 AI 회사로 보내요.',
       '이름과 연락처는 저장하지 않아요. 적어 주신 답과 글 두 편은 Google Sheets에 저장하고, 생년월일까지 포함해서 30일 안에 지워요. 그 뒤에는 누구인지 알 수 없는 숫자와 짧은 요약만 남아요.',
-      '글을 읽으신 뒤 두 번에 나눠서 10분쯤, 일주일 뒤에 1분쯤 질문을 드려요. 일주일 뒤에는 연락처를 받지 않아서 알림이 가지 않으니, 참여하신 같은 휴대폰·브라우저에서 같은 주소를 다시 열어 주셔야 해요. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 돼요.',
+      '글을 읽으신 뒤 두 번에 나눠서 10분쯤, 일주일 뒤에 1분쯤 질문을 드려요. 일주일 뒤에는 연락처를 받지 않아서 알림이 가지 않으니, 마지막 화면의 주소를 저장해 두셨다가 직접 다시 열어 주셔야 해요. 되도록 같은 휴대폰이나 컴퓨터로 열어 주세요. 언제든 그만두실 수 있고, 답하고 싶지 않은 칸은 비워 두셔도 돼요.',
       '내 이름과 다른 사람 이름, 회사 이름, 연락처, 병명은 적지 말아 주세요. "선배", "전 회사"처럼 적어 주시면 돼요.'
     ].forEach(function (t) { ul.appendChild(el('li', '', t)); });
     box.appendChild(ul);
@@ -1824,12 +1825,12 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     regen.disabled = regenBusy;
     regen.onclick = onRegenReveal;
     edit.appendChild(regen);
-    if (regenBusy) edit.appendChild(el('p', 's', '보고서를 다시 쓰고 있어요. 1분 안팎 걸려요.'));
+    if (regenBusy) edit.appendChild(el('p', 's', '보고서를 다시 쓰고 있어요. 1분쯤 걸려요. 다 쓸 때까지 위 칸과 아래 질문은 잠시 잠가 둘게요.'));
     const undo = el('button', 'wide', '바꾸기 전으로 되돌리기');
     undo.type = 'button'; undo.id = 'undoEdit'; undo.hidden = true; undo.onclick = undoEdit;
     edit.appendChild(undo);
     edit.appendChild(seasonGuideNode());
-    if (regenBusy) edit.querySelectorAll('input,button').forEach(function (n) { n.disabled = true; });
+    if (regenBusy) { edit.classList.add('locked'); edit.querySelectorAll('input,button').forEach(function (n) { n.disabled = true; }); }
     card.appendChild(edit);
     m.appendChild(card);
 
@@ -1881,6 +1882,8 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     qb.appendChild(lb);
     qb.appendChild(chipGroup(['구매할 의향이 있다', '필요하지만 가격을 고민해 보겠다', '현재로서는 구매할 의향이 없다', '보고서 내용을 더 확인한 후 결정하고 싶다'], function () { return C2.buy; }, function (v) { C2.buy = v; save(); }, 'l_buy'));
     m.appendChild(qb);
+    // 새 글이 나오면 고른 답을 비우므로, 쓰는 동안에는 고르지 못하게 한다.
+    if (regenBusy) [qsa, qst, qb].forEach(function (q) { q.classList.add('locked'); q.querySelectorAll('button').forEach(function (n) { n.disabled = true; }); });
     m.appendChild(textField('f_bwhy', '왜 그런가요?', function () { return C2.bwhy; }, function (v) { C2.bwhy = v; }, { multiline: true }));
     m.appendChild(el('p', 's', "선택지를 고르지 않고 건너뛰면 '응답하지 않음'으로 기록돼요."));
 
@@ -2030,7 +2033,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
 
     const box = el('div', 'box');
     if (!state.flags.day7) {
-      box.appendChild(el('p', '', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 지금 이 페이지 주소를 메모나 즐겨찾기(북마크)에 저장해 두셨다가, ' + day7OpenDate() + ' 이후에 참여하신 같은 휴대폰·브라우저로 다시 열어 주세요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
+      box.appendChild(el('p', '', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 지금 이 페이지 주소를 메모나 즐겨찾기(북마크)에 저장해 두셨다가, ' + day7OpenDate() + ' 이후에 다시 열어 주세요. 되도록 오늘 쓰신 휴대폰이나 컴퓨터로 열어 주시면 좋아요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
       const linkBtn = el('button', 'wide', '7일 뒤 후기 링크 복사');
       linkBtn.type = 'button'; linkBtn.id = 'copyDay7Link';
       linkBtn.onclick = function () { copyText(day7LinkUrl(), linkBtn, '7일 뒤 후기 링크 복사'); };
@@ -2059,7 +2062,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     } else {
       const det = el('details', 'more');
       det.appendChild(el('summary', '', '7일 뒤 짧은 후기 (' + day7OpenDate() + '부터 답할 수 있어요)'));
-      det.appendChild(el('p', 's', '글을 읽고 일주일 동안 실제로 해 본 게 있었는지, 도움이 됐는지 1분만 여쭤보는 칸이에요. ' + day7OpenDate() + ' 이후에 저장해 둔 이 페이지 주소를 참여하신 같은 휴대폰·브라우저에서 다시 열어 주시면 바로 답하실 수 있어요. (연락처를 받지 않아 알림은 가지 않아요.)'));
+      det.appendChild(el('p', 's', '글을 읽고 일주일 동안 실제로 해 본 게 있었는지, 도움이 됐는지 1분만 여쭤보는 칸이에요. ' + day7OpenDate() + ' 이후에 저장해 둔 이 페이지 주소를 다시 열어 주시면 바로 답하실 수 있어요. 되도록 오늘 쓰신 휴대폰이나 컴퓨터로 열어 주시면 좋아요. (연락처를 받지 않아 알림은 가지 않아요.)'));
       const d7 = el('button', 'wide', '7일 뒤 짧은 후기 (' + day7OpenDate() + '부터 답할 수 있어요)');
       d7.type = 'button'; d7.id = 'openDay7';
       d7.onclick = function () { state.screen = 'day7'; save(); render(); };
@@ -2095,7 +2098,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     if (locked) {
       const box = el('div', 'box lock'); box.id = 'day7Lock';
       box.appendChild(el('p', '', '아직 7일이 지나지 않아 ' + lockDate + '부터 답하실 수 있어요.'));
-      box.appendChild(el('p', 's', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 지금 이 페이지 주소를 메모나 즐겨찾기(북마크)에 저장해 두셨다가, ' + lockDate + ' 이후에 참여하신 같은 휴대폰·브라우저로 다시 열어 주세요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
+      box.appendChild(el('p', 's', '방금 읽으신 느낌은 바로 알 수 있지만, 실제로 일상에 도움이 됐는지는 일주일쯤 지나 봐야 알 수 있어요. 그래서 지금 이 페이지 주소를 메모나 즐겨찾기(북마크)에 저장해 두셨다가, ' + lockDate + ' 이후에 다시 열어 주세요. 되도록 오늘 쓰신 휴대폰이나 컴퓨터로 열어 주시면 좋아요. 그사이 실제로 해 본 게 있었는지 1분만 여쭤볼게요. (연락처를 받지 않아서 따로 알림은 못 드려요.)'));
       if (serverLocked) box.appendChild(el('p', 's', '서버에서 확인해 보니 아직 7일이 지나지 않았어요. 위 날짜부터 답하실 수 있어요.'));
       m.appendChild(box);
       const back = el('button', 'wide', '완료 화면으로 돌아가기');
