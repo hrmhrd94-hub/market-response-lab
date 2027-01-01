@@ -42,6 +42,7 @@
       <li><a href="#s13">권익침해 구제 방법</a></li>
       <li><a href="#s14">방침의 변경</a></li>
       <li><a href="#s15">글 두 편 비교 시험에 참여하신 분</a></li>
+      <li><a href="#s16">체험용 미리보기에 참여하신 분</a></li>
     </ol>
   </nav>
 
@@ -305,8 +306,9 @@
         <li><b>2026년 12월 28일 개정 · 2027년 1월 4일 시행</b> — 1-1항·3항에서 무료 체험 관련 표현을 “유료 판매 시작 전 베타 기간 무료 체험”으로 정리했습니다. 1항에 유료 판매 시작 예정 상품(10년·30년·평생 리포트) 관심 확인 화면(<code>deep_step</code>) 기록을 추가했습니다 — <code>step</code>(<code>link_view</code>·<code>price_view</code>·<code>line</code>·<code>period_pick</code>·<code>supplement</code>·<code>rate</code>·<code>sample</code>·<code>reason</code>), <code>price</code>(<code>4900</code>·<code>9900</code>·<code>19900</code>·<code>0</code>), <code>offer_tier</code>, <code>period_picked</code>, <code>supplement</code>, <code>interest_tier</code>, <code>price_seen</code>, <code>rev</code>, <code>len</code>, <code>choice</code>, <code>age_band</code>, <code>cards</code>, <code>link</code>. 같은 개정에서 한 줄 입력창에 ‘실명·연락처는 적지 말아 주세요’ 안내를 넣고, 한 줄 기록의 실명·연락처 기재 금지·원문 미저장·미전송을 8항에 적었습니다. 3항·6항에는 첫 화면 방문 집계(<code>landing_open</code>·<code>return_open</code>)가 판별 시작 전에도 전송된다는 점을 실제 동작에 맞게 적었습니다. 이 기록은 2027년 1월 4일 시행일부터 전송하며, 시행 전에는 보내지 않습니다. 익명 기기 식별 ID의 이용 목적·수집 항목·보관 기간·파기 절차에는 변경이 없습니다.</li>
         <li><b>2026년 12월 29일 추가 공고 · 2027년 1월 5일 시행</b> — 관심 확인 화면(<code>deep_step</code>)에 사고 싶은 상품을 고르는 기록(<code>plan_pick</code>: <code>plan_10</code>·<code>plan_30</code>·<code>plan_life</code>·<code>plan_none</code>, 실제 가격 <code>4900</code>·<code>9900</code>·<code>19900</code>·<code>0</code>)과 사지 않겠다는 답을 골랐을 때의 선택하지 않은 이유(<code>reason</code>)를 추가했습니다. 고르는 것은 선택이며 생년월일·성별은 담지 않습니다. 같은 날 3항·6항의 첫 화면 방문 기록 설명과 1항의 결과 탭 이름을 실제 동작에 맞게 바로잡았습니다.</li>
         <li><b>2026년 12월 31일 추가 공고 · 2027년 1월 7일 시행</b> — 글 두 편 비교 시험에서 받는 정보와 보내는 곳, 보관 기간, 삭제 방법을 15항에 추가했습니다.</li>
+        <li><b>2027년 1월 2일 추가 공고 · 2027년 1월 2일 시행</b> — 체험용 미리보기(<code>trial/v3-full.html</code>)에서 입력한 생년월일시·성별은 계산 직후 즉시 폐기하고 데이터베이스·서버 로그·브라우저 저장소에 저장하지 않으며, 최소 익명 집계만 따로 처리하고, AI 질문 1회 이용 시 생일 없이 질문과 쉬운 요약만 AI 회사에 전달한다는 점을 16항에 적었습니다.</li>
       </ul>
-      <p class="muted">공고일: 2026년 12월 28일 · 시행일: 2027년 1월 4일 (상품 선택·이유 기록은 2026년 12월 29일 추가 공고 · 2027년 1월 5일 시행, 비교 시험 안내는 2026년 12월 31일 추가 공고 · 2027년 1월 7일 시행)</p>
+      <p class="muted">공고일: 2026년 12월 28일 · 시행일: 2027년 1월 4일 (상품 선택·이유 기록은 2026년 12월 29일 추가 공고 · 2027년 1월 5일 시행, 비교 시험 안내는 2026년 12월 31일 추가 공고 · 2027년 1월 7일 시행, 체험용 미리보기 안내는 2027년 1월 2일 추가 공고 · 2027년 1월 2일 시행)</p>
     </section>
 
     <section class="doc" id="s15">
@@ -320,6 +322,11 @@
         <li><b>지우고 싶을 때</b>: 완료 화면에 나온 세션 ID를 12항의 이메일로 보내 주시면 바로 지웁니다.</li>
         <li>‘내 흐름 찾기’에서 고른 답은 이 기기에만 남고, 결과로 나온 A 또는 B만 보냅니다.</li>
       </ul>
+    </section>
+
+    <section class="doc" id="s16">
+      <h2><span class="no">16.</span>체험용 미리보기(trial/v3-full.html)에 참여하신 분</h2>
+      <p>체험용 미리보기(<code>trial/v3-full.html</code>)는 본 서비스와 따로 운영합니다. 입력한 생년월일시·성별은 계산용으로만 비공개 서버에 POST 전송되며, <b>계산 직후 즉시 폐기</b>하고 데이터베이스·서버 로그·브라우저 저장소에 저장하지 않습니다. 나이대·고른 계절·선택 이벤트·관심 메뉴·고민 주제 같은 최소 익명 집계만 따로 처리합니다. AI 질문을 1회 이용하시면 생일 없이 질문과 쉬운 요약만 AI 회사에 전달합니다.</p>
     </section>
   </main>
 

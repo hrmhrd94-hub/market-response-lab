@@ -140,6 +140,19 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 .offer h2{margin-bottom:4px}
 .offer .price{font-size:22px;font-weight:700;color:#8A5A2B;margin:8px 0 2px;letter-spacing:-.01em}
 .liked{font-size:17px;font-weight:700;color:#8A5A2B;margin:10px 2px 0;text-align:center}
+.offer .rec-desc{font-size:15px;font-weight:700;color:#6A4A25;line-height:1.5;margin:0 0 6px}
+.offer #likeBtn[disabled]{background:#F1E8DB;border-color:#D9C7A8;color:#6A4A25;opacity:1;cursor:default}
+.more{margin:16px 0 0}
+.more-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.more-h .soon{font-size:12.5px;font-weight:600;color:#8A806F}
+.plan{border:1px solid #E6DCCB;border-radius:14px;background:#FFFDF9;padding:11px 14px 12px;margin:0 0 10px}
+.plan-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.plan-name{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.plan-price{font-size:15px;font-weight:700;color:#8A5A2B;white-space:nowrap}
+.plan-desc{font-size:14px;line-height:1.5;color:#635D54;margin:2px 0 9px}
+.plan-like{display:block;width:100%;min-height:44px;border-radius:11px;border:1px solid #A99C88;background:#fff;font-size:15px;font-weight:600;color:#4F483E;padding:6px 10px}
+.plan-like[disabled]{border-color:#D9C7A8;background:#F1E8DB;color:#6A4A25;font-weight:700;cursor:default}
+.plan-note{font-size:13.5px;color:#6A4A25;font-weight:600;line-height:1.5;margin:6px 2px 0}
 #leapRow[hidden]{display:none}
 </style>
 </head>
@@ -308,15 +321,20 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       <p class="s">오늘 보신 글이 어떠셨는지 몸으로 느껴 보셨으면 좋겠어요.</p>
     </div>
     <div class="card offer" id="offer">
-      <span class="badge">맞춤 추천</span>
+      <span class="badge">지금 딱 맞는 것</span>
       <h2 id="recTitle"></h2>
+      <p class="rec-desc" id="recDesc"></p>
       <p class="s" id="recWhy"></p>
       <p class="price" id="recPrice"></p>
       <p class="xs" style="margin-top:4px">지금은 결제가 없어요. 관심만 표시해 주시면 만들 때 참고할게요.</p>
       <button type="button" class="btn" id="likeBtn" style="margin-top:8px">관심 있어요</button>
       <p class="liked" id="likedMsg" role="status" hidden>고맙습니다. 만들 때 참고할게요.</p>
     </div>
-    <button type="button" class="btn ghost" id="restart">처음부터 다시 하기</button>
+    <div class="more" id="morePlans">
+      <h3 class="more-h">다른 보기 <span class="soon">(출시 예정 구성)</span></h3>
+      <div id="planList"></div>
+    </div>
+    <button type="button" class="btn ghost" id="restart" style="margin-top:18px">처음부터 다시 하기</button>
   </section>
 
 </div>
@@ -336,14 +354,23 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     people: ['요즘 가까운 사람과 자꾸 부딪혀요', '사람 관계를 어떻게 풀어 가면 좋을까요?']
   };
   var DEFAULT_SUGGEST = ['지금 가장 먼저 챙길 게 무엇일까요?', '올해는 어떤 마음으로 지내면 좋을까요?'];
+  /* 출시 예정 구성 4가지 — 값은 plan_id, 문구·가격은 이 한 곳에서만 쓴다 */
+  var PLANS = {
+    plan_10y: { name: '10년 나침반', price: '4,900원', desc: '다가올 10년 흐름과 전환 시점을 한눈에' },
+    plan_30y: { name: '30년 거울', price: '9,900원', desc: '지나온 굴곡과 앞으로의 30년 큰 그림' },
+    plan_life: { name: '평생 인생 지도', price: '19,900원', desc: '일·돈·관계·건강 평생 흐름 + 가족 비교' },
+    plan_decision: { name: '맞춤 결정 상담서', price: '29,900원', desc: '지금 고민 1개에 7장 맞춤 전략 + AI 질문' }
+  };
+  var PLAN_ORDER = ['plan_10y', 'plan_30y', 'plan_life', 'plan_decision'];
   var OFFER = {
-    decision: { title: '이 고민 하나만 깊게 · 결정 상담', price: '29,900원',
+    decision: { plan: 'plan_decision',
       why: '고르신 고민에 맞춰, 지난 일 두 가지까지 읽고 지금 고민을 어떻게 하면 좋을지 함께 봐 드리는 글이에요.' },
-    compass: { title: '10년 나침반', price: '4,900원',
+    compass: { plan: 'plan_10y',
       why: '가볍게 앞으로 10년 흐름부터 보고 싶은 분께 맞는 글이에요.' }
   };
 
-  var S = { data: null, ageBand: null, topic: null, round: 'near', pickedId: null, alt: false, askUsed: false, answer: null, busy: false };
+  var S = { data: null, ageBand: null, topic: null, round: 'near', pickedId: null, alt: false, askUsed: false, answer: null, busy: false,
+            curPlan: null, plansFor: null, interested: {} };
 
   var $ = function(id){ return document.getElementById(id); };
   var all = function(q){ return Array.prototype.slice.call(document.querySelectorAll(q)); };
@@ -653,20 +680,54 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     sendEvent('season_skip', reason);
     enterAsk(true);
   }
+  function markInterest(btn, note, planId){
+    if (S.interested[planId]) return;
+    S.interested[planId] = true;
+    btn.disabled = true;
+    btn.textContent = '관심 남김';
+    note.hidden = false;
+    var ctx = seasonContext();
+    sendEvent('interest', planId, ctx.name || null);
+  }
+  function planCard(planId){
+    var p = PLANS[planId];
+    var card = document.createElement('div'); card.className = 'plan';
+    var top = document.createElement('div'); top.className = 'plan-top';
+    var nm = document.createElement('span'); nm.className = 'plan-name'; nm.textContent = p.name;
+    var pr = document.createElement('span'); pr.className = 'plan-price'; pr.textContent = p.price;
+    top.appendChild(nm); top.appendChild(pr);
+    var ds = document.createElement('p'); ds.className = 'plan-desc'; ds.textContent = p.desc;
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'plan-like';
+    btn.setAttribute('data-plan', planId); btn.textContent = '관심 있어요';
+    var note = document.createElement('p'); note.className = 'plan-note'; note.setAttribute('role', 'status');
+    note.textContent = '고맙습니다. 만들 때 참고할게요.'; note.hidden = true;
+    btn.addEventListener('click', function(){ markInterest(btn, note, planId); });
+    card.appendChild(top); card.appendChild(ds); card.appendChild(btn); card.appendChild(note);
+    return card;
+  }
+  function renderOtherPlans(recPlan){
+    var box = $('planList'); box.textContent = '';
+    PLAN_ORDER.forEach(function(id){ if (id !== recPlan) box.appendChild(planCard(id)); });
+  }
   function openFinish(){
     var key = S.topic ? 'decision' : 'compass';
     var o = OFFER[key];
-    $('recTitle').textContent = o.title;
+    var p = PLANS[o.plan];
+    S.curPlan = o.plan;
+    $('recTitle').textContent = p.name;
+    $('recDesc').textContent = p.desc;
     $('recWhy').textContent = o.why;
-    $('recPrice').textContent = o.price;
-    $('likeBtn').hidden = false; $('likedMsg').hidden = true;
+    $('recPrice').textContent = p.price;
+    if (S.plansFor !== o.plan) {
+      S.plansFor = o.plan; S.interested = {};
+      renderOtherPlans(o.plan);
+      $('likeBtn').disabled = false; $('likeBtn').textContent = '관심 있어요'; $('likedMsg').hidden = true;
+    }
     show('s5');
     sendEvent('finish_view', key);
   }
   $('likeBtn').addEventListener('click', function(){
-    $('likeBtn').hidden = true;
-    $('likedMsg').hidden = false;
-    sendEvent('interest', S.topic ? 'decision' : 'compass');
+    markInterest(this, $('likedMsg'), S.curPlan);
   });
   $('back5').addEventListener('click', function(){ enterAsk(false); });
   $('back1').addEventListener('click', function(){ show('s0'); });
@@ -677,6 +738,9 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   $('restart').addEventListener('click', function(){
     S.data = null; S.ageBand = null; S.topic = null; S.round = 'near'; S.pickedId = null; S.alt = false;
     S.askUsed = false; S.answer = null; S.busy = false;
+    S.curPlan = null; S.plansFor = null; S.interested = {};
+    $('likeBtn').disabled = false; $('likeBtn').textContent = '관심 있어요'; $('likedMsg').hidden = true;
+    $('planList').textContent = '';
     $('bdate').value = ''; $('btime').value = ''; $('leap').checked = false; $('leapRow').hidden = true;
     $('askText').value = '';
     all('[data-gender],[data-topic]').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
