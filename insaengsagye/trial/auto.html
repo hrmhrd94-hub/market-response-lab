@@ -160,6 +160,7 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
   }
   const APP_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/?notrack=1';
   const SUPPORT_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/support.html';
+  const PRIVACY_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/privacy.html#s15';
   /* 24절기만 1분 무료로 확인하고 돌아오기 위한 별도 링크 (본앱 홍보·가격 문구 없음) */
   const SEASON_GUIDE_URL = 'https://hrmhrd94-hub.github.io/market-response-lab/insaengsagye/?notrack=1';
   /* 3단계 29,900원 카드 안 보고서 견본 7장 (가상 인물 48세) */
@@ -1009,6 +1010,11 @@ details.peek .art{border:0;padding:4px 0 8px;border-radius:0}
     ].forEach(function (t) { ul.appendChild(el('li', '', t)); });
     box.appendChild(ul);
     m.appendChild(box);
+
+    const pv = el('p', 's', '자세한 내용은 '); pv.id = 'privacyNote';
+    const pl = el('a', '', '개인정보처리방침 15항'); pl.href = PRIVACY_URL; pl.target = '_blank'; pl.rel = 'noopener';
+    pv.appendChild(pl); pv.appendChild(document.createTextNode('에서 보실 수 있어요. 새 탭에서 열리고, 적던 답은 그대로 남아 있어요.'));
+    m.appendChild(pv);
 
     const ckTop = el('div'); ckTop.id = 'ck_top';
     ckTop.appendChild(checkField('만 19세 이상이에요', function () { return state.d.adult; }, function (v) { state.d.adult = v; }, 'ck_adult'));
