@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>인생사계 — 나의 기질과 계절</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#E9E0D0;color:#1C1A17;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2B5F8A;outline-offset:2px}
+[hidden]{display:none !important}
+
+/* ── 폰 화면 틀 ── */
+.shell{max-width:390px;margin:0 auto;background:#FAF6EF;min-height:100dvh;position:relative}
+.top{position:sticky;top:0;z-index:50;background:#FAF6EF;border-bottom:1px solid #E6DCCB;padding:10px 18px 8px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top-row b{font-size:16px;letter-spacing:.06em;color:#8A5A2B}
+.top-badge{font-size:12px;font-weight:700;color:#6A4A25;background:#FFF4E2;border:1px solid #E8CFA6;border-radius:999px;padding:2px 10px}
+.preview-note{margin:6px 0 0;font-size:12px;line-height:1.4;color:#6A6152;text-align:center;letter-spacing:-.01em}
+main.phone{position:relative}
+.wrap{padding:14px 20px 44px}
+@media(min-width:480px){
+  body{padding:14px 0 34px}
+  .shell{border:1px solid #D8CBB6;border-radius:16px 16px 28px 28px;overflow:clip;min-height:auto;box-shadow:0 18px 50px rgba(59,46,31,.18)}
+}
+
+.screen[hidden]{display:none}
+.screen.on{animation:in .22s ease both}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+
+/* ── 공통 ── */
+h1{font-size:26px;line-height:1.36;margin:6px 0 12px;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.4;margin:4px 0 8px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.s{color:#635D54;font-size:15.5px}
+.xs{font-size:14px;color:#635D54;line-height:1.55}
+.center{text-align:center}
+.lead{font-size:17px;color:#3F3A33;margin-bottom:16px}
+.notice{background:#FFF4E2;border:1px solid #E8CFA6;color:#6A4A25;border-radius:12px;padding:9px 12px;font-size:14px;margin:0 0 12px}
+.linkbtn{display:block;width:100%;min-height:46px;background:none;border:0;color:#635D54;text-decoration:underline;font-size:14.5px;padding:8px 10px;margin-top:4px}
+.linkbtn.back{width:auto;min-height:44px;padding:6px 2px;margin:0 0 4px;font-weight:600;color:#6A4A25}
+.btn{display:block;width:100%;min-height:56px;border-radius:14px;border:1px solid #8A5A2B;background:#8A5A2B;color:#fff;font-weight:700;font-size:18px;padding:10px 14px;margin-top:16px}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn.ghost{background:#fff;color:#1C1A17;border-color:#A99C88;font-weight:600}
+
+/* 진행 표시 */
+.steps{list-style:none;display:flex;gap:6px;margin:0 0 12px;padding:0;font-size:13px}
+.steps li{flex:1;display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:999px;background:#F1E8DB;color:#8A806F;font-weight:600;line-height:1.25}
+.steps li .n{flex:none;width:20px;height:20px;border-radius:50%;background:#E0D2BE;color:#8A5A2B;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700}
+.steps li.on{background:#8A5A2B;color:#fff}
+.steps li.on .n{background:#F7EFE2;color:#8A5A2B}
+.steps li.done{background:#FFF4E2;color:#8A5A2B}
+.steps li.done .n{background:#8A5A2B;color:#fff}
+
+/* 입력 화면 */
+.card{border:1px solid #E6DCCB;border-radius:16px;background:#FFFDF9;padding:15px 15px 13px;margin:13px 0}
+.lbl{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;margin:14px 0 6px}
+.card>.lbl:first-child,.card>span.lbl:first-child{margin-top:0}
+.opt{font-weight:600;font-size:12px;color:#8A5A2B;background:#F1E8DB;border-radius:999px;padding:1px 8px}
+.seg{display:inline-flex;border:1px solid #A99C88;border-radius:12px;overflow:hidden;background:#fff;margin-bottom:10px}
+.segbtn{border:0;background:transparent;min-height:48px;padding:8px 22px;font-weight:600;color:#4F483E;font-size:16.5px}
+.segbtn+.segbtn{border-left:1px solid #E6DCCB}
+.segbtn[aria-pressed="true"]{background:#8A5A2B;color:#fff}
+input[type=time],input[type=text],textarea{width:100%;font:inherit;font-size:17px;color:inherit;background:#fff;border:1px solid #A99C88;border-radius:12px;padding:11px 12px;min-height:50px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;white-space:nowrap;min-height:48px;padding:0 2px}
+.chk input{width:22px;height:22px;accent-color:#8A5A2B;margin:0}
+textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chip{min-height:48px;padding:8px 15px;border-radius:999px;border:1px solid #A99C88;background:#fff;font-size:16px;line-height:1.3}
+.chip[aria-pressed="true"]{background:#8A5A2B;border-color:#8A5A2B;color:#fff;font-weight:600}
+.chip.wide{width:100%;text-align:left;border-radius:13px;padding:12px 14px}
+.hint{font-size:13px;color:#6A6152;margin:6px 0 0}
+.err{color:#A3271B;font-weight:600;font-size:15px;margin:10px 0 0}
+.agree{font-size:14px;line-height:1.6;color:#4F483E;background:#F5EFE5;border-radius:12px;padding:11px 13px;margin:16px 0 0}
+.agree a{color:#6A4A25}
+.agree+.btn{margin-top:12px}
+
+/* 카드 고르기 */
+.pick{display:block;width:100%;min-height:64px;text-align:left;border:1px solid #A99C88;border-radius:14px;background:#fff;padding:12px 16px;margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.35}
+.pick:active{background:#F1E8DB}
+.pick.sub{min-height:52px;font-size:16px;font-weight:600;color:#4F483E;background:#FBF7F0;text-align:center}
+.pick.story{font-weight:500;font-size:16.5px;padding:14px 16px}
+.pick.story .crow{display:block}
+.pick.story .when{display:inline-block;font-size:12.5px;font-weight:700;color:#6A4A25;background:#F1E8DB;border-radius:999px;padding:1px 9px;line-height:1.5}
+.pick.story .when-sub{font-size:11.5px;color:#8A806F;margin-left:5px}
+.pick.story .say{display:block;font-size:17px;font-weight:600;line-height:1.45;color:#1C1A17;margin:4px 0 12px}
+.pick.story .crow:last-child .say{margin-bottom:0}
+
+/* 결과 카드 */
+.block{border:1px solid #E6DCCB;border-radius:16px;background:#FFFDF9;padding:16px 16px 15px;margin:11px 0;animation:cardIn .28s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.block{animation:none}}
+.kicker{font-size:13.5px;font-weight:700;color:#8A5A2B;margin:0 0 4px;letter-spacing:.02em}
+.trait-name{font-size:23px;line-height:1.35;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+.block p{margin:0}
+.birth{border-top:1px solid #E6DCCB;margin-top:14px;padding-top:12px}
+.birth .kicker{margin-bottom:4px}
+.season-chip{display:inline-block;background:#F1E8DB;color:#6A4A25;font-weight:700;font-size:14px;border-radius:999px;padding:1px 10px;margin-right:4px;vertical-align:1px}
+.block.season{border-color:#D9C7A8;background:#FFFCF6}
+.season-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.season-name{display:inline-block;background:#8A5A2B;color:#fff;font-weight:700;font-size:19px;letter-spacing:.06em;border-radius:10px;padding:3px 12px}
+.season-desc{font-size:15px;color:#6A4A25;font-weight:700;line-height:1.4}
+.sub-block h3{font-size:15px;font-weight:700;color:#8A5A2B;margin:0 0 5px;letter-spacing:.02em}
+.sub-block+.sub-block{border-top:1px solid #E6DCCB;margin-top:13px;padding-top:12px}
+.sub-block p{font-size:17px;line-height:1.65;margin:0}
+.sub-block.todo p{font-weight:700}
+
+/* 카드별 원터치 반응 */
+.touch{border:1px solid #E6DCCB;border-radius:14px;background:#FBF7F0;padding:10px 12px;margin:0 0 12px}
+.touch-q{font-size:14px;font-weight:700;color:#6A4A25;margin:0 0 7px}
+.touch-btns{display:flex;gap:6px}
+.tbtn{flex:1;min-height:48px;border-radius:12px;border:1px solid #A99C88;background:#fff;font-size:13.5px;font-weight:600;color:#4F483E;padding:4px 3px;line-height:1.25}
+.tbtn[aria-pressed="true"]{background:#8A5A2B;border-color:#8A5A2B;color:#fff}
+.touch-note{font-size:15px;line-height:1.6;color:#4F483E;margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#FFF4E2;border:1px solid #E8CFA6}
+.touch-note.easy{background:#FFFDF9;border-color:#D9C7A8;color:#2E2A24;font-weight:600}
+.touch-note.info{background:#F5EFE5;border-color:#E0D2BE;color:#4F483E}
+
+.disc{margin:14px 2px 0}
+.nextbox{border-top:1px solid #E6DCCB;margin-top:16px;padding-top:14px}
+.nextbox .btn{margin-top:0}
+.nextbox .btn.ghost{margin-top:10px}
+.nextbox .xs{margin:8px 2px 0}
+
+/* 질문 화면 */
+.bubble{padding:12px 15px;border-radius:17px;margin:12px 0;font-size:16.5px;line-height:1.6}
+.bubble .tag{display:block;font-size:12px;font-weight:700;color:#8A5A2B;margin-bottom:4px}
+.bubble.me{background:#8A5A2B;color:#fff;border-bottom-right-radius:6px;margin-left:42px}
+.bubble.ai{background:#FFFDF9;border:1px solid #E6DCCB;border-bottom-left-radius:6px;margin-right:18px}
+.typing{font-size:15px;color:#635D54;margin:12px 2px}
+
+/* 마무리 */
+.thanks{text-align:center;padding:8px 0 6px}
+.ok{width:54px;height:54px;border-radius:50%;background:#F1E8DB;color:#8A5A2B;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:4px auto 10px}
+.offer .badge{display:inline-block;background:#F1E8DB;color:#8A5A2B;font-size:13px;font-weight:700;padding:3px 11px;border-radius:999px;margin-bottom:8px}
+.offer h2{margin-bottom:4px}
+.offer .price{font-size:22px;font-weight:700;color:#8A5A2B;margin:8px 0 2px;letter-spacing:-.01em}
+.liked{font-size:17px;font-weight:700;color:#8A5A2B;margin:10px 2px 0;text-align:center}
+#leapRow[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top">
+  <div class="top-row">
+    <b>인생사계</b>
+    <span class="top-badge">무료 체험</span>
+  </div>
+  <p class="preview-note">체험용 화면이에요 — 생일과 태어난 시간은 저장하지 않아요</p>
+</header>
+<main class="phone">
+<div class="wrap">
+
+  <ol class="steps" id="steps" aria-label="진행 순서" hidden>
+    <li data-step="1"><span class="n">1</span>기질 카드</li>
+    <li data-step="2"><span class="n">2</span>계절 카드</li>
+  </ol>
+
+  <!-- 0. 입력 화면 -->
+  <section class="screen on" id="s0">
+    <h1>나는 어떤 사람일까요?</h1>
+    <p class="lead">태어난 날만 넣으면, 사주를 쉬운 말로 풀어 드려요.</p>
+
+    <div class="card">
+      <label class="lbl" for="bdate">태어난 날</label>
+      <div class="seg" role="group" aria-label="양력 또는 음력">
+        <button type="button" class="segbtn" data-cal="solar" aria-pressed="true">양력</button>
+        <button type="button" class="segbtn" data-cal="lunar" aria-pressed="false">음력</button>
+      </div>
+      <input id="bdate" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="생년월일 숫자 8자리" aria-label="태어난 날 숫자 8자리">
+      <div id="leapRow" hidden><label class="chk"><input type="checkbox" id="leap"><span>윤달이에요</span></label></div>
+
+      <span class="lbl" id="gLbl">성별</span>
+      <div class="seg" role="group" aria-labelledby="gLbl">
+        <button type="button" class="segbtn" data-gender="M" aria-pressed="false">남성</button>
+        <button type="button" class="segbtn" data-gender="F" aria-pressed="false">여성</button>
+      </div>
+
+      <label class="lbl" for="btime">태어난 시간 <span class="opt">몰라도 돼요</span></label>
+      <input id="btime" type="time" aria-label="태어난 시간 (비워 두면 몰라도 돼요)">
+    </div>
+
+    <div class="card">
+      <span class="lbl" id="tLbl">요즘 궁금한 것 <span class="opt">안 골라도 돼요</span></span>
+      <div class="chips" role="group" aria-labelledby="tLbl" style="margin-bottom:2px">
+        <button type="button" class="chip" data-topic="work" aria-pressed="false">일·이직</button>
+        <button type="button" class="chip" data-topic="money" aria-pressed="false">사업·돈</button>
+        <button type="button" class="chip" data-topic="move" aria-pressed="false">이사·집</button>
+        <button type="button" class="chip" data-topic="people" aria-pressed="false">사람·연애</button>
+      </div>
+      <p class="xs" style="margin:8px 0 0">고르지 않고 그냥 눌러도 돼요.</p>
+    </div>
+
+    <p class="agree">글은 AI가 써요. 생일과 태어난 시간으로 계산한 내용, 고르신 고민을 AI 회사로 보내요. 생일과 태어난 시간은 저장하지 않고, 나머지는 30일 안에 지워요. 아래 버튼을 누르시면 여기에 동의하시는 거예요. <a href="../privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+    <p class="err" id="err0" role="alert" hidden></p>
+    <button type="button" class="btn" id="goFirst">내 사주 쉽게 보기</button>
+    <p class="xs center" style="margin-top:12px">회원가입 없음 · 이름과 전화번호는 묻지 않아요</p>
+  </section>
+
+  <!-- 1. 기질 카드 -->
+  <section class="screen" id="s1" hidden>
+    <button type="button" class="linkbtn back" id="back1">← 처음으로</button>
+    <article class="block">
+      <p class="kicker">타고난 모습</p>
+      <h2 class="trait-name" id="traitName"></h2>
+      <p id="traitIntro"></p>
+      <div class="birth">
+        <p class="kicker">태어난 계절</p>
+        <p><span class="season-chip" id="bornChip"></span><span id="bornLine"></span></p>
+      </div>
+    </article>
+    <div class="touch" id="touch-trait">
+      <p class="touch-q">이 기질 카드, 딱 맞나요?</p>
+      <div class="touch-btns" role="group" aria-label="기질 카드 반응">
+        <button type="button" class="tbtn" data-touch="trait" data-act="good" aria-pressed="false">😊 내 얘기 같아요</button>
+        <button type="button" class="tbtn" data-touch="trait" data-act="mid" aria-pressed="false">🤔 나와 달라요</button>
+        <button type="button" class="tbtn" data-touch="trait" data-act="bad" aria-pressed="false">😅 말이 어려워요</button>
+      </div>
+      <p class="touch-note" id="note-trait" role="status" hidden></p>
+    </div>
+    <p class="xs disc">이 풀이는 전통사주를 쉽게 풀어 본 참고용 안내예요. 의료·투자·법률 판단을 대신하지 않아요.</p>
+    <div class="nextbox">
+      <button type="button" class="btn" id="toSeason">지금 내 계절 보기 (10초)</button>
+      <p class="xs center">카드 두 장 중 더 가까운 한 장만 누르면 돼요.</p>
+      <button type="button" class="linkbtn" id="skipSeason">계절은 건너뛰고 질문하기</button>
+    </div>
+  </section>
+
+  <!-- 2. 계절 카드 고르기 -->
+  <section class="screen" id="s2" hidden>
+    <button type="button" class="linkbtn back" id="back2">← 이전으로</button>
+    <h2>어느 쪽이 더 내 이야기 같으세요?</h2>
+    <p class="s">읽어 보고, 더 가까운 카드를 한 장만 눌러 주세요.</p>
+    <p class="notice" id="farNote" hidden>조금 더 앞선 시기로 한 번만 더 여쭐게요.</p>
+    <div id="nowOpts"></div>
+    <button type="button" class="pick sub" id="similar">둘 다 비슷해요</button>
+    <button type="button" class="pick sub" id="neither">둘 다 아니에요</button>
+    <button type="button" class="pick sub" id="unsure">잘 모르겠어요</button>
+  </section>
+
+  <!-- 3. 계절 결과 카드 -->
+  <section class="screen" id="s3" hidden>
+    <button type="button" class="linkbtn back" id="back3">← 이전으로</button>
+    <article class="block season">
+      <p class="kicker">고르신 모습과 닮은 계절</p>
+      <div class="season-top"><span class="season-name" id="seasonName"></span><span class="season-desc" id="seasonDesc"></span></div>
+      <div class="sub-block">
+        <h3>지금 이런 때세요</h3>
+        <p id="seasonNow"></p>
+      </div>
+      <div class="sub-block todo">
+        <h3>이번 주에는</h3>
+        <p id="seasonWeek"></p>
+      </div>
+    </article>
+    <div class="touch" id="touch-season">
+      <p class="touch-q">이 계절 카드, 딱 맞나요?</p>
+      <div class="touch-btns" role="group" aria-label="계절 카드 반응">
+        <button type="button" class="tbtn" data-touch="season" data-act="good" aria-pressed="false">😊 내 얘기 같아요</button>
+        <button type="button" class="tbtn" data-touch="season" data-act="mid" aria-pressed="false">🤔 나와 달라요</button>
+        <button type="button" class="tbtn" data-touch="season" data-act="bad" aria-pressed="false">😅 말이 어려워요</button>
+      </div>
+      <p class="touch-note" id="note-season" role="status" hidden></p>
+    </div>
+    <p class="xs disc">이 풀이는 전통사주를 쉽게 풀어 본 참고용 안내예요. 의료·투자·법률 판단을 대신하지 않아요.</p>
+    <div class="nextbox">
+      <button type="button" class="btn" id="toAsk">궁금한 것 하나 더 물어보기</button>
+      <button type="button" class="btn ghost" id="toFinish">여기까지 보기</button>
+      <button type="button" class="linkbtn" id="rePick">나와 다르면 다시 고르기</button>
+    </div>
+  </section>
+
+  <!-- 4. 질문 1개 -->
+  <section class="screen" id="s4" hidden>
+    <button type="button" class="linkbtn back" id="back4">← 이전으로</button>
+    <p class="notice" id="noSeason" hidden>그럼 계절은 빼고 볼게요.</p>
+    <h2>궁금한 것 하나만 물어보세요</h2>
+    <p class="s">앞에서 읽으신 글에 이어서 답해 드려요. 아래에서 고르거나 직접 적으셔도 돼요.</p>
+    <div class="chips" id="askChips" role="group" aria-label="추천 질문"></div>
+    <div id="askForm">
+      <textarea id="askText" maxlength="200" rows="3" aria-label="직접 적기" placeholder="직접 적기 (200자까지)"></textarea>
+      <p class="err" id="errAsk" role="alert" hidden></p>
+      <button type="button" class="btn" id="askSend">물어보기</button>
+    </div>
+    <div id="askThread" hidden>
+      <div class="bubble me" id="askQ"></div>
+      <div class="typing" id="askTyping">답을 쓰고 있어요…</div>
+      <div class="bubble ai" id="askA" hidden><span class="tag">답변</span><span id="askAText"></span></div>
+      <p class="err" id="errAsk2" role="alert" hidden></p>
+      <div id="askDone" hidden>
+        <p class="xs" style="margin-top:14px">무료 질문 1개를 다 쓰셨어요.</p>
+        <button type="button" class="btn" id="toFinishFromAsk">마무리 보기</button>
+      </div>
+    </div>
+    <button type="button" class="linkbtn" id="skipAsk">질문 없이 마무리 보기</button>
+  </section>
+
+  <!-- 5. 마무리 -->
+  <section class="screen" id="s5" hidden>
+    <button type="button" class="linkbtn back" id="back5">← 이전으로</button>
+    <div class="thanks">
+      <div class="ok" aria-hidden="true">✓</div>
+      <h2>읽어 주셔서 고마워요</h2>
+      <p class="s">오늘 보신 글이 어떠셨는지 몸으로 느껴 보셨으면 좋겠어요.</p>
+    </div>
+    <div class="card offer" id="offer">
+      <span class="badge">맞춤 추천</span>
+      <h2 id="recTitle"></h2>
+      <p class="s" id="recWhy"></p>
+      <p class="price" id="recPrice"></p>
+      <p class="xs" style="margin-top:4px">지금은 결제가 없어요. 관심만 표시해 주시면 만들 때 참고할게요.</p>
+      <button type="button" class="btn" id="likeBtn" style="margin-top:8px">관심 있어요</button>
+      <p class="liked" id="likedMsg" role="status" hidden>고맙습니다. 만들 때 참고할게요.</p>
+    </div>
+    <button type="button" class="btn ghost" id="restart">처음부터 다시 하기</button>
+  </section>
+
+</div>
+</main>
+</div>
+<script>
+(function(){
+  'use strict';
+  /* 공개 화면: 입력값을 비공개 Worker로 보내고, 돌려받은 글을 보여 주기만 한다.
+     생일·태어난 시간·결과를 브라우저에 저장하지 않는다(메모리에만 잠시 둠). 계산 로직 없음. */
+  var API_BASE = 'https://insaeng-v3-lite.hrmhrd94.workers.dev';
+
+  var TOPIC_SUGGEST = {
+    work: ['지금 직장을 옮겨도 될까요?', '올해는 무엇에 집중하면 좋을까요?'],
+    money: ['사업을 키울 때인지 정리할 때인지 궁금해요', '돈이 모이게 하려면 뭘 먼저 볼까요?'],
+    move: ['2월에 이사 가는 게 맞을까요?', '집을 알아볼 때 무엇을 먼저 봐야 할까요?'],
+    people: ['요즘 가까운 사람과 자꾸 부딪혀요', '사람 관계를 어떻게 풀어 가면 좋을까요?']
+  };
+  var DEFAULT_SUGGEST = ['지금 가장 먼저 챙길 게 무엇일까요?', '올해는 어떤 마음으로 지내면 좋을까요?'];
+  var OFFER = {
+    decision: { title: '이 고민 하나만 깊게 · 결정 상담', price: '29,900원',
+      why: '고르신 고민에 맞춰, 지난 일 두 가지까지 읽고 지금 고민을 어떻게 하면 좋을지 함께 봐 드리는 글이에요.' },
+    compass: { title: '10년 나침반', price: '4,900원',
+      why: '가볍게 앞으로 10년 흐름부터 보고 싶은 분께 맞는 글이에요.' }
+  };
+
+  var S = { data: null, ageBand: null, topic: null, round: 'near', pickedId: null, alt: false, askUsed: false, answer: null, busy: false };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var all = function(q){ return Array.prototype.slice.call(document.querySelectorAll(q)); };
+
+  function show(id){
+    all('.screen').forEach(function(x){ x.hidden = x.id !== id; x.classList.toggle('on', x.id === id); });
+    var step = (id === 's1') ? 1 : (id === 's2' || id === 's3') ? 2 : 0;
+    $('steps').hidden = !step;
+    all('#steps li').forEach(function(li){
+      var n = +li.getAttribute('data-step');
+      li.classList.toggle('on', n === step);
+      li.classList.toggle('done', step > 0 && n < step);
+    });
+    if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  /* ── 최소 익명 집계 (허용 필드만: age_band, season_name, event, value, topic) ── */
+  function sendEvent(event, value, seasonName){
+    try {
+      var body = { event: event };
+      if (S.ageBand) body.age_band = S.ageBand;
+      if (S.topic) body.topic = S.topic;
+      if (value) body.value = String(value).slice(0, 40);
+      if (seasonName) body.season_name = seasonName;
+      fetch(API_BASE + '/api/v3/event', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body), keepalive: true
+      }).catch(function(){});
+    } catch (e) { /* 집계 실패는 화면에 영향 없음 */ }
+  }
+
+  /* ── 입력 화면 ── */
+  function val(sel, attr){
+    var el = document.querySelector(sel + '[' + attr + '][aria-pressed="true"]');
+    return el ? el.getAttribute(attr) : '';
+  }
+  function setErr(id, msg){ var e = $(id); e.textContent = msg || ''; e.hidden = !msg; }
+
+  all('[data-cal]').forEach(function(b){
+    b.addEventListener('click', function(){
+      all('[data-cal]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      var lunar = b.getAttribute('data-cal') === 'lunar';
+      $('leapRow').hidden = !lunar;
+      if (!lunar) $('leap').checked = false;
+    });
+  });
+  all('[data-gender]').forEach(function(b){
+    b.addEventListener('click', function(){
+      all('[data-gender]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  all('[data-topic]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var on = b.getAttribute('aria-pressed') === 'true';
+      all('[data-topic]').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
+      if (!on) b.setAttribute('aria-pressed', 'true');
+      S.topic = on ? null : b.getAttribute('data-topic');
+    });
+  });
+  $('bdate').addEventListener('input', function(){
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 8);
+  });
+
+  function goFirst(){
+    if (S.busy) return;
+    setErr('err0', '');
+    var date = $('bdate').value.trim();
+    if (!/^[0-9]{8}$/.test(date)) { setErr('err0', '생년월일을 숫자 8자리로 넣어 주세요.'); return; }
+    var gender = val('[data-gender]', 'data-gender');
+    if (!gender) { setErr('err0', '성별을 골라 주세요.'); return; }
+    var cal = val('[data-cal]', 'data-cal') || 'solar';
+    var time = $('btime').value ? $('btime').value.replace(':', '') : null;
+    var payload = { cal: cal, date: date, gender: gender, time: time, topic: S.topic || null };
+    if (cal === 'lunar') payload.leap = !!$('leap').checked;
+
+    S.busy = true;
+    var btn = $('goFirst'); btn.disabled = true; btn.textContent = '쉬운 말로 풀고 있어요…';
+    fetch(API_BASE + '/api/v3/first', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(res){
+        if (!res.j || !res.j.ok) {
+          setErr('err0', (res.j && res.j.message) || '잠시 뒤 다시 눌러 주세요.');
+          return;
+        }
+        S.data = res.j; S.ageBand = res.j.age_band || null; S.round = 'near'; S.pickedId = null; S.alt = false;
+        S.askUsed = false; S.answer = null;
+        renderTrait();
+        clearTouch('trait'); clearTouch('season');
+        show('s1');
+        sendEvent('first_view');
+      })
+      .catch(function(){ setErr('err0', '잠시 뒤 다시 눌러 주세요.'); })
+      .then(function(){ S.busy = false; btn.disabled = false; btn.textContent = '내 사주 쉽게 보기'; });
+  }
+  $('goFirst').addEventListener('click', function(e){ e.preventDefault(); goFirst(); });
+
+  /* ── 기질 카드 ── */
+  function renderTrait(){
+    var t = S.data.trait;
+    $('traitName').textContent = t.symbol_easy;
+    $('traitIntro').textContent = t.intro;
+    $('bornChip').textContent = t.born_season.charAt(0);
+    $('bornLine').textContent = t.born_season;
+  }
+  function press(key, act){
+    all('.tbtn[data-touch="' + key + '"]').forEach(function(x){
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-act') === act));
+    });
+  }
+  function setNote(key, text, cls){
+    var n = $('note-' + key);
+    n.textContent = text || '';
+    n.className = 'touch-note' + (cls ? ' ' + cls : '');
+    n.hidden = !text;
+  }
+  function clearTouch(key){ press(key, null); setNote(key, '', ''); }
+
+  function onTrait(act){
+    var t = S.data.trait;
+    press('trait', act);
+    if (act === 'good') setNote('trait', t.good, '');
+    else if (act === 'bad') setNote('trait', t.easy, 'easy');
+    else setNote('trait', '그렇게 느끼실 수 있어요. 짧게 다시 정리해 드릴게요. ' + t.easy, 'info');
+    sendEvent('touch', 'trait_' + act);
+  }
+
+  /* ── 계절 카드 고르기 ── */
+  function renderCards(rnd){
+    S.round = rnd;
+    var box = $('nowOpts'); box.textContent = '';
+    var list = (rnd === 'far' ? S.data.cards_round2 : S.data.cards) || S.data.cards;
+    var pastLabel = (rnd === 'far') ? '4~5년 전, 그보다 앞' : '2~3년 전, 그보다 앞';
+    list.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pick story'; b.setAttribute('data-card', c.id);
+      [
+        ['앞선 때로', pastLabel, c.past],
+        ['지금 계절로', '요즘', c.now]
+      ].forEach(function(row){
+        var cr = document.createElement('span'); cr.className = 'crow';
+        var w = document.createElement('span'); w.className = 'when'; w.textContent = row[0];
+        var u = document.createElement('span'); u.className = 'when-sub'; u.textContent = row[1];
+        var y = document.createElement('span'); y.className = 'say'; y.textContent = row[2];
+        cr.appendChild(w); cr.appendChild(u); cr.appendChild(y);
+        b.appendChild(cr);
+      });
+      b.addEventListener('click', function(){ chooseCard(c.id); });
+      box.appendChild(b);
+    });
+    $('farNote').hidden = rnd !== 'far';
+    $('similar').hidden = rnd === 'far';
+  }
+  function enterPick(){
+    S.alt = false; S.pickedId = null;
+    clearTouch('season');
+    renderCards('near');
+    show('s2');
+    sendEvent('season_open');
+  }
+  $('toSeason').addEventListener('click', enterPick);
+  $('rePick').addEventListener('click', enterPick);
+  $('similar').addEventListener('click', function(){ if (S.round === 'near') { renderCards('far'); sendEvent('season_round2'); } });
+  $('neither').addEventListener('click', function(){ seasonSkipped('neither'); });
+  $('unsure').addEventListener('click', function(){ seasonSkipped('unsure'); });
+
+  function seasonById(id){
+    var list = S.data.seasons || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function otherSeason(){
+    var list = S.data.seasons || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id !== S.pickedId) return list[i];
+    return list[0];
+  }
+  function activeSeason(){ return S.alt ? otherSeason() : seasonById(S.pickedId); }
+
+  function chooseCard(id){
+    S.pickedId = id; S.alt = false;
+    clearTouch('season');
+    renderSeason();
+    show('s3');
+    var s = activeSeason();
+    sendEvent('season_pick', S.round, s ? s.name : null);
+  }
+  function renderSeason(){
+    var s = activeSeason();
+    if (!s) return;
+    $('seasonName').textContent = s.name;
+    $('seasonDesc').textContent = s.meaning;
+    $('seasonNow').textContent = s.now_text;
+    $('seasonWeek').textContent = s.this_week;
+  }
+  function onSeason(act){
+    var s = activeSeason();
+    if (!s) return;
+    if (act === 'good'){ press('season', 'good'); setNote('season', s.good, ''); }
+    else if (act === 'bad'){ press('season', 'bad'); setNote('season', s.easy, 'easy'); }
+    else {
+      S.alt = !S.alt;
+      renderSeason();
+      press('season', S.alt ? 'mid' : null);
+      setNote('season', S.alt ? '다른 쪽 이야기로 바꿨어요. 한 번 더 누르면 원래 쪽으로 돌아가요.' : '원래 고른 쪽 이야기예요.', 'info');
+      if (S.alt) sendEvent('season_switch', activeSeason().name);
+    }
+    sendEvent('touch', 'season_' + act, activeSeason().name);
+  }
+
+  /* ── 질문 1개 ── */
+  function seasonContext(){
+    if (!S.pickedId) return { name: null, text: null };
+    var s = activeSeason();
+    if (!s) return { name: null, text: null };
+    return { name: s.name, text: s.now_text + ' ' + s.this_week };
+  }
+  function enterAsk(notice){
+    $('noSeason').hidden = !notice;
+    $('askThread').hidden = true;
+    $('askForm').hidden = false;
+    $('askQ').textContent = ''; $('askA').hidden = true; $('askAText').textContent = '';
+    $('askDone').hidden = true; $('askTyping').hidden = true;
+    setErr('errAsk', ''); setErr('errAsk2', '');
+    $('skipAsk').hidden = false;
+    $('askText').disabled = false; $('askSend').disabled = false; $('askSend').textContent = '물어보기';
+    if (!S.askUsed) renderSuggest();
+    show('s4');
+  }
+  function renderSuggest(){
+    var box = $('askChips'); box.textContent = '';
+    var list = TOPIC_SUGGEST[S.topic] || DEFAULT_SUGGEST;
+    list.slice(0, 2).forEach(function(q){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', 'false');
+      b.textContent = q;
+      b.addEventListener('click', function(){ $('askText').value = q; askSend(q); });
+      box.appendChild(b);
+    });
+  }
+  $('toAsk').addEventListener('click', function(){ enterAsk(false); });
+  $('back4').addEventListener('click', function(){ if (S.pickedId) show('s3'); else show('s1'); });
+  $('skipAsk').addEventListener('click', function(){ openFinish(); });
+  $('toFinishFromAsk').addEventListener('click', openFinish);
+
+  function askSend(forced){
+    if (S.askUsed || S.busy) return;
+    setErr('errAsk', ''); setErr('errAsk2', '');
+    var q = (forced !== undefined ? forced : $('askText').value) || '';
+    q = q.replace(/\s+/g, ' ').trim();
+    if (q.length < 2) { setErr('errAsk', '궁금한 것을 한 줄로 적어 주세요.'); return; }
+    if (q.length > 200) { setErr('errAsk', '질문은 200자까지 쓸 수 있어요.'); return; }
+
+    S.busy = true;
+    var ctx = seasonContext();
+    var sent = { question: q, trait_easy: S.data.trait.symbol_easy + '. ' + S.data.trait.easy,
+                 season_name: ctx.name, season_text: ctx.text, topic: S.topic || null };
+    $('askForm').hidden = true;
+    $('skipAsk').hidden = true;
+    $('askThread').hidden = false;
+    $('askQ').textContent = q;
+    $('askA').hidden = true;
+    $('askDone').hidden = true;
+    $('errAsk2').hidden = true;
+    $('askTyping').hidden = false;
+
+    fetch(API_BASE + '/api/v3/ask', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sent)
+    }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function(res){
+        $('askTyping').hidden = true;
+        if (res.j && res.j.ok && res.j.answer) {
+          S.answer = res.j.answer; S.askUsed = true;
+          $('askAText').textContent = res.j.answer;
+          $('askA').hidden = false;
+          $('askDone').hidden = false;
+          $('askText').value = '';
+          sendEvent('ask_sent', res.j.fallback ? 'fallback' : 'ok', ctx.name);
+        } else {
+          var msg = (res.j && res.j.message) || '잠시 뒤 다시 눌러 주세요.';
+          $('errAsk2').textContent = msg;
+          $('errAsk2').hidden = false;
+          $('askForm').hidden = false;
+          $('skipAsk').hidden = false;
+          $('askSend').disabled = false; $('askSend').textContent = '물어보기';
+          $('askThread').hidden = true;
+        }
+      })
+      .catch(function(){
+        $('askTyping').hidden = true;
+        $('errAsk2').textContent = '잠시 뒤 다시 눌러 주세요.';
+        $('errAsk2').hidden = false;
+        $('askForm').hidden = false;
+        $('skipAsk').hidden = false;
+        $('askThread').hidden = true;
+      })
+      .then(function(){ S.busy = false; });
+  }
+  $('askSend').addEventListener('click', function(){ askSend(undefined); });
+  $('askText').addEventListener('input', function(){
+    var v = this.value.length > 200 ? this.value.slice(0, 200) : this.value;
+    if (v !== this.value) this.value = v;
+  });
+
+  /* ── 건너뛰기 · 마무리 ── */
+  function seasonSkipped(reason){
+    S.pickedId = null; S.alt = false;
+    sendEvent('season_skip', reason);
+    enterAsk(true);
+  }
+  function openFinish(){
+    var key = S.topic ? 'decision' : 'compass';
+    var o = OFFER[key];
+    $('recTitle').textContent = o.title;
+    $('recWhy').textContent = o.why;
+    $('recPrice').textContent = o.price;
+    $('likeBtn').hidden = false; $('likedMsg').hidden = true;
+    show('s5');
+    sendEvent('finish_view', key);
+  }
+  $('likeBtn').addEventListener('click', function(){
+    $('likeBtn').hidden = true;
+    $('likedMsg').hidden = false;
+    sendEvent('interest', S.topic ? 'decision' : 'compass');
+  });
+  $('back5').addEventListener('click', function(){ enterAsk(false); });
+  $('back1').addEventListener('click', function(){ show('s0'); });
+  $('back2').addEventListener('click', function(){ show('s1'); });
+  $('back3').addEventListener('click', function(){ enterPick(); });
+  $('skipSeason').addEventListener('click', function(){ S.pickedId = null; S.alt = false; sendEvent('season_skip', 'from_trait'); enterAsk(true); });
+
+  $('restart').addEventListener('click', function(){
+    S.data = null; S.ageBand = null; S.topic = null; S.round = 'near'; S.pickedId = null; S.alt = false;
+    S.askUsed = false; S.answer = null; S.busy = false;
+    $('bdate').value = ''; $('btime').value = ''; $('leap').checked = false; $('leapRow').hidden = true;
+    $('askText').value = '';
+    all('[data-gender],[data-topic]').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
+    all('[data-cal]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.getAttribute('data-cal') === 'solar')); });
+    setErr('err0', '');
+    show('s0');
+    sendEvent('restart');
+  });
+
+  all('.tbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var key = b.getAttribute('data-touch'), act = b.getAttribute('data-act');
+      if (!S.data) return;
+      if (key === 'trait') onTrait(act); else onSeason(act);
+    });
+  });
+
+  show('s0');
+})();
+</script>
+</body>
+</html>
