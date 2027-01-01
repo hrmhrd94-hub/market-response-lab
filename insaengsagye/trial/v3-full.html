@@ -136,7 +136,11 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 /* 마무리 */
 .thanks{text-align:center;padding:8px 0 6px}
 .ok{width:54px;height:54px;border-radius:50%;background:#F1E8DB;color:#8A5A2B;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:4px auto 10px}
-.offer .badge{display:inline-block;background:#F1E8DB;color:#8A5A2B;font-size:13px;font-weight:700;padding:3px 11px;border-radius:999px;margin-bottom:8px}
+.badge{display:inline-block;background:#F1E8DB;color:#8A5A2B;font-size:13px;font-weight:700;padding:3px 11px;border-radius:999px;margin-bottom:8px}
+.badge.free{background:#8A5A2B;color:#fff}
+.card.free{border-color:#D9C7A8;background:#FFFCF6}
+.card.free h2{margin-bottom:4px}
+.card.free .rec-desc{font-size:15px;font-weight:700;color:#6A4A25;line-height:1.5;margin:0 0 6px}
 .offer h2{margin-bottom:4px}
 .offer .price{font-size:22px;font-weight:700;color:#8A5A2B;margin:8px 0 2px;letter-spacing:-.01em}
 .liked{font-size:17px;font-weight:700;color:#8A5A2B;margin:10px 2px 0;text-align:center}
@@ -152,6 +156,21 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 .plan-desc{font-size:14px;line-height:1.5;color:#635D54;margin:2px 0 9px}
 .plan-like{display:block;width:100%;min-height:44px;border-radius:11px;border:1px solid #A99C88;background:#fff;font-size:15px;font-weight:600;color:#4F483E;padding:6px 10px}
 .plan-like[disabled]{border-color:#D9C7A8;background:#F1E8DB;color:#6A4A25;font-weight:700;cursor:default}
+.plan-btns{display:flex;gap:8px}
+.plan-btns .plan-like,.plan-btns .plan-view{flex:1;width:auto;min-height:46px;border-radius:11px;font-size:15px;font-weight:600;padding:6px 8px}
+.plan-view{border:1px solid #8A5A2B;background:#8A5A2B;color:#fff}
+
+/* 무료·유료 풀이 상세 */
+.detail-head{margin:2px 2px 12px}
+.detail-head h2{margin:2px 0 6px}
+.detail-head .price{font-size:22px;font-weight:700;color:#8A5A2B;margin:6px 0 0;letter-spacing:-.01em}
+.dsec{border:1px solid #E6DCCB;border-radius:16px;background:#FFFDF9;padding:14px 15px 13px;margin:11px 0;animation:cardIn .28s ease both}
+.dsec h3{font-size:15px;font-weight:700;color:#8A5A2B;margin:0 0 6px;letter-spacing:.02em}
+.dsec p{font-size:16.5px;line-height:1.65;margin:0 0 6px}
+.dsec p:last-child{margin-bottom:0}
+.dsec.lead{background:#FFF4E2;border-color:#E8CFA6}
+.dsec.lead p{font-size:17.5px;font-weight:600;color:#2E2A24;line-height:1.6}
+.detail-note{font-size:13.5px;color:#6A6152;line-height:1.55;margin:12px 2px 0}
 .plan-note{font-size:13.5px;color:#6A4A25;font-weight:600;line-height:1.5;margin:6px 2px 0}
 #leapRow[hidden]{display:none}
 </style>
@@ -320,6 +339,12 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       <h2>읽어 주셔서 고마워요</h2>
       <p class="s">오늘 보신 글이 어떠셨는지 몸으로 느껴 보셨으면 좋겠어요.</p>
     </div>
+    <div class="card free" id="freeCard">
+      <span class="badge free">무료 · 0원</span>
+      <h2>내 전통사주 풀이</h2>
+      <p class="rec-desc">타고난 성향·강점·일과 돈·관계·2027년 가벼운 흐름</p>
+      <button type="button" class="btn" id="openFree" style="margin-top:8px">무료 풀이 바로 보기</button>
+    </div>
     <div class="card offer" id="offer">
       <span class="badge">지금 딱 맞는 것</span>
       <h2 id="recTitle"></h2>
@@ -327,7 +352,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       <p class="s" id="recWhy"></p>
       <p class="price" id="recPrice"></p>
       <p class="xs" style="margin-top:4px">지금은 결제가 없어요. 관심만 표시해 주시면 만들 때 참고할게요.</p>
-      <button type="button" class="btn" id="likeBtn" style="margin-top:8px">관심 있어요</button>
+      <button type="button" class="btn" id="openRec" style="margin-top:8px">미리보기 열기</button>
+      <button type="button" class="btn ghost" id="likeBtn" style="margin-top:10px">관심 있어요</button>
       <p class="liked" id="likedMsg" role="status" hidden>고맙습니다. 만들 때 참고할게요.</p>
     </div>
     <div class="more" id="morePlans">
@@ -335,6 +361,25 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       <div id="planList"></div>
     </div>
     <button type="button" class="btn ghost" id="restart" style="margin-top:18px">처음부터 다시 하기</button>
+  </section>
+
+  <!-- 6. 무료 전통사주 풀이 · 유료 4개 미리보기 상세 -->
+  <section class="screen" id="detailView" hidden>
+    <button type="button" class="linkbtn back" id="backDetail">← 5개 메뉴로 돌아가기</button>
+    <div class="detail-head" id="detailHead">
+      <span class="badge" id="detailBadge"></span>
+      <h2 id="detailTitle"></h2>
+      <p class="s" id="detailSub"></p>
+      <p class="price" id="detailPrice"></p>
+    </div>
+    <div id="detailBody"></div>
+    <div class="nextbox">
+      <button type="button" class="btn" id="detailLike" hidden>관심 있어요</button>
+      <p class="liked" id="detailLiked" role="status" hidden>고맙습니다. 만들 때 참고할게요.</p>
+      <button type="button" class="btn ghost" id="detailAsk" hidden>궁금한 거 1개 더 물어보기</button>
+      <button type="button" class="btn ghost" id="detailBack">← 5개 메뉴로 돌아가기</button>
+      <p class="xs detail-note" id="detailNote" hidden></p>
+    </div>
   </section>
 
 </div>
@@ -370,7 +415,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   };
 
   var S = { data: null, ageBand: null, topic: null, round: 'near', pickedId: null, alt: false, askUsed: false, answer: null, busy: false,
-            curPlan: null, plansFor: null, interested: {} };
+            curPlan: null, plansFor: null, interested: {}, detail: null };
 
   var $ = function(id){ return document.getElementById(id); };
   var all = function(q){ return Array.prototype.slice.call(document.querySelectorAll(q)); };
@@ -703,7 +748,12 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     var note = document.createElement('p'); note.className = 'plan-note'; note.setAttribute('role', 'status');
     note.textContent = '고맙습니다. 만들 때 참고할게요.'; note.hidden = true;
     btn.addEventListener('click', function(){ markInterest(btn, note, planId); });
-    card.appendChild(top); card.appendChild(ds); card.appendChild(btn); card.appendChild(note);
+    var view = document.createElement('button'); view.type = 'button'; view.className = 'plan-view';
+    view.setAttribute('data-view', planId); view.textContent = '미리보기 열기';
+    view.addEventListener('click', function(){ openDetail(planId); });
+    var btns = document.createElement('div'); btns.className = 'plan-btns';
+    btns.appendChild(view); btns.appendChild(btn);
+    card.appendChild(top); card.appendChild(ds); card.appendChild(btns); card.appendChild(note);
     return card;
   }
   function renderOtherPlans(recPlan){
@@ -730,6 +780,96 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   $('likeBtn').addEventListener('click', function(){
     markInterest(this, $('likedMsg'), S.curPlan);
   });
+
+  /* ── 무료 전통사주 풀이 · 유료 4개 미리보기 상세 (같은 화면 안 전용 뷰) ── */
+  var FREE_SUB = '타고난 성향·강점·일과 돈·관계·2027년 가벼운 흐름';
+  function detailSec(title, paras, cls){
+    var d = document.createElement('div'); d.className = 'dsec' + (cls ? ' ' + cls : '');
+    if (title){ var h = document.createElement('h3'); h.textContent = title; d.appendChild(h); }
+    paras.forEach(function(t){ var p = document.createElement('p'); p.textContent = t; d.appendChild(p); });
+    return d;
+  }
+  function refreshInterestUI(){
+    all('#planList .plan').forEach(function(card){
+      var b = card.querySelector('.plan-like');
+      var n = card.querySelector('.plan-note');
+      var pid = b ? b.getAttribute('data-plan') : null;
+      if (!pid || !S.interested[pid]) return;
+      b.disabled = true; b.textContent = '관심 남김';
+      if (n) n.hidden = false;
+    });
+    if (S.curPlan && S.interested[S.curPlan]) {
+      $('likeBtn').disabled = true; $('likeBtn').textContent = '관심 남김'; $('likedMsg').hidden = false;
+    }
+  }
+  function showDetail(){
+    if (!S.data) return;
+    var isFree = S.detail === 'free';
+    var fs = S.data.free_saju;
+    var pp = (S.data.paid_previews || {})[S.detail];
+    if (isFree ? !fs : !pp) return;
+    var body = $('detailBody'); body.textContent = '';
+    var ctxSeason = seasonContext();
+    if (isFree) {
+      $('detailBadge').textContent = '무료 · 0원';
+      $('detailTitle').textContent = fs.title || '내 전통사주 풀이';
+      $('detailSub').textContent = FREE_SUB;
+      $('detailPrice').textContent = '0원';
+      body.appendChild(detailSec('한 줄 요약', [fs.one_liner], 'lead'));
+      body.appendChild(detailSec('기운 균형', [fs.balance_easy]));
+      body.appendChild(detailSec('강점', [fs.strength]));
+      body.appendChild(detailSec('지치기 쉬운 지점', [fs.caution]));
+      body.appendChild(detailSec('일과 돈', [fs.money_work]));
+      body.appendChild(detailSec('사람·관계', [fs.relationship]));
+      body.appendChild(detailSec('2027년 흐름', [fs.year_2027]));
+      $('detailNote').textContent = fs.note || '';
+      $('detailNote').hidden = !fs.note;
+      $('detailLike').hidden = true; $('detailLiked').hidden = true;
+      sendEvent('free_saju_open', 'open', ctxSeason.name || null);
+    } else {
+      var desc = PLANS[S.detail] ? PLANS[S.detail].desc : '';
+      $('detailBadge').textContent = pp.badge || '미리보기';
+      $('detailTitle').textContent = pp.title;
+      $('detailSub').textContent = (pp.topic_label ? '고르신 고민: ' + pp.topic_label + ' · ' : '') + desc;
+      $('detailPrice').textContent = pp.price;
+      var secs = pp.sections || [];
+      for (var i = 0; i < secs.length; i++) {
+        var sec = secs[i];
+        var text = sec.body || '';
+        if (sec.slot === 'season_timing' && ctxSeason.name) {
+          var sv = activeSeason();
+          if (sv && sv.timing) text = sv.timing;
+        }
+        body.appendChild(detailSec(sec.title, String(text).split('\n')));
+      }
+      $('detailNote').textContent = '지금은 결제가 없어요. 출시 예정 구성의 본문을 미리 보여 드리는 거예요.';
+      $('detailNote').hidden = false;
+      $('detailLike').hidden = false;
+      $('detailLike').disabled = !!S.interested[S.detail];
+      $('detailLike').textContent = S.interested[S.detail] ? '관심 남김' : '관심 있어요';
+      $('detailLiked').hidden = !S.interested[S.detail];
+      sendEvent('paid_preview_open', S.detail, ctxSeason.name || null);
+    }
+    $('detailAsk').hidden = !!S.askUsed;
+    show('detailView');
+  }
+  function openDetail(id){
+    S.detail = id;
+    showDetail();
+  }
+  $('openFree').addEventListener('click', function(){ openDetail('free'); });
+  $('openRec').addEventListener('click', function(){ if (S.curPlan) openDetail(S.curPlan); });
+  $('backDetail').addEventListener('click', function(){ show('s5'); });
+  $('detailBack').addEventListener('click', function(){ show('s5'); });
+  $('detailAsk').addEventListener('click', function(){ enterAsk(false); });
+  $('detailLike').addEventListener('click', function(){
+    if (!S.detail || S.detail === 'free' || S.interested[S.detail]) return;
+    S.interested[S.detail] = true;
+    $('detailLike').disabled = true; $('detailLike').textContent = '관심 남김';
+    $('detailLiked').hidden = false;
+    refreshInterestUI();
+    sendEvent('interest', S.detail, seasonContext().name || null);
+  });
   $('back5').addEventListener('click', function(){ enterAsk(false); });
   $('back1').addEventListener('click', function(){ show('s0'); });
   $('back2').addEventListener('click', function(){ show('s1'); });
@@ -739,7 +879,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   $('restart').addEventListener('click', function(){
     S.data = null; S.ageBand = null; S.topic = null; S.round = 'near'; S.pickedId = null; S.alt = false;
     S.askUsed = false; S.answer = null; S.busy = false;
-    S.curPlan = null; S.plansFor = null; S.interested = {};
+    S.curPlan = null; S.plansFor = null; S.interested = {}; S.detail = null;
     $('likeBtn').disabled = false; $('likeBtn').textContent = '관심 있어요'; $('likedMsg').hidden = true;
     $('planList').textContent = '';
     $('bdate').value = ''; $('btime').value = ''; $('leap').checked = false; $('leapRow').hidden = true;
