@@ -613,6 +613,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   $('toAsk').addEventListener('click', function(){ enterAsk(false); });
   $('back4').addEventListener('click', function(){ if (S.pickedId) show('s3'); else show('s1'); });
   $('skipAsk').addEventListener('click', function(){ openFinish(); });
+  $('toFinish').addEventListener('click', openFinish);
   $('toFinishFromAsk').addEventListener('click', openFinish);
 
   function askSend(forced){
