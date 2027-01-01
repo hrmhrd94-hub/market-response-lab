@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>인생사계 — 나의 기질과 계절</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#E9E0D0;color:#1C1A17;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid #2B5F8A;outline-offset:2px}
+[hidden]{display:none !important}
+
+/* ── 폰 화면 틀 ── */
+.shell{max-width:390px;margin:0 auto;background:#FAF6EF;min-height:100dvh;position:relative}
+.top{position:sticky;top:0;z-index:50;background:#FAF6EF;border-bottom:1px solid #E6DCCB;padding:10px 18px 8px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top-row b{font-size:16px;letter-spacing:.06em;color:#8A5A2B}
+.samples{display:inline-flex;border:1px solid #A99C88;border-radius:999px;overflow:hidden;background:#fff}
+.sbtn{border:0;background:transparent;min-height:34px;padding:4px 13px;font-size:13.5px;font-weight:600;color:#4F483E;line-height:1.2}
+.sbtn+.sbtn{border-left:1px solid #E6DCCB}
+.sbtn[aria-pressed="true"]{background:#8A5A2B;color:#fff}
+.preview-note{margin:6px 0 0;font-size:12px;line-height:1.4;color:#6A6152;text-align:center;letter-spacing:-.01em}
+main.phone{position:relative}
+.wrap{padding:14px 20px 44px}
+@media(min-width:480px){
+  body{padding:14px 0 34px}
+  .shell{border:1px solid #D8CBB6;border-radius:16px 16px 28px 28px;overflow:clip;min-height:auto;box-shadow:0 18px 50px rgba(59,46,31,.18)}
+}
+
+.screen[hidden]{display:none}
+.screen.on{animation:in .22s ease both}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+
+/* ── 공통 ── */
+h1{font-size:26px;line-height:1.36;margin:6px 0 12px;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.4;margin:4px 0 8px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.s{color:#635D54;font-size:15.5px}
+.xs{font-size:14px;color:#635D54;line-height:1.55}
+.center{text-align:center}
+.lead{font-size:17px;color:#3F3A33;margin-bottom:16px}
+.notice{background:#FFF4E2;border:1px solid #E8CFA6;color:#6A4A25;border-radius:12px;padding:9px 12px;font-size:14px;margin:0 0 12px}
+.linkbtn{display:block;width:100%;min-height:46px;background:none;border:0;color:#635D54;text-decoration:underline;font-size:14.5px;padding:8px 10px;margin-top:4px}
+.linkbtn.back{width:auto;min-height:44px;padding:6px 2px;margin:0 0 4px;font-weight:600;color:#6A4A25}
+.btn{display:block;width:100%;min-height:56px;border-radius:14px;border:1px solid #8A5A2B;background:#8A5A2B;color:#fff;font-weight:700;font-size:18px;padding:10px 14px;margin-top:16px}
+.btn.ghost{background:#fff;color:#1C1A17;border-color:#A99C88;font-weight:600}
+
+/* 진행 표시 (기질 → 계절) */
+.steps{list-style:none;display:flex;gap:6px;margin:0 0 12px;padding:0;font-size:13px}
+.steps li{flex:1;display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:999px;background:#F1E8DB;color:#8A806F;font-weight:600;line-height:1.25}
+.steps li .n{flex:none;width:20px;height:20px;border-radius:50%;background:#E0D2BE;color:#8A5A2B;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700}
+.steps li.on{background:#8A5A2B;color:#fff}
+.steps li.on .n{background:#F7EFE2;color:#8A5A2B}
+.steps li.done{background:#FFF4E2;color:#8A5A2B}
+.steps li.done .n{background:#8A5A2B;color:#fff}
+
+/* 카드 고르기 */
+.pick{display:block;width:100%;min-height:64px;text-align:left;border:1px solid #A99C88;border-radius:14px;background:#fff;padding:12px 16px;margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.35}
+.pick:active{background:#F1E8DB}
+.pick.sub{min-height:52px;font-size:16px;font-weight:600;color:#4F483E;background:#FBF7F0;text-align:center}
+.pick.start{min-height:66px;padding:13px 16px;margin-bottom:12px}
+.sp-t{display:block;font-size:13px;font-weight:700;color:#8A5A2B;letter-spacing:.01em}
+.sp-b{display:block;font-size:17.5px;font-weight:700;margin-top:2px;line-height:1.4}
+.pick.story{font-weight:500;font-size:16.5px;padding:14px 16px}
+.pick.story .crow{display:block}
+.pick.story .when{display:inline-block;font-size:12.5px;font-weight:700;color:#6A4A25;background:#F1E8DB;border-radius:999px;padding:1px 9px;line-height:1.5}
+.pick.story .when-sub{font-size:11.5px;color:#8A806F;margin-left:5px}
+.pick.story .say{display:block;font-size:17px;font-weight:600;line-height:1.45;color:#1C1A17;margin:4px 0 12px}
+.pick.story .crow:last-child .say{margin-bottom:0}
+
+/* 결과 카드 */
+.block{border:1px solid #E6DCCB;border-radius:16px;background:#FFFDF9;padding:16px 16px 15px;margin:11px 0;animation:cardIn .28s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.block{animation:none}}
+.kicker{font-size:13.5px;font-weight:700;color:#8A5A2B;margin:0 0 4px;letter-spacing:.02em}
+.trait-name{font-size:23px;line-height:1.35;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+.block p{margin:0}
+.birth{border-top:1px solid #E6DCCB;margin-top:14px;padding-top:12px}
+.birth .kicker{margin-bottom:4px}
+.season-chip{display:inline-block;background:#F1E8DB;color:#6A4A25;font-weight:700;font-size:14px;border-radius:999px;padding:1px 10px;margin-right:4px;vertical-align:1px}
+.block.season{border-color:#D9C7A8;background:#FFFCF6}
+.season-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.season-name{display:inline-block;background:#8A5A2B;color:#fff;font-weight:700;font-size:19px;letter-spacing:.06em;border-radius:10px;padding:3px 12px}
+.season-desc{font-size:15px;color:#6A4A25;font-weight:700;line-height:1.4}
+.sub-block h3{font-size:15px;font-weight:700;color:#8A5A2B;margin:0 0 5px;letter-spacing:.02em}
+.sub-block+.sub-block{border-top:1px solid #E6DCCB;margin-top:13px;padding-top:12px}
+.sub-block p{font-size:17px;line-height:1.65;margin:0}
+.sub-block.todo p{font-weight:700}
+
+/* 카드별 원터치 반응 */
+.touch{border:1px solid #E6DCCB;border-radius:14px;background:#FBF7F0;padding:10px 12px;margin:0 0 12px}
+.touch-q{font-size:14px;font-weight:700;color:#6A4A25;margin:0 0 7px}
+.touch-btns{display:flex;gap:6px}
+.tbtn{flex:1;min-height:48px;border-radius:12px;border:1px solid #A99C88;background:#fff;font-size:13.5px;font-weight:600;color:#4F483E;padding:4px 3px;line-height:1.25}
+.tbtn[aria-pressed="true"]{background:#8A5A2B;border-color:#8A5A2B;color:#fff}
+.touch-note{font-size:15px;line-height:1.6;color:#4F483E;margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#FFF4E2;border:1px solid #E8CFA6}
+.touch-note.easy{background:#FFFDF9;border-color:#D9C7A8;color:#2E2A24;font-weight:600}
+.touch-note.info{background:#F5EFE5;border-color:#E0D2BE;color:#4F483E}
+
+.disc{margin:14px 2px 0}
+.nextbox{border-top:1px solid #E6DCCB;margin-top:16px;padding-top:14px}
+.nextbox .btn{margin-top:0}
+.nextbox .xs{margin:8px 2px 0}
+
+/* 마무리 */
+.thanks{text-align:center;padding:8px 0 6px}
+.ok{width:54px;height:54px;border-radius:50%;background:#F1E8DB;color:#8A5A2B;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:4px auto 10px}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top">
+  <div class="top-row">
+    <b>인생사계</b>
+    <div class="samples" role="group" aria-label="예시 고르기">
+      <button type="button" class="sbtn" data-sample="one" aria-pressed="true">예시 1</button>
+      <button type="button" class="sbtn" data-sample="two" aria-pressed="false">예시 2</button>
+    </div>
+  </div>
+  <p class="preview-note">체험용 미리보기 (예시 글) — 입력하신 정보는 저장되지 않아요</p>
+</header>
+<main class="phone">
+<div class="wrap">
+
+  <ol class="steps" id="steps" aria-label="진행 순서" hidden>
+    <li data-step="1"><span class="n">1</span>기질 카드</li>
+    <li data-step="2"><span class="n">2</span>계절 카드</li>
+  </ol>
+
+  <!-- 시작 -->
+  <section class="screen on" id="s0">
+    <h1>나는 어떤 사람일까요?</h1>
+    <p class="lead">새로 바뀌는 화면을 예시 글로 먼저 보여 드려요. 아래에서 하나를 눌러 보세요.</p>
+    <button type="button" class="pick start" id="startOne">
+      <span class="sp-t">예시 1 · 가상 인물</span>
+      <span class="sp-b">봄에 태어난 '작은 보석' 기질</span>
+    </button>
+    <button type="button" class="pick start" id="startTwo">
+      <span class="sp-t">예시 2 · 가상 인물</span>
+      <span class="sp-b">가을에 태어난 '텃밭' 기질</span>
+    </button>
+    <p class="xs center">누르면 예시 이야기가 바로 열려요. 실제 태어난 날을 넣는 화면은 정식 버전에서 만나요.</p>
+  </section>
+
+  <!-- 1. 기질 카드 -->
+  <section class="screen" id="s1" hidden>
+    <button type="button" class="linkbtn back" id="back1">← 처음으로</button>
+    <article class="block">
+      <p class="kicker">타고난 모습</p>
+      <h2 class="trait-name" id="traitName"></h2>
+      <p id="traitBody"></p>
+      <div class="birth">
+        <p class="kicker">태어난 계절</p>
+        <p><span class="season-chip" id="birthSeason"></span><span id="birthLine"></span></p>
+      </div>
+    </article>
+    <div class="touch" id="touch-trait">
+      <p class="touch-q">이 기질 카드, 딱 맞나요?</p>
+      <div class="touch-btns" role="group" aria-label="기질 카드 반응">
+        <button type="button" class="tbtn" data-touch="trait" data-act="good" aria-pressed="false">😊 내 얘기 같아요</button>
+        <button type="button" class="tbtn" data-touch="trait" data-act="mid" aria-pressed="false">🤔 나와 달라요</button>
+        <button type="button" class="tbtn" data-touch="trait" data-act="bad" aria-pressed="false">😅 말이 어려워요</button>
+      </div>
+      <p class="touch-note" id="note-trait" role="status" hidden></p>
+    </div>
+    <p class="xs disc">이 풀이는 전통사주를 쉽게 풀어 본 참고용 안내예요. 의료·투자·법률 판단을 대신하지 않아요.</p>
+    <div class="nextbox">
+      <button type="button" class="btn" id="toSeason">지금 내 계절 보기</button>
+      <p class="xs center">카드 두 장 중 더 가까운 한 장만 누르면 돼요.</p>
+      <button type="button" class="linkbtn" id="skipSeason">계절은 건너뛰고 여기까지 보기</button>
+    </div>
+  </section>
+
+  <!-- 2. 계절 카드 고르기 (이름 숨김 · 중립 디자인) -->
+  <section class="screen" id="s2" hidden>
+    <button type="button" class="linkbtn back" id="back2">← 이전으로</button>
+    <h2>어느 쪽이 더 내 이야기 같으세요?</h2>
+    <p class="s">읽어 보고, 더 가까운 카드를 한 장만 눌러 주세요.</p>
+    <p class="notice" id="farNote" hidden>조금 더 앞선 시기로 한 번만 더 여쭐게요.</p>
+    <div id="nowOpts"></div>
+    <button type="button" class="pick sub" id="similar">둘 다 비슷해요</button>
+    <button type="button" class="pick sub" id="neither">둘 다 아니에요</button>
+    <button type="button" class="pick sub" id="unsure">잘 모르겠어요</button>
+  </section>
+
+  <!-- 3. 계절 결과 카드 -->
+  <section class="screen" id="s3" hidden>
+    <button type="button" class="linkbtn back" id="back3">← 이전으로</button>
+    <article class="block season">
+      <p class="kicker">고르신 모습과 닮은 계절</p>
+      <div class="season-top"><span class="season-name" id="seasonName"></span><span class="season-desc" id="seasonDesc"></span></div>
+      <div class="sub-block">
+        <h3>지금 이런 때세요</h3>
+        <p id="seasonNow"></p>
+      </div>
+      <div class="sub-block todo">
+        <h3>이번 주에는</h3>
+        <p id="seasonWeek"></p>
+      </div>
+    </article>
+    <div class="touch" id="touch-season">
+      <p class="touch-q">이 계절 카드, 딱 맞나요?</p>
+      <div class="touch-btns" role="group" aria-label="계절 카드 반응">
+        <button type="button" class="tbtn" data-touch="season" data-act="good" aria-pressed="false">😊 내 얘기 같아요</button>
+        <button type="button" class="tbtn" data-touch="season" data-act="mid" aria-pressed="false">🤔 나와 달라요</button>
+        <button type="button" class="tbtn" data-touch="season" data-act="bad" aria-pressed="false">😅 말이 어려워요</button>
+      </div>
+      <p class="touch-note" id="note-season" role="status" hidden></p>
+    </div>
+    <p class="xs disc">이 풀이는 전통사주를 쉽게 풀어 본 참고용 안내예요. 의료·투자·법률 판단을 대신하지 않아요.</p>
+    <div class="nextbox">
+      <button type="button" class="btn" id="toEnd">여기까지 보기</button>
+      <button type="button" class="linkbtn" id="rePick">나와 다르면 다시 고르기</button>
+    </div>
+  </section>
+
+  <!-- 4. 끝 -->
+  <section class="screen" id="s4" hidden>
+    <p class="notice" id="endNotice" hidden>그럼 계절은 빼고 볼게요.</p>
+    <div class="thanks">
+      <div class="ok" aria-hidden="true">✓</div>
+      <h2>여기까지가 체험용 예시예요</h2>
+      <p class="s">정식 버전에서는 태어난 날을 넣으면, 이 화면이 내 이야기로 나와요.</p>
+    </div>
+    <button type="button" class="btn" id="otherSample">다른 예시로 보기</button>
+    <button type="button" class="btn ghost" id="restart">처음부터 다시 보기</button>
+  </section>
+
+</div>
+</main>
+</div>
+<script>
+(function(){
+  'use strict';
+  /* 체험용 미리보기. 정해 둔 예시 글만 보여 주고, 어디로도 보내거나 저장하지 않는다. */
+
+  var TRAITS = {
+    one: {
+      name: "작은 보석",
+      body: "눈이 높고 손끝이 야무진 분이에요. 남들은 그냥 넘어가는 것도 눈에 다 보여요. 대신 나한테 제일 엄해서, 잘해 놓고도 마음에 안 들어 하세요. 다 다듬고 내놓으려다 때를 놓치기 쉬우니, 이만하면 됐다 싶을 때 내놓으세요.",
+      good: "손끝이 야무지고 꼼꼼해야 하는 일이 잘 맞아요.",
+      easy: "꼼꼼하고 야무진 분이에요. 이만하면 됐다 싶을 때 내놓으세요.",
+      birth: "봄",
+      birthLine: "봄에 태어나서 가만히 있으면 답답해하세요. 뭐든 먼저 시작해 봐야 마음이 편해요."
+    },
+    two: {
+      name: "텃밭",
+      body: "살림꾼 기질이 있는 분이에요. 남들이 못 보는 것까지 챙기고, 사람도 돈도 차근차근 키워 가요. 대신 남 챙기느라 내 것은 늘 뒤로 밀려요. 걱정도 사서 하는 편이니, 내 몫부터 먼저 떼어 두세요.",
+      good: "돈이나 사람을 꼼꼼히 챙기고 키우는 일이 잘 맞아요.",
+      easy: "남을 잘 챙기는 분이에요. 내 몫부터 떼어 두세요.",
+      birth: "가을",
+      birthLine: "가을에 태어나서 맺고 끊는 게 분명해요. 흐지부지 넘어가는 걸 싫어하세요."
+    }
+  };
+
+  var SEASONS = {
+    ipha: {
+      name: "입하", desc: "세상에 나가 부딪히는 때",
+      past: "준비하던 일을 시작했어요",
+      now: "준비하던 일을 시작했지만, 반응이 어떨지 떨려요",
+      story: "이제 방 안에서 나올 때예요. 준비만 하다 보면 때가 지나가요. 처음에는 거절도 당하고 머쓱한 일도 생길 수 있어요. 그래도 부딪혀 봐야 어디서 길이 열리는지 알 수 있어요.",
+      week: "한 사람에게 먼저 연락해서 말을 꺼내 보세요.",
+      good: "남들 눈이 신경 쓰여서 망설이셨을 거예요. 처음부터 잘하는 사람은 없으니, 한 번만 해 보세요.",
+      easy: "그만 준비하고 한번 부딪혀 보세요."
+    },
+    ipdong: {
+      name: "입동", desc: "줄여서 지키는 때",
+      past: "하던 일을 줄였어요",
+      now: "일을 줄여서 홀가분하지만, 예전만큼 신나지는 않아요",
+      story: "가진 건 있는데 예전만큼 신이 안 나는 때예요. 배가 불러서가 아니라 쉬어 갈 때가 된 걸 수 있어요. 억지로 기운을 내서 새로 벌이면 있는 것까지 축나요. 지금은 늘리는 것보다 지키는 게 나아요.",
+      week: "안 나가도 되는 모임이나 안 써도 되는 돈을 하나 줄이세요.",
+      good: "예전 같지 않다고 자신을 탓하지 마세요. 늘 한창때처럼 살 수는 없잖아요.",
+      easy: "늘리지 말고 지키세요."
+    },
+    soman: {
+      name: "소만", desc: "될 일과 안 될 일이 갈리는 때",
+      past: "될 일과 안 될 일이 갈렸어요",
+      now: "잘되는 일도 있지만, 안 풀리는 일이 발목을 잡아요",
+      story: "되는 일은 술술 풀리고, 안 되는 일은 아무리 해도 안 되는 때예요. 안 되는 쪽에 정이 들어서 놓기 아까우실 수 있어요. 그래도 지금은 잘되는 쪽에 힘을 실어 주세요. 생활비는 건드리지 마시고요.",
+      week: "제일 잘되는 일 하나에 시간을 더 쓰세요.",
+      good: "다 살리고 싶은 마음은 당연해요. 하나를 놓는다고 실패한 건 아니에요.",
+      easy: "잘되는 쪽에 힘을 실어 주세요."
+    },
+    soseol: {
+      name: "소설", desc: "집 안으로 눈을 돌리는 때",
+      past: "집안일을 많이 챙겼어요",
+      now: "밖에는 덜 나가지만, 집안은 잘 챙기고 있어요",
+      story: "밖으로 도는 것보다 안을 챙기는 게 나은 때예요. 사람들은 부르는데 선뜻 나갈 힘이 안 날 수 있어요. 그럴 때는 집안일이나 가족을 먼저 돌보세요. 미뤄 둔 것을 치우다 보면 마음도 정리돼요.",
+      week: "하던 모임이나 일 중에서 하나는 쉬어 가세요.",
+      good: "게을러진 게 아니에요. 그동안 밖에서 힘을 많이 쓰셨으니, 채울 때도 있어야죠.",
+      easy: "밖보다 집안을 먼저 챙기세요."
+    }
+  };
+
+  var SAMPLES = {
+    one: { other: "two", seasons: ["ipha", "ipdong"] },
+    two: { other: "one", seasons: ["soman", "soseol"] }
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var all = function(q){ return Array.prototype.slice.call(document.querySelectorAll(q)); };
+  var sample = "one", round = "near", picked = null, altSeason = false;
+
+  function cur(){
+    var v = all(".screen").filter(function(x){ return !x.hidden; })[0];
+    return v ? v.id : "";
+  }
+  function show(id){
+    all(".screen").forEach(function(x){ x.hidden = x.id !== id; x.classList.toggle("on", x.id === id); });
+    var step = (id === "s1") ? 1 : (id === "s2" || id === "s3") ? 2 : 0;
+    $("steps").hidden = !step;
+    all("#steps li").forEach(function(li){
+      var n = +li.getAttribute("data-step");
+      li.classList.toggle("on", n === step);
+      li.classList.toggle("done", step > 0 && n < step);
+    });
+    if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
+  }
+
+  function updateSampleButtons(){
+    all(".sbtn").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-sample") === sample)); });
+  }
+
+  /* 원터치 반응 */
+  function press(key, act){
+    all(".tbtn[data-touch=" + key + "]").forEach(function(x){
+      x.setAttribute("aria-pressed", String(x.getAttribute("data-act") === act));
+    });
+  }
+  function setNote(key, text, cls){
+    var n = $("note-" + key);
+    n.textContent = text || "";
+    n.className = "touch-note" + (cls ? " " + cls : "");
+    n.hidden = !text;
+  }
+  function clearTouch(key){ press(key, null); setNote(key, "", ""); }
+
+  /* 기질 카드 */
+  function renderTrait(){
+    var t = TRAITS[sample];
+    $("traitName").textContent = t.name;
+    $("traitBody").textContent = t.body;
+    $("birthSeason").textContent = t.birth;
+    $("birthLine").textContent = t.birthLine;
+  }
+  function enterSample(key){
+    sample = key; picked = null; altSeason = false; round = "near";
+    renderTrait(); updateSampleButtons(); clearTouch("trait"); clearTouch("season");
+    show("s1");
+  }
+  function onTrait(act){
+    if (act === "good"){ press("trait", "good"); setNote("trait", TRAITS[sample].good, ""); }
+    else if (act === "bad"){ press("trait", "bad"); setNote("trait", TRAITS[sample].easy, "easy"); }
+    else {
+      sample = SAMPLES[sample].other;
+      picked = null; altSeason = false; round = "near";
+      renderTrait(); updateSampleButtons();
+      press("trait", "mid");
+      setNote("trait", "다른 예시의 이야기로 바꿨어요. 한 번 더 누르면 되돌아가요.", "info");
+    }
+  }
+
+  /* 계절 카드 고르기 */
+  function renderNow(rnd){
+    round = rnd;
+    var box = $("nowOpts");
+    box.textContent = "";
+    var keys = SAMPLES[sample].seasons.slice();
+    if (Math.random() < 0.5) keys.reverse();
+    keys.forEach(function(k){
+      var s = SEASONS[k];
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "pick story"; b.setAttribute("data-season", k);
+      [
+        ["앞선 때로", rnd === "far" ? "그보다 앞" : "2~3년 전, 그보다 앞", s.past],
+        ["지금 계절로", "요즘", s.now]
+      ].forEach(function(row){
+        var c = document.createElement("span"); c.className = "crow";
+        var w = document.createElement("span"); w.className = "when"; w.textContent = row[0];
+        var u = document.createElement("span"); u.className = "when-sub"; u.textContent = row[1];
+        var y = document.createElement("span"); y.className = "say"; y.textContent = row[2];
+        c.appendChild(w); c.appendChild(u); c.appendChild(y);
+        b.appendChild(c);
+      });
+      b.addEventListener("click", function(){ chooseSeason(k); });
+      box.appendChild(b);
+    });
+    $("farNote").hidden = rnd !== "far";
+    $("similar").hidden = rnd === "far";
+  }
+  function enterSeason(){
+    altSeason = false; picked = null;
+    clearTouch("season");
+    renderNow("near");
+    show("s2");
+  }
+
+  /* 계절 결과 카드 */
+  function otherSeason(){
+    var ks = SAMPLES[sample].seasons;
+    return ks[0] === picked ? ks[1] : ks[0];
+  }
+  function activeSeason(){
+    return SEASONS[altSeason ? otherSeason() : picked];
+  }
+  function renderSeason(){
+    var s = activeSeason();
+    $("seasonName").textContent = s.name;
+    $("seasonDesc").textContent = s.desc;
+    $("seasonNow").textContent = s.story;
+    $("seasonWeek").textContent = s.week;
+  }
+  function chooseSeason(k){
+    picked = k; altSeason = false;
+    clearTouch("season");
+    renderSeason();
+    show("s3");
+  }
+  function onSeason(act){
+    var s = activeSeason();
+    if (act === "good"){ press("season", "good"); setNote("season", s.good, ""); }
+    else if (act === "bad"){ press("season", "bad"); setNote("season", s.easy, "easy"); }
+    else {
+      altSeason = !altSeason;
+      renderSeason();
+      press("season", altSeason ? "mid" : null);
+      setNote("season", altSeason ? "다른 쪽 이야기로 바꿨어요. 한 번 더 누르면 원래 쪽으로 돌아가요." : "원래 고른 쪽 이야기예요.", "info");
+    }
+  }
+
+  /* 화면 이동 */
+  function endSkipped(){
+    $("endNotice").hidden = false;
+    show("s4");
+  }
+  function endShown(){
+    $("endNotice").hidden = true;
+    show("s4");
+  }
+
+  all(".tbtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      var key = b.getAttribute("data-touch"), act = b.getAttribute("data-act");
+      if (key === "trait") onTrait(act); else onSeason(act);
+    });
+  });
+  all(".sbtn").forEach(function(b){
+    b.addEventListener("click", function(){ enterSample(b.getAttribute("data-sample")); });
+  });
+  $("startOne").addEventListener("click", function(){ enterSample("one"); });
+  $("startTwo").addEventListener("click", function(){ enterSample("two"); });
+  $("back1").addEventListener("click", function(){ show("s0"); });
+  $("toSeason").addEventListener("click", function(){ enterSeason(); });
+  $("skipSeason").addEventListener("click", function(){ endSkipped(); });
+  $("back2").addEventListener("click", function(){ show("s1"); });
+  $("back3").addEventListener("click", function(){ show("s2"); });
+  $("similar").addEventListener("click", function(){ if (round === "near") renderNow("far"); });
+  $("neither").addEventListener("click", function(){ endSkipped(); });
+  $("unsure").addEventListener("click", function(){ endSkipped(); });
+  $("toEnd").addEventListener("click", function(){ endShown(); });
+  $("rePick").addEventListener("click", function(){ enterSeason(); });
+  $("otherSample").addEventListener("click", function(){ enterSample(SAMPLES[sample].other); });
+  $("restart").addEventListener("click", function(){
+    $("endNotice").hidden = true;
+    enterSample(sample);
+    show("s0");
+  });
+
+  renderTrait(); updateSampleButtons(); show("s0");
+})();
+</script>
+</body>
+</html>
