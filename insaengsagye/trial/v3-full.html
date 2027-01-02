@@ -76,6 +76,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 .chip.wide{width:100%;text-align:left;border-radius:13px;padding:12px 14px}
 .hint{font-size:13px;color:#6A6152;margin:6px 0 0}
 .err{color:#A3271B;font-weight:600;font-size:15px;margin:10px 0 0}
+/* v1.3.2 — 질문 답을 못 받았을 때 적는 칸 바로 아래에 눈에 띄는 안내 상자 */
+.err.errbox{background:#FDECE8;border:1px solid #E4A79D;border-radius:10px;padding:9px 12px}
 .agree{font-size:14px;line-height:1.6;color:#4F483E;background:#F5EFE5;border-radius:12px;padding:11px 13px;margin:16px 0 0}
 .agree a{color:#6A4A25}
 .agree+.btn{margin-top:12px}
@@ -229,6 +231,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 .fb-btn{min-height:52px;border-radius:12px;border:1px solid #A99C88;background:#fff;font-size:14px;font-weight:700;color:#2E2A24;padding:6px 5px;line-height:1.3}
 .fb-btn[aria-pressed="true"]{background:#8A5A2B;border-color:#8A5A2B;color:#fff}
 .fb-btn[disabled]{opacity:.55}
+.fb-btn[aria-pressed="true"][disabled]{opacity:1}
 .fb-review{margin:10px 0 0}
 .fb-review textarea{min-height:60px;font-size:15.5px}
 .fb-privacy{font-size:12.5px;color:#6A4A25;line-height:1.5;margin:6px 0 0}
@@ -401,14 +404,13 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     <div id="askForm">
       <textarea id="askText" maxlength="200" rows="3" aria-label="직접 적기" placeholder="직접 적기 (200자까지)"></textarea>
       <p class="hint" style="margin:6px 0 0">이름·전화번호는 적지 말아 주세요.</p>
-      <p class="err" id="errAsk" role="alert" hidden></p>
+      <p class="err errbox" id="errAsk" role="alert" hidden></p>
       <button type="button" class="btn" id="askSend">물어보기</button>
     </div>
     <div id="askThread" hidden>
       <div class="bubble me" id="askQ"></div>
       <div class="typing" id="askTyping">답을 쓰고 있어요…</div>
       <div class="bubble ai" id="askA" hidden><span class="tag">답변</span><span id="askAText"></span></div>
-      <p class="err" id="errAsk2" role="alert" hidden></p>
       <div id="askDone" hidden>
         <p class="xs" style="margin-top:14px">무료 질문 1개를 다 쓰셨어요.</p>
         <button type="button" class="btn" id="toFinishFromAsk">마무리 보기</button>
@@ -513,7 +515,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
             curPlan: null, plansFor: null, interested: {}, interestBusy: {}, detail: null, detailKey: null,
             customText: null, planCache: {}, planPending: {},
             pastEvents: [], decisionInputs: { a: '', b: '', win: '', miss: '' },
-            hadTime: true, horizons: { plan_30y: 'past_future', plan_life: 'past_future' }, pastWhen: '', pastHow: '', paidFeedback: {},
+            hadTime: true, horizons: { plan_30y: 'past_future', plan_life: 'past_future' }, pastWhen: '', pastHow: '', feedback: {},
             sessionId: null, reqs: [] };
 
   function horizonOf(id){ return (id === 'plan_30y' || id === 'plan_life') ? (S.horizons[id] || 'past_future') : 'past_future'; }
@@ -653,7 +655,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
         }
         S.data = res.j; S.ageBand = res.j.age_band || null; S.round = 'near'; S.pickedId = null; S.alt = false;
         S.askUsed = false; S.askQ = null; S.askAnswer = null;
-        S.planCache = {}; S.planPending = {}; S.interestBusy = {}; S.interested = {}; S.paidFeedback = {};
+        S.planCache = {}; S.planPending = {}; S.interestBusy = {}; S.interested = {}; S.feedback = {};
         S.detail = null; S.detailKey = null;
         S.pastEvents = []; S.decisionInputs = { a: '', b: '', win: '', miss: '' };
         S.horizons = { plan_30y: 'past_future', plan_life: 'past_future' }; S.pastWhen = ''; S.pastHow = '';
@@ -758,7 +760,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 
   function chooseCard(id){
     S.pickedId = id; S.alt = false;
-    S.planCache = {}; S.planPending = {}; S.paidFeedback = {};
+    S.planCache = {}; S.planPending = {}; S.feedback = {};
     clearTouch('season');
     renderSeason();
     show('s3');
@@ -780,7 +782,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     else if (act === 'bad'){ press('season', 'bad'); setNote('season', s.easy, 'easy'); }
     else {
       S.alt = !S.alt;
-      S.planCache = {}; S.planPending = {}; S.paidFeedback = {};
+      S.planCache = {}; S.planPending = {}; S.feedback = {};
       renderSeason();
       press('season', S.alt ? 'mid' : null);
       setNote('season', S.alt ? '다른 쪽 이야기로 바꿨어요. 한 번 더 누르면 원래 쪽으로 돌아가요.' : '원래 고른 쪽 이야기예요.', 'info');
@@ -798,7 +800,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   }
   function enterAsk(notice){
     $('noSeason').hidden = !notice;
-    setErr('errAsk', ''); setErr('errAsk2', '');
+    setErr('errAsk', '');
     /* 이미 받은 AI 답변은 다른 화면에 갔다 와도 그대로 다시 보여 준다 */
     if (S.askUsed && S.askAnswer) {
       $('askForm').hidden = true;
@@ -840,9 +842,16 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   $('toFinish').addEventListener('click', openFinish);
   $('toFinishFromAsk').addEventListener('click', openFinish);
 
+  /* v1.3.2 — 질문 답을 받지 못했을 때의 안내 문구. 적는 칸 바로 아래(#errAsk)에 띄운다. */
+  function askFailText(status, j){
+    if (status === 429) return '질문이 잠깐 몰렸어요. 잠시 뒤 다시 눌러 주세요.';
+    var m = (j && j.message) ? String(j.message).replace(/\s+/g, ' ').trim() : '';
+    if (!m || m.indexOf('잠시 뒤') === 0) return '잠시 뒤 다시 눌러 주세요.';
+    return m;
+  }
   function askSend(forced){
     if (S.askUsed || S.busy) return;
-    setErr('errAsk', ''); setErr('errAsk2', '');
+    setErr('errAsk', '');
     var q = (forced !== undefined ? forced : $('askText').value) || '';
     q = q.replace(/\s+/g, ' ').trim();
     if (q.length < 2) { setErr('errAsk', '궁금한 것을 한 줄로 적어 주세요.'); return; }
@@ -859,7 +868,6 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     $('askQ').textContent = q;
     $('askA').hidden = true;
     $('askDone').hidden = true;
-    $('errAsk2').hidden = true;
     $('askTyping').hidden = false;
     $('askSend').disabled = true; $('askSend').textContent = '답을 쓰고 있어요…';
     $('askText').disabled = true;
@@ -881,9 +889,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
           $('askSend').disabled = true; $('askSend').textContent = '답변 받음';
           sendEvent('ask_sent', res.j.fallback ? 'fallback' : 'ok', ctx.name);
         } else {
-          var msg = (res.j && res.j.message) || '잠시 뒤 다시 눌러 주세요.';
-          $('errAsk2').textContent = msg;
-          $('errAsk2').hidden = false;
+          $('errAsk').textContent = askFailText(res.status, res.j);
+          $('errAsk').hidden = false;
           $('askForm').hidden = false;
           $('skipAsk').hidden = false;
           $('askSend').disabled = false; $('askSend').textContent = '물어보기';
@@ -895,8 +902,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
         untrackReq(req);
         if (!liveReq(req)) return;
         $('askTyping').hidden = true;
-        $('errAsk2').textContent = '잠시 뒤 다시 눌러 주세요.';
-        $('errAsk2').hidden = false;
+        $('errAsk').textContent = '잠시 뒤 다시 눌러 주세요.';
+        $('errAsk').hidden = false;
         $('askForm').hidden = false;
         $('skipAsk').hidden = false;
         $('askSend').disabled = false; $('askSend').textContent = '물어보기';
@@ -1077,6 +1084,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     body.appendChild(detailSec('일과 돈', [fs.money_work]));
     body.appendChild(detailSec('사람·관계', [fs.relationship]));
     body.appendChild(detailSec('2027년 흐름', [fs.year_2027]));
+    body.appendChild(feedbackBlock({ key: 'free', planId: null, satEvent: 'free_feedback', reviewEvent: 'free_review', title: '이 무료 풀이, 어떠셨나요?' }));
     detailFooter({ paid: false, note: fs.note || '' });
     sendEvent('free_saju_open', 'open', flowContext().name || null);
     show('detailView');
@@ -1252,65 +1260,101 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     show('detailView');
   }
 
-  /* v1.3.1 — 유료 보고서 하단 4택 만족도 반응 + 한 줄 후기(선택, 최대 80자) */
-  function feedbackBlock(id, plan, key){
+  /* v1.3.2 — 만족도 4택은 누르는 순간 바로 전송하고, 한 줄 후기(선택, 최대 80자)는 따로 보낸다.
+     유료 보고서(paid_feedback·paid_review·plan)와 무료 풀이(free_feedback·free_review)를 event 이름으로 구분한다. */
+  function feedbackBlock(cfg){
+    var key = cfg.key;
+    var planId = cfg.planId || null;
     var box = document.createElement('div'); box.className = 'fb-wrap'; box.id = 'fbWrap';
     var kick = document.createElement('p'); kick.className = 'fb-kicker'; kick.textContent = '무료 체험 중이에요 — 딱 3초만 눌러 주세요';
-    var title = document.createElement('p'); title.className = 'fb-title'; title.textContent = '이 보고서, 어떠셨나요?';
+    var title = document.createElement('p'); title.className = 'fb-title'; title.textContent = cfg.title || '이 보고서, 어떠셨나요?';
     box.appendChild(kick); box.appendChild(title);
-    var opts = [['love', '😍 정말 내 이야기 같아요'], ['help', '😊 고민에 도움이 됐어요'], ['plain', '😐 평범한 이야기였어요'], ['off', '😕 제 이야기와 달라요']];
+    var choices = [['love', '😍 정말 내 이야기 같아요'], ['help', '😊 고민에 도움이 됐어요'], ['plain', '😐 평범한 이야기였어요'], ['off', '😕 제 이야기와 달라요']];
     var grid = document.createElement('div'); grid.className = 'fb-grid';
     var done = document.createElement('p'); done.className = 'fb-done'; done.id = 'fbDone'; done.setAttribute('role', 'status'); done.hidden = true;
     box.appendChild(grid); box.appendChild(done);
-    if (S.paidFeedback[key]) {
-      done.textContent = S.paidFeedback[key].msg;
-      done.hidden = false;
-      return box;
-    }
-    var panel = document.createElement('div'); panel.className = 'fb-review'; panel.hidden = true;
+
+    var panel = document.createElement('div'); panel.className = 'fb-review'; panel.id = 'fbReviewPanel'; panel.hidden = true;
     var ta = document.createElement('textarea'); ta.id = 'fbReview'; ta.maxLength = 80; ta.rows = 2;
     ta.placeholder = '좋았던 점이나 아쉬웠던 점 한 줄 (선택)';
     ta.setAttribute('aria-label', '한 줄 후기 (선택, 80자까지)');
     var pv = document.createElement('p'); pv.className = 'fb-privacy'; pv.textContent = '이름·연락처·생일은 적지 마세요. 후기 내용은 저장하거나 기록하지 않아요.';
+    var revMsg = document.createElement('p'); revMsg.className = 'err'; revMsg.id = 'fbRevMsg'; revMsg.setAttribute('role', 'alert'); revMsg.hidden = true;
     var send = document.createElement('button'); send.type = 'button'; send.className = 'btn fb-send'; send.id = 'fbSend'; send.textContent = '후기 보내기';
-    panel.appendChild(ta); panel.appendChild(pv); panel.appendChild(send);
+    panel.appendChild(ta); panel.appendChild(pv); panel.appendChild(revMsg); panel.appendChild(send);
     box.appendChild(panel);
-    var chosen = '';
+
+    var busy = false;
+    var pending = '';
     var btns = [];
-    function submit(code, review){
-      btns.forEach(function(b){ b.disabled = true; });
-      send.disabled = true;
+    function st(){ return S.feedback[key] || null; }
+    function setDone(text){ done.textContent = text || ''; done.hidden = !text; }
+    function setRevMsg(text){ revMsg.textContent = text || ''; revMsg.hidden = !text; }
+    function paint(){
+      var cur = st();
+      var picked = (cur && cur.code) ? cur.code : pending;
+      btns.forEach(function(x){
+        x.setAttribute('aria-pressed', String(x.getAttribute('data-fb') === picked));
+        x.disabled = busy || !!(cur && cur.sat);
+      });
+      send.disabled = busy || !!(cur && cur.review);
+    }
+
+    /* 만족도 버튼: 누르는 순간 /api/v3/event 로 바로 전송. 성공하면 버튼을 잠그고 확인 문구를 띄운다. */
+    function sendSatisfaction(code){
+      if (busy) return;
+      var cur = st();
+      if (cur && cur.sat) return;
+      busy = true; pending = code;
+      setDone(''); setRevMsg('');
+      paint();
       var fc = flowContext();
-      postEvent('paid_feedback', code, fc.name || null, id, review || '').then(function(ok){
-        if (!ok) {
-          btns.forEach(function(b){ b.disabled = false; });
-          send.disabled = false;
-          done.textContent = '잠시 뒤 다시 눌러 주세요.';
-          done.hidden = false;
-          return;
-        }
-        var msg = review ? '소중한 후기 고마워요!' : '남겨 주셔서 고마워요';
-        S.paidFeedback[key] = { code: code, msg: msg };
-        panel.hidden = true;
-        done.textContent = msg;
-        done.hidden = false;
+      postEvent(cfg.satEvent, code, fc.name || null, planId).then(function(ok){
+        busy = false; pending = '';
+        if (!ok) { paint(); setDone('잠시 뒤 다시 눌러 주세요.'); return; }
+        var next = st() || { code: code, sat: false, review: false };
+        next.code = code; next.sat = true;
+        S.feedback[key] = next;
+        panel.hidden = false;
+        setDone('반응이 바로 기록됐어요!');
+        paint();
       });
     }
-    opts.forEach(function(o){
+
+    /* 한 줄 후기: 만족도를 이미 보낸 뒤에도 후기만 따로 보낸다(만족도는 다시 세지 않는다). */
+    function sendReview(){
+      if (busy) return;
+      var cur = st();
+      if (!cur || cur.review) return;
+      var text = (ta.value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!text) { setRevMsg('한 줄 후기를 적어 주시면 보내 드려요.'); try { ta.focus(); } catch (e) { /* ignore */ } return; }
+      busy = true; setRevMsg(''); setDone('');
+      paint();
+      var fc = flowContext();
+      postEvent(cfg.reviewEvent, '', fc.name || null, planId, text).then(function(ok){
+        busy = false;
+        if (!ok) { paint(); setRevMsg('잠시 뒤 다시 눌러 주세요.'); return; }
+        cur.review = true;
+        panel.hidden = true;
+        setDone('소중한 후기 고마워요!');
+        paint();
+      });
+    }
+
+    choices.forEach(function(o){
       var b = document.createElement('button'); b.type = 'button'; b.className = 'fb-btn';
       b.setAttribute('data-fb', o[0]); b.setAttribute('aria-pressed', 'false'); b.textContent = o[1];
-      b.addEventListener('click', function(){
-        chosen = o[0];
-        btns.forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
-        panel.hidden = false;
-        try { ta.focus(); } catch (e) { /* ignore */ }
-      });
+      b.addEventListener('click', function(){ sendSatisfaction(o[0]); });
       btns.push(b); grid.appendChild(b);
     });
-    send.addEventListener('click', function(){
-      if (!chosen) return;
-      submit(chosen, (ta.value || '').replace(/\s+/g, ' ').trim().slice(0, 80));
-    });
+    send.addEventListener('click', sendReview);
+
+    var saved = st();
+    if (saved && saved.sat) {
+      panel.hidden = !!(saved.review);
+      setDone(saved.review ? '소중한 후기 고마워요!' : '반응이 바로 기록됐어요!');
+    }
+    paint();
     return box;
   }
 
@@ -1327,7 +1371,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       var lines = String(secs[i].body || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
       body.appendChild(detailSec(secs[i].title, lines));
     }
-    if (S.detailKey) body.appendChild(feedbackBlock(id, plan, S.detailKey));
+    if (S.detailKey) body.appendChild(feedbackBlock({ key: S.detailKey, planId: id, satEvent: 'paid_feedback', reviewEvent: 'paid_review', title: '이 보고서, 어떠셨나요?' }));
     detailFooter({ paid: true, note: '지금은 결제가 없어요. 이 사주와 고민에 맞춰 AI가 실시간으로 새로 쓴 풀이예요.', print: true, promise: true,
                    repick: id === 'plan_30y' ? '30y' : (id === 'plan_decision' ? 'decision' : (id === 'plan_life' ? 'life' : '')) });
     sendEvent('paid_preview_open', id, flowContext().name || null);
@@ -1724,7 +1768,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     S.data = null; S.ageBand = null; S.topic = null; S.round = 'near'; S.pickedId = null; S.alt = false;
     S.askUsed = false; S.askQ = null; S.askAnswer = null; S.busy = false;
     S.curPlan = null; S.plansFor = null; S.interested = {}; S.interestBusy = {}; S.detail = null; S.detailKey = null;
-    S.customText = null; S.planCache = {}; S.planPending = {}; S.paidFeedback = {};
+    S.customText = null; S.planCache = {}; S.planPending = {}; S.feedback = {};
     S.pastEvents = []; S.decisionInputs = { a: '', b: '', win: '', miss: '' };
     S.horizons = { plan_30y: 'past_future', plan_life: 'past_future' }; S.pastWhen = ''; S.pastHow = ''; S.hadTime = true;
     $('likeBtn').disabled = false; $('likeBtn').textContent = '관심 있어요'; $('likedMsg').hidden = true;
