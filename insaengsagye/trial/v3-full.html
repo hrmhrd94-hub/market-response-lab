@@ -758,9 +758,15 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   }
   function activeSeason(){ return S.alt ? otherSeason() : seasonById(S.pickedId); }
 
+  /* v1.3.3 — 계절 카드를 다시 고르거나 다른 쪽 이야기로 바꿔도 이미 보낸 무료 풀이 만족도(키 'free')는 그대로 둔다.
+     유료 보고서 만족도 키만 비운다(계절·흐름이 바뀌면 유료 캐시 키도 새로 바뀐다). 처음부터 다시 하기·새 생일 입력은 S.feedback 전체를 비운다. */
+  function clearPaidFeedback(){
+    Object.keys(S.feedback).forEach(function(k){ if (k !== 'free') delete S.feedback[k]; });
+  }
+
   function chooseCard(id){
     S.pickedId = id; S.alt = false;
-    S.planCache = {}; S.planPending = {}; S.feedback = {};
+    S.planCache = {}; S.planPending = {}; clearPaidFeedback();
     clearTouch('season');
     renderSeason();
     show('s3');
@@ -782,7 +788,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     else if (act === 'bad'){ press('season', 'bad'); setNote('season', s.easy, 'easy'); }
     else {
       S.alt = !S.alt;
-      S.planCache = {}; S.planPending = {}; S.feedback = {};
+      S.planCache = {}; S.planPending = {}; clearPaidFeedback();
       renderSeason();
       press('season', S.alt ? 'mid' : null);
       setNote('season', S.alt ? '다른 쪽 이야기로 바꿨어요. 한 번 더 누르면 원래 쪽으로 돌아가요.' : '원래 고른 쪽 이야기예요.', 'info');
