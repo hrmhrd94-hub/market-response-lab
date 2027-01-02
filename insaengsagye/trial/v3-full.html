@@ -252,6 +252,13 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   .yg-note,.p30-cell{background:#fff}
   @page{margin:14mm 12mm}
 }
+/* 첫 화면: 시작 단추가 바로 보이게 */
+.more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"+";margin-left:auto;font-size:1.3em;line-height:1}
+.more[open]>summary::after{content:"−"}
+#s0 h1{margin-bottom:4px}#s0 .lead{margin-bottom:12px}
+details.card.more{padding-top:4px;padding-bottom:4px}details.card.more[open]{padding-bottom:16px}
 </style>
 </head>
 <body>
@@ -291,11 +298,11 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
         <button type="button" class="segbtn" data-gender="F" aria-pressed="false">여성</button>
       </div>
 
-      <label class="lbl" for="btime">태어난 시간 <span class="opt">몰라도 돼요</span></label>
-      <input id="btime" type="time" aria-label="태어난 시간 (비워 두면 몰라도 돼요)">
+      <details class="more"><summary>태어난 시간도 넣기 <span class="opt">몰라도 돼요</span></summary>
+      <input id="btime" type="time" aria-label="태어난 시간 (비워 두면 몰라도 돼요)"></details>
     </div>
 
-    <div class="card">
+    <details class="card more" id="worryBox"><summary>요즘 고민도 적기 <span class="opt">안 적어도 돼요</span></summary>
       <span class="lbl" id="tLbl">요즘 궁금한 것 <span class="opt">안 골라도 돼요</span></span>
       <div class="chips" role="group" aria-labelledby="tLbl" style="margin-bottom:2px">
         <button type="button" class="chip" data-topic="work" aria-pressed="false">일·이직</button>
@@ -312,12 +319,11 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       <label class="lbl" for="bworry" style="margin-top:12px">고민 한 줄 직접 적기 <span class="opt">선택 · 안 적어도 돼요</span></label>
       <input id="bworry" type="text" maxlength="120" autocomplete="off" placeholder="예: 회사를 옮길지 고민이에요 (120자까지)" aria-label="고민 한 줄 직접 적기(선택, 120자까지)">
       <p class="hint">이름·전화번호는 적지 말아 주세요.</p>
-      <p class="xs" style="margin:8px 0 0">고르지 않고 그냥 눌러도 돼요.</p>
-    </div>
+    </details>
 
-    <p class="agree">글은 AI가 써요. 생일과 태어난 시간은 저장하지 않고, AI는 질문과 유료 상담 생성 시에만 비식별 요약으로 호출해요. 나이대·고른 계절·선택 정보만 익명으로 집계해요. 아래 버튼을 누르시면 여기에 동의하시는 거예요. <a href="../privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
     <p class="err" id="err0" role="alert" hidden></p>
     <button type="button" class="btn" id="goFirst">내 사주 쉽게 보기</button>
+    <p class="agree">생일은 저장하지 않아요. 나이대·고른 계절·선택한 것만 이름 없이 세어요. AI에는 생일 없이 적어 주신 글과 쉬운 요약만 보내요. 위 단추를 누르시면 동의하시는 거예요. <a href="../privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
     <p class="xs center" style="margin-top:12px">회원가입 없음 · 이름과 전화번호는 묻지 않아요</p>
   </section>
 
@@ -482,12 +488,13 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   /* 공개 화면: 입력값을 비공개 Worker로 보내고, 돌려받은 글을 보여 주기만 한다.
      생일·태어난 시간·결과를 브라우저에 저장하지 않는다(메모리에만 잠시 둠). 계산 로직 없음. */
   var API_BASE = 'https://insaeng-v3-lite.hrmhrd94.workers.dev';
-  /* v1.3.4 — 유입 경로: 주소의 ?src= (또는 utm_source)를 영문·숫자·_·- 최대 24자로 정제해 이 조회 동안만 들고 있는다. 없으면 "direct". */
+  /* v1.3.5 — 유입 경로: 주소의 ?src= (또는 utm_source)가 정해 둔 이름일 때만 그대로 쓰고, 나머지는 "direct"로 바꾼다. */
+  var SRC_ALLOW = ['threads', 'ad1', 'ad2', 'direct', 'test', 'dc', 'testit', 'hongbo', 'gogyeon', 'dreamboat', 'moabin', 'oriber'];
   var SRC = (function(){
     try {
       var q = new URLSearchParams(location.search);
       var raw = (q.get('src') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
-      return raw || 'direct';
+      return SRC_ALLOW.indexOf(raw) !== -1 ? raw : 'direct';
     } catch (e) { return 'direct'; }
   })();
 
@@ -578,7 +585,6 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       var body = { event: event };
       if (S.src) body.src = S.src;
       if (S.ageBand) body.age_band = S.ageBand;
-      if (S.topic) body.topic = S.topic;
       if (value) body.value = String(value).slice(0, 40);
       if (seasonName) body.season_name = seasonName;
       if (plan) body.plan = plan;
@@ -649,6 +655,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     newSessionId();
     var sid = S.sessionId;
     payload.session_id = sid;
+    postEvent('start');
     S.busy = true;
     var btn = $('goFirst'); btn.disabled = true; btn.textContent = '쉬운 말로 풀고 있어요…';
     var req = trackReq('first');
@@ -946,6 +953,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     btn.disabled = true;
     btn.textContent = '보내는 중…';
     note.hidden = true;
+    postEvent('price_click', planId, flowContext().name || null);
     postEvent('interest', planId, flowContext().name || null).then(function(ok){
       S.interestBusy[planId] = false;
       if (ok) {
@@ -1003,6 +1011,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     }
     show('s5');
     sendEvent('finish_view', key);
+    sendEvent('price_view', S.curPlan, flowContext().name || null);
   }
   $('likeBtn').addEventListener('click', function(){
     markInterest(this, $('likedMsg'), S.curPlan);
@@ -1390,6 +1399,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     detailFooter({ paid: true, note: '지금은 결제가 없어요. 이 사주와 고민에 맞춰 AI가 실시간으로 새로 쓴 풀이예요.', print: true, promise: true,
                    repick: id === 'plan_30y' ? '30y' : (id === 'plan_decision' ? 'decision' : (id === 'plan_life' ? 'life' : '')) });
     sendEvent('paid_preview_open', id, flowContext().name || null);
+    sendEvent('price_view', id, flowContext().name || null);
     show('detailView');
   }
 
@@ -1729,6 +1739,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     if (!S.data) return;
     if (id === 'free') { S.detail = 'free'; S.detailKey = null; showFreeDetail(); return; }
     if (!PLANS[id] || !S.data.plan_ctx) return;
+    sendEvent('price_click', id, flowContext().name || null);
     S.detail = id;
     var key = planCacheKey(id);
     S.detailKey = key;
@@ -1751,6 +1762,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     S.interestBusy[pid] = true;
     $('detailLike').disabled = true; $('detailLike').textContent = '보내는 중…';
     $('detailLiked').hidden = true;
+    postEvent('price_click', pid, flowContext().name || null);
     postEvent('interest', pid, flowContext().name || null).then(function(ok){
       S.interestBusy[pid] = false;
       if (S.detail !== pid) { if (ok) S.interested[pid] = true; return; }
@@ -1808,8 +1820,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   });
 
   newSessionId();
-  /* v1.3.4 — 페이지를 연 순간 1회 기록(생일 입력 전에 나가는 방문자도 센다) */
-  postEvent('v3_open');
+  /* v1.3.5 — 페이지를 연 순간 1회 기록(생일 입력 전에 나가는 방문자도 센다) */
+  postEvent('visit');
   show('s0');
 })();
 </script>
