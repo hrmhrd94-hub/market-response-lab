@@ -482,6 +482,14 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   /* 공개 화면: 입력값을 비공개 Worker로 보내고, 돌려받은 글을 보여 주기만 한다.
      생일·태어난 시간·결과를 브라우저에 저장하지 않는다(메모리에만 잠시 둠). 계산 로직 없음. */
   var API_BASE = 'https://insaeng-v3-lite.hrmhrd94.workers.dev';
+  /* v1.3.4 — 유입 경로: 주소의 ?src= (또는 utm_source)를 영문·숫자·_·- 최대 24자로 정제해 이 조회 동안만 들고 있는다. 없으면 "direct". */
+  var SRC = (function(){
+    try {
+      var q = new URLSearchParams(location.search);
+      var raw = (q.get('src') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+      return raw || 'direct';
+    } catch (e) { return 'direct'; }
+  })();
 
   var TOPIC_SUGGEST = {
     work: ['지금 직장을 옮겨도 될까요?', '올해는 무엇에 집중하면 좋을까요?'],
@@ -516,7 +524,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
             customText: null, planCache: {}, planPending: {},
             pastEvents: [], decisionInputs: { a: '', b: '', win: '', miss: '' },
             hadTime: true, horizons: { plan_30y: 'past_future', plan_life: 'past_future' }, pastWhen: '', pastHow: '', feedback: {},
-            sessionId: null, reqs: [] };
+            sessionId: null, src: SRC, reqs: [] };
 
   function horizonOf(id){ return (id === 'plan_30y' || id === 'plan_life') ? (S.horizons[id] || 'past_future') : 'past_future'; }
 
@@ -568,6 +576,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   function postEvent(event, value, seasonName, plan, review){
     try {
       var body = { event: event };
+      if (S.src) body.src = S.src;
       if (S.ageBand) body.age_band = S.ageBand;
       if (S.topic) body.topic = S.topic;
       if (value) body.value = String(value).slice(0, 40);
@@ -1799,6 +1808,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   });
 
   newSessionId();
+  /* v1.3.4 — 페이지를 연 순간 1회 기록(생일 입력 전에 나가는 방문자도 센다) */
+  postEvent('v3_open');
   show('s0');
 })();
 </script>
