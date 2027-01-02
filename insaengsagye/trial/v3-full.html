@@ -484,7 +484,37 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   var S = { data: null, ageBand: null, topic: null, round: 'near', pickedId: null, alt: false, askUsed: false, askQ: null, askAnswer: null, busy: false,
             curPlan: null, plansFor: null, interested: {}, interestBusy: {}, detail: null, detailKey: null,
             customText: null, planCache: {}, planPending: {},
-            pastEvents: [], decisionInputs: { a: '', b: '', win: '', miss: '' } };
+            pastEvents: [], decisionInputs: { a: '', b: '', win: '', miss: '' },
+            sessionId: null, reqs: [] };
+
+  /* v1.3.0 — 조회 세션 식별자와 요청 취소. 새 조회·초기화마다 sessionId를 새로 만들고,
+     이전 세션의 늦은 응답은 화면·캐시에 절대 반영하지 않는다. */
+  function newSessionId(){
+    S.sessionId = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    return S.sessionId;
+  }
+  function trackReq(kind){
+    var controller = new AbortController();
+    var req = { controller: controller, kind: kind, sid: S.sessionId, pendingKey: null };
+    S.reqs.push(req);
+    return req;
+  }
+  function untrackReq(req){
+    var i = S.reqs.indexOf(req);
+    if (i !== -1) S.reqs.splice(i, 1);
+  }
+  function cancelReqs(){
+    var list = S.reqs.slice();
+    S.reqs = [];
+    list.forEach(function(r){
+      if (r.pendingKey && S.planPending[r.pendingKey]) delete S.planPending[r.pendingKey];
+      try { r.controller.abort(); } catch (e) { /* 이미 끝난 요청 */ }
+    });
+    S.busy = false;
+  }
+  function liveReq(req){
+    return !!req && req.sid === S.sessionId && !req.controller.signal.aborted;
+  }
 
   var $ = function(id){ return document.getElementById(id); };
   var all = function(q){ return Array.prototype.slice.call(document.querySelectorAll(q)); };
@@ -509,11 +539,13 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       if (S.topic) body.topic = S.topic;
       if (value) body.value = String(value).slice(0, 40);
       if (seasonName) body.season_name = seasonName;
+      if (S.sessionId) body.session_id = S.sessionId;
+      var sid = S.sessionId;
       return fetch(API_BASE + '/api/v3/event', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body), keepalive: true
       }).then(function(r){
-        return r.json().catch(function(){ return null; }).then(function(j){ return !!(r.ok && j && j.ok); });
+        return r.json().catch(function(){ return null; }).then(function(j){ return !!(r.ok && j && j.ok) && sid === S.sessionId; });
       }).catch(function(){ return false; });
     } catch (e) { return Promise.resolve(false); /* 집계 실패는 화면에 영향 없음 */ }
   }
@@ -568,12 +600,19 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     var payload = { cal: cal, date: date, gender: gender, time: time, topic: S.topic || null, custom_text: S.customText };
     if (cal === 'lunar') payload.leap = !!$('leap').checked;
 
+    cancelReqs();
+    newSessionId();
+    var sid = S.sessionId;
+    payload.session_id = sid;
     S.busy = true;
     var btn = $('goFirst'); btn.disabled = true; btn.textContent = '쉬운 말로 풀고 있어요…';
+    var req = trackReq('first');
     fetch(API_BASE + '/api/v3/first', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: req.controller.signal
     }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
       .then(function(res){
+        untrackReq(req);
+        if (!liveReq(req)) return;
         if (!res.j || !res.j.ok) {
           setErr('err0', (res.j && res.j.message) || '잠시 뒤 다시 눌러 주세요.');
           return;
@@ -588,8 +627,16 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
         show('s1');
         sendEvent('first_view');
       })
-      .catch(function(){ setErr('err0', '잠시 뒤 다시 눌러 주세요.'); })
-      .then(function(){ S.busy = false; btn.disabled = false; btn.textContent = '내 사주 쉽게 보기'; });
+      .catch(function(){
+        untrackReq(req);
+        if (!liveReq(req)) return;
+        setErr('err0', '잠시 뒤 다시 눌러 주세요.');
+      })
+      .then(function(){
+        untrackReq(req);
+        if (sid !== S.sessionId) return;
+        S.busy = false; btn.disabled = false; btn.textContent = '내 사주 쉽게 보기';
+      });
   }
   $('goFirst').addEventListener('click', function(e){ e.preventDefault(); goFirst(); });
 
@@ -628,11 +675,13 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     S.round = rnd;
     var box = $('nowOpts'); box.textContent = '';
     var list = (rnd === 'far' ? S.data.cards_round2 : S.data.cards) || S.data.cards;
+    /* 2차 카드(cards_round2)는 past 가 두 칸 앞 절기(-2, 약 5년 전)라 라벨을 4~5년 전으로 구분한다 */
+    var pastLabel = rnd === 'far' ? '4~5년 전' : '2~3년 전';
     list.forEach(function(c){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pick story'; b.setAttribute('data-card', c.id);
       [
-        ['2~3년 전', c.past],
+        [pastLabel, c.past],
         ['요즘', c.now]
       ].forEach(function(row){
         var cr = document.createElement('span'); cr.className = 'crow';
@@ -751,7 +800,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     });
   }
   $('toAsk').addEventListener('click', function(){ enterAsk(false); });
-  $('back4').addEventListener('click', function(){ if (S.pickedId) show('s3'); else show('s1'); });
+  $('back4').addEventListener('click', function(){ cancelReqs(); if (S.pickedId) show('s3'); else show('s1'); });
   $('skipAsk').addEventListener('click', function(){ openFinish(); });
   $('toFinish').addEventListener('click', openFinish);
   $('toFinishFromAsk').addEventListener('click', openFinish);
@@ -766,8 +815,9 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 
     S.busy = true;
     var ctx = seasonContext();
+    var sid = S.sessionId;
     var sent = { question: q, trait_easy: S.data.trait.symbol_easy + '. ' + S.data.trait.easy,
-                 season_name: ctx.name, season_text: ctx.text, topic: S.topic || null };
+                 season_name: ctx.name, season_text: ctx.text, topic: S.topic || null, session_id: sid };
     $('askForm').hidden = true;
     $('skipAsk').hidden = true;
     $('askThread').hidden = false;
@@ -779,10 +829,13 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     $('askSend').disabled = true; $('askSend').textContent = '답을 쓰고 있어요…';
     $('askText').disabled = true;
 
+    var req = trackReq('ask');
     fetch(API_BASE + '/api/v3/ask', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sent)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sent), signal: req.controller.signal
     }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
       .then(function(res){
+        untrackReq(req);
+        if (!liveReq(req)) return;
         $('askTyping').hidden = true;
         if (res.j && res.j.ok && res.j.answer) {
           S.askQ = q; S.askAnswer = res.j.answer; S.askUsed = true;
@@ -804,6 +857,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
         }
       })
       .catch(function(){
+        untrackReq(req);
+        if (!liveReq(req)) return;
         $('askTyping').hidden = true;
         $('errAsk2').textContent = '잠시 뒤 다시 눌러 주세요.';
         $('errAsk2').hidden = false;
@@ -813,7 +868,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
         $('askText').disabled = false;
         $('askThread').hidden = true;
       })
-      .then(function(){ S.busy = false; });
+      .then(function(){ untrackReq(req); if (sid === S.sessionId) S.busy = false; });
   }
   $('askSend').addEventListener('click', function(){ askSend(undefined); });
   $('askText').addEventListener('input', function(){
@@ -987,7 +1042,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     var box = document.createElement('div'); box.className = 'ai-loading'; box.id = 'aiLoading';
     var spin = document.createElement('div'); spin.className = 'spin'; spin.setAttribute('aria-hidden', 'true');
     var msg = document.createElement('p');
-    msg.textContent = '내 사주와 고민에 맞춰 깊이 쓰고 있어요... (' + (id === 'plan_decision' ? '30~60초쯤 걸려요' : '10~30초쯤 걸려요') + ')';
+    var waitByPlan = { plan_10y: '약 15~30초', plan_30y: '약 25~45초', plan_life: '약 25~45초', plan_decision: '약 40~65초' };
+    msg.textContent = '내 사주와 고민에 맞춰 깊이 쓰고 있어요... (' + (waitByPlan[id] || '약 20~40초') + ' 걸려요)';
     box.appendChild(spin); box.appendChild(msg);
     body.appendChild(box);
     detailFooter({ paid: true, hideAsk: true, hideLike: true, note: '' });
@@ -1227,11 +1283,12 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   function fetchPaidPlan(id, key){
     if (S.planCache[key] || S.planPending[key]) return;
     S.planPending[key] = true;
+    var sid = S.sessionId;
     var fc = flowContext();
     var payload = {
       plan_id: id, plan_ctx: S.data.plan_ctx, selected_flow: fc.flow,
       season_name: fc.name, season_meaning: fc.meaning,
-      topic: S.topic || null, custom_text: S.customText || null
+      topic: S.topic || null, custom_text: S.customText || null, session_id: sid
     };
     if (id === 'plan_30y') payload.past_events = S.pastEvents.slice();
     if (id === 'plan_decision') {
@@ -1241,11 +1298,15 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       payload.past_miss = S.decisionInputs.miss || null;
     }
     sendEvent('plan_request', id, fc.name || null);
+    var req = trackReq('plan');
+    req.pendingKey = key;
     fetch(API_BASE + '/api/v3/plan', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: req.controller.signal
     }).then(function(r){ return r.json().catch(function(){ return {}; }); })
       .then(function(j){
-        delete S.planPending[key];
+        untrackReq(req);
+        if (sid === S.sessionId) delete S.planPending[key];
+        if (!liveReq(req)) return;
         if (j && j.ok && j.sections && j.sections.length) {
           S.planCache[key] = j;
           if (S.detail === id && S.detailKey === key) showPaidDetail(id, j);
@@ -1254,7 +1315,9 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
         }
       })
       .catch(function(){
-        delete S.planPending[key];
+        untrackReq(req);
+        if (sid === S.sessionId) delete S.planPending[key];
+        if (!liveReq(req)) return;
         if (S.detail === id && S.detailKey === key) showPaidError(id, '잠시 뒤 다시 눌러 주세요.', key);
       });
   }
@@ -1275,8 +1338,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 
   $('openFree').addEventListener('click', function(){ openDetail('free'); });
   $('openRec').addEventListener('click', function(){ if (S.curPlan) openDetail(S.curPlan); });
-  $('backDetail').addEventListener('click', function(){ show('s5'); });
-  $('detailBack').addEventListener('click', function(){ show('s5'); });
+  $('backDetail').addEventListener('click', function(){ cancelReqs(); show('s5'); });
+  $('detailBack').addEventListener('click', function(){ cancelReqs(); show('s5'); });
   $('detailAsk').addEventListener('click', function(){ enterAsk(false); });
   $('detailLike').addEventListener('click', function(){
     if (!S.detail || S.detail === 'free' || S.interested[S.detail] || S.interestBusy[S.detail]) return;
@@ -1304,12 +1367,14 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     else if (S.detail === 'plan_decision') showPrepDecision();
   });
   $('back5').addEventListener('click', function(){ enterAsk(false); });
-  $('back1').addEventListener('click', function(){ show('s0'); });
+  $('back1').addEventListener('click', function(){ cancelReqs(); show('s0'); });
   $('back2').addEventListener('click', function(){ show('s1'); });
   $('back3').addEventListener('click', function(){ enterPick(); });
   $('skipSeason').addEventListener('click', function(){ S.pickedId = null; S.alt = false; sendEvent('season_skip', 'from_trait'); enterAsk(true); });
 
   $('restart').addEventListener('click', function(){
+    cancelReqs();
+    newSessionId();
     S.data = null; S.ageBand = null; S.topic = null; S.round = 'near'; S.pickedId = null; S.alt = false;
     S.askUsed = false; S.askQ = null; S.askAnswer = null; S.busy = false;
     S.curPlan = null; S.plansFor = null; S.interested = {}; S.interestBusy = {}; S.detail = null; S.detailKey = null;
@@ -1336,6 +1401,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     });
   });
 
+  newSessionId();
   show('s0');
 })();
 </script>
