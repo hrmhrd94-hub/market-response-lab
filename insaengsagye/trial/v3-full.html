@@ -179,6 +179,49 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ai-loading .spin{animation:none}}
 .ai-loading p{font-size:16.5px;font-weight:700;color:#6A4A25;line-height:1.55;margin:0}
+
+/* v1.3.0 — 10년 한눈표 · 30년 요약 바 · 선택 입력 · 인쇄 */
+.yg-legend{display:flex;flex-wrap:wrap;gap:5px 9px;margin:0 0 9px}
+.yg-lg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#4F483E}
+.yg-lg i,.yg-cell .pl i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}
+.yg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 8px}
+.yg-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:7px 1px 5px;border:1px solid #E6DCCB;border-radius:11px;background:#FFFDF9;font:inherit;color:#1C1A17}
+.yg-cell .yr{font-size:13px;font-weight:700;line-height:1.15}
+.yg-cell .pl{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;line-height:1.2;white-space:nowrap}
+.yg-cell .pl i{width:7px;height:7px}
+.yg-cell[aria-pressed="true"]{border-color:#8A5A2B;background:#FFF4E2;box-shadow:0 0 0 1px #8A5A2B inset}
+.yg-cell .nowtag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#8A5A2B;color:#fff;font-size:9.5px;font-weight:700;border-radius:999px;padding:0 6px;line-height:1.55;white-space:nowrap}
+.yg-note{font-size:14.5px;line-height:1.55;color:#2E2A24;background:#FBF7F0;border:1px solid #E6DCCB;border-radius:11px;padding:9px 11px;margin:8px 0 0}
+.yg-note b{color:#8A5A2B}
+.c-explore{color:#2F7D6B}.c-grow{color:#B35D18}.c-harvest{color:#8A6508}.c-reset{color:#54607F}
+.p30-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.p30-cell{border:1px solid #E6DCCB;border-radius:12px;background:#FBF7F0;padding:9px 5px 8px;text-align:center}
+.p30-cell.now{border-color:#8A5A2B;background:#FFF4E2}
+.p30-lb{display:block;font-size:11.5px;font-weight:700;color:#8A5A2B;line-height:1.3}
+.p30-ph{display:block;font-size:13.5px;font-weight:700;color:#1C1A17;line-height:1.35;margin:5px 0 4px}
+.p30-rg{display:block;font-size:11.5px;color:#6A6152;font-weight:600}
+.prep-intro{font-size:15.5px;color:#3F3A33;margin:0 0 10px}
+.prep-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.prep-chips .chip[disabled]{opacity:.4}
+.prep-field{margin:12px 0 0}
+.prep-field label{display:block;font-weight:700;font-size:15px;margin:0 0 5px}
+.prep-field label .opt{margin-left:4px}
+.prep-privacy{font-size:13.5px;line-height:1.55;color:#6A4A25;background:#FFF4E2;border:1px solid #E8CFA6;border-radius:11px;padding:9px 11px;margin:12px 0 0}
+.prep-hint{font-size:13px;color:#6A6152;margin:0 0 4px}
+@media print{
+  body{background:#fff;padding:0;font-size:11.5pt}
+  .shell{max-width:none;border:0;border-radius:0;box-shadow:none;overflow:visible;min-height:0}
+  .top,.steps,.linkbtn.back,.nextbox,.ai-loading,.btn,.touch,.notice{display:none !important}
+  .wrap{padding:0}
+  .screen.on{animation:none}
+  .detail-head{margin:0 0 10px}
+  .detail-head .price{color:#000}
+  .dsec,.yg-wrap,.p30-wrap{animation:none;box-shadow:none;background:#fff;border-color:#bbb;break-inside:avoid;page-break-inside:avoid;margin:0 0 10px}
+  .dsec.lead{background:#fff}
+  .yg-cell[aria-pressed="true"]{background:#fff;box-shadow:none}
+  .yg-note,.p30-cell{background:#fff}
+  @page{margin:14mm 12mm}
+}
 </style>
 </head>
 <body>
@@ -393,6 +436,8 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       <button type="button" class="btn" id="detailLike" hidden>관심 있어요</button>
       <p class="liked" id="detailLiked" role="status" hidden>고맙습니다. 만들 때 참고할게요.</p>
       <button type="button" class="btn ghost" id="detailAsk" hidden>궁금한 거 1개 더 물어보기</button>
+      <button type="button" class="btn ghost" id="detailPrint" hidden>인쇄 · PDF로 저장</button>
+      <button type="button" class="btn ghost" id="detailRepick" hidden>경험 골라서 다시 보기</button>
       <button type="button" class="btn ghost" id="detailBack">← 5개 메뉴로 돌아가기</button>
       <p class="xs detail-note" id="detailNote" hidden></p>
     </div>
@@ -423,22 +468,23 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   var DEFAULT_SUGGEST = ['지금 가장 먼저 챙길 게 무엇일까요?', '올해는 어떤 마음으로 지내면 좋을까요?'];
   /* 출시 예정 구성 4가지 — 값은 plan_id, 문구·가격은 이 한 곳에서만 쓴다 */
   var PLANS = {
-    plan_10y: { name: '10년 나침반', price: '4,900원', desc: '다가올 10년 흐름과 전환 시점을 한눈에' },
-    plan_30y: { name: '30년 거울', price: '9,900원', desc: '지나온 굴곡과 앞으로의 30년 큰 그림' },
-    plan_life: { name: '평생 인생 지도', price: '19,900원', desc: '일·돈·관계·건강 평생 흐름 + 가족 비교' },
-    plan_decision: { name: '맞춤 결정 상담서', price: '29,900원', desc: '지금 고민 1개에 7장 맞춤 전략 + AI 질문' }
+    plan_10y: { name: '10년 나침반', price: '4,900원', desc: '10년 한눈표와 핵심 전환기, 지금 할 일' },
+    plan_30y: { name: '30년 거울', price: '9,900원', desc: '고르신 과거 경험에서 찾는 패턴과 앞으로 15년' },
+    plan_life: { name: '평생 인생 지도', price: '19,900원', desc: '일·돈·관계·건강·나이대 흐름을 담은 10장 인생 책' },
+    plan_decision: { name: '맞춤 결정 상담서', price: '29,900원', desc: '지금 고민 1개에 A·B·현 상태 비교까지 8장 전략' }
   };
   var PLAN_ORDER = ['plan_10y', 'plan_30y', 'plan_life', 'plan_decision'];
   var OFFER = {
     decision: { plan: 'plan_decision',
-      why: '고르신 고민에 맞춰, 지난 일 두 가지까지 읽고 지금 고민을 어떻게 하면 좋을지 함께 봐 드리는 글이에요.' },
+      why: '고르신 고민에 맞춰, A안·B안과 지난 결정까지 함께 놓고 보는 8장 상담서예요.' },
     compass: { plan: 'plan_10y',
       why: '가볍게 앞으로 10년 흐름부터 보고 싶은 분께 맞는 글이에요.' }
   };
 
   var S = { data: null, ageBand: null, topic: null, round: 'near', pickedId: null, alt: false, askUsed: false, askQ: null, askAnswer: null, busy: false,
             curPlan: null, plansFor: null, interested: {}, interestBusy: {}, detail: null, detailKey: null,
-            customText: null, planCache: {}, planPending: {} };
+            customText: null, planCache: {}, planPending: {},
+            pastEvents: [], decisionInputs: { a: '', b: '', win: '', miss: '' } };
 
   var $ = function(id){ return document.getElementById(id); };
   var all = function(q){ return Array.prototype.slice.call(document.querySelectorAll(q)); };
@@ -536,6 +582,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
         S.askUsed = false; S.askQ = null; S.askAnswer = null;
         S.planCache = {}; S.planPending = {}; S.interestBusy = {}; S.interested = {};
         S.detail = null; S.detailKey = null;
+        S.pastEvents = []; S.decisionInputs = { a: '', b: '', win: '', miss: '' };
         renderTrait();
         clearTouch('trait'); clearTouch('season');
         show('s1');
@@ -880,7 +927,10 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
   }
   function planCacheKey(planId){
     var fc = flowContext();
-    return JSON.stringify([planId, S.topic || '', S.customText || '', fc.flow, fc.name || '']);
+    var extra = '';
+    if (planId === 'plan_30y') extra = S.pastEvents.slice().sort().join(',');
+    else if (planId === 'plan_decision') extra = JSON.stringify([S.decisionInputs.a || '', S.decisionInputs.b || '', S.decisionInputs.win || '', S.decisionInputs.miss || '']);
+    return JSON.stringify([planId, S.topic || '', S.customText || '', fc.flow, fc.name || '', extra]);
   }
   function detailHeader(badge, title, sub, price){
     $('detailBadge').textContent = badge || '';
@@ -892,9 +942,11 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     $('detailPrice').hidden = !price;
   }
   function detailFooter(opts){
-    var paid = !!(opts && opts.paid);
-    $('detailLike').hidden = !paid;
-    if (paid) {
+    opts = opts || {};
+    var paid = !!opts.paid;
+    var showLike = paid && !opts.hideLike;
+    $('detailLike').hidden = !showLike;
+    if (showLike) {
       $('detailLike').disabled = !!S.interested[S.detail] || !!S.interestBusy[S.detail];
       $('detailLike').textContent = S.interested[S.detail] ? '관심 남김' : '관심 있어요';
       var liked = $('detailLiked');
@@ -903,9 +955,12 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     } else {
       $('detailLiked').hidden = true;
     }
-    $('detailAsk').hidden = !!S.askUsed || !!(opts && opts.hideAsk);
-    $('detailNote').hidden = !(opts && opts.note);
-    $('detailNote').textContent = (opts && opts.note) || '';
+    $('detailAsk').hidden = !!S.askUsed || !!(opts.hideAsk);
+    $('detailNote').hidden = !opts.note;
+    $('detailNote').textContent = opts.note || '';
+    $('detailPrint').hidden = !opts.print;
+    $('detailRepick').hidden = !opts.repick;
+    if (opts.repick) $('detailRepick').textContent = opts.repick === 'decision' ? 'A안·B안 바꿔서 다시 보기' : '경험 골라서 다시 보기';
   }
 
   function showFreeDetail(){
@@ -931,12 +986,90 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     detailHeader('AI 실시간 심층 풀이', p.name, p.desc, p.price);
     var box = document.createElement('div'); box.className = 'ai-loading'; box.id = 'aiLoading';
     var spin = document.createElement('div'); spin.className = 'spin'; spin.setAttribute('aria-hidden', 'true');
-    var msg = document.createElement('p'); msg.textContent = '내 사주와 고민에 맞춰 깊이 쓰고 있어요... (10~20초쯤 걸려요)';
+    var msg = document.createElement('p');
+    msg.textContent = '내 사주와 고민에 맞춰 깊이 쓰고 있어요... (' + (id === 'plan_decision' ? '30~60초쯤 걸려요' : '10~30초쯤 걸려요') + ')';
     box.appendChild(spin); box.appendChild(msg);
     body.appendChild(box);
-    detailFooter({ paid: true, hideAsk: true, note: '' });
-    $('detailLike').hidden = true; $('detailLiked').hidden = true;
+    detailFooter({ paid: true, hideAsk: true, hideLike: true, note: '' });
     show('detailView');
+  }
+
+  /* v1.3.0 — 10년 한눈표(5×2 격자 + 색상 범례 + 올해 표시 + 눌러서 한 줄 설명) */
+  var PHASE_LABEL = { explore: '탐색·준비', grow: '성장·확장', harvest: '성과·선택', reset: '정리·재정비' };
+  var PHASE_ORDER_UI = ['explore', 'grow', 'harvest', 'reset'];
+  function yearGridBlock(plan){
+    var grid = plan.year_grid || [];
+    if (!grid.length) return null;
+    var box = document.createElement('div'); box.className = 'dsec yg-wrap';
+    var h = document.createElement('h3');
+    h.textContent = '10년 한눈표 (' + grid[0].year + '~' + grid[grid.length - 1].year + ')';
+    box.appendChild(h);
+    var lg = document.createElement('div'); lg.className = 'yg-legend';
+    PHASE_ORDER_UI.forEach(function(pk){
+      var s = document.createElement('span'); s.className = 'yg-lg c-' + pk;
+      var ic = document.createElement('i'); ic.setAttribute('aria-hidden', 'true');
+      s.appendChild(ic);
+      s.appendChild(document.createTextNode(PHASE_LABEL[pk]));
+      lg.appendChild(s);
+    });
+    box.appendChild(lg);
+    var g = document.createElement('div'); g.className = 'yg-grid';
+    var thisYear = (plan.meta && plan.meta.this_year) || new Date().getFullYear();
+    var note = document.createElement('p'); note.className = 'yg-note'; note.setAttribute('role', 'status');
+    var buttons = [];
+    function pick(idx){
+      buttons.forEach(function(b, i){ b.setAttribute('aria-pressed', String(i === idx)); });
+      var it = grid[idx];
+      note.textContent = '';
+      var b1 = document.createElement('b');
+      b1.textContent = it.year + ' · ' + (it.label || PHASE_LABEL[it.phase] || '');
+      note.appendChild(b1);
+      note.appendChild(document.createTextNode(' — ' + (it.note || '')));
+    }
+    var start = 0;
+    grid.forEach(function(it, idx){
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'yg-cell c-' + (it.phase || 'grow');
+      b.setAttribute('aria-pressed', 'false');
+      if (it.year === thisYear) {
+        start = idx;
+        var tag = document.createElement('span'); tag.className = 'nowtag'; tag.textContent = '올해';
+        b.appendChild(tag);
+      }
+      var yr = document.createElement('span'); yr.className = 'yr'; yr.textContent = String(it.year);
+      var pl = document.createElement('span'); pl.className = 'pl';
+      var ic = document.createElement('i'); ic.setAttribute('aria-hidden', 'true');
+      pl.appendChild(ic);
+      pl.appendChild(document.createTextNode(it.label || PHASE_LABEL[it.phase] || ''));
+      b.appendChild(yr); b.appendChild(pl);
+      b.setAttribute('aria-label', it.year + '년 ' + (it.label || '') + ' — ' + (it.note || ''));
+      b.addEventListener('click', function(){ pick(idx); });
+      buttons.push(b); g.appendChild(b);
+    });
+    box.appendChild(g);
+    box.appendChild(note);
+    pick(start);
+    return box;
+  }
+
+  /* v1.3.0 — 30년 거울 상단 요약 바(과거 15년 / 지금 / 앞으로 15년) */
+  function periodBarBlock(plan){
+    var arr = plan.period_30y || [];
+    if (arr.length !== 3) return null;
+    var box = document.createElement('div'); box.className = 'dsec p30-wrap';
+    var h = document.createElement('h3'); h.textContent = '30년 한눈에';
+    box.appendChild(h);
+    var row = document.createElement('div'); row.className = 'p30-row';
+    arr.forEach(function(it){
+      var c = document.createElement('div'); c.className = 'p30-cell' + (it.key === 'now' ? ' now' : '');
+      var lb = document.createElement('span'); lb.className = 'p30-lb'; lb.textContent = it.label || '';
+      var ph = document.createElement('span'); ph.className = 'p30-ph'; ph.textContent = it.phase || '';
+      var rg = document.createElement('span'); rg.className = 'p30-rg'; rg.textContent = it.range || '';
+      c.appendChild(lb); c.appendChild(ph); c.appendChild(rg);
+      row.appendChild(c);
+    });
+    box.appendChild(row);
+    return box;
   }
 
   function showPaidDetail(id, plan){
@@ -945,13 +1078,17 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     var topicLine = plan.topic_label ? ('고르신 고민: ' + plan.topic_label) : '';
     var worry = plan.custom_text || S.customText;
     var sub = (topicLine ? topicLine + (worry ? ' — “' + worry + '”' : '') + ' · ' : '') + p.desc;
+    if (plan.past_events && plan.past_events.length) sub += ' · 고르신 경험: ' + plan.past_events.join(', ');
     detailHeader(plan.badge || '실시간 AI 심층 풀이', plan.title || p.name, sub, plan.price || p.price);
+    if (id === 'plan_10y') { var yg = yearGridBlock(plan); if (yg) body.appendChild(yg); }
+    if (id === 'plan_30y') { var pb = periodBarBlock(plan); if (pb) body.appendChild(pb); }
     var secs = plan.sections || [];
     for (var i = 0; i < secs.length; i++) {
       var lines = String(secs[i].body || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
       body.appendChild(detailSec(secs[i].title, lines));
     }
-    detailFooter({ paid: true, note: '지금은 결제가 없어요. 이 사주와 고민에 맞춰 AI가 실시간으로 새로 쓴 풀이예요.' });
+    detailFooter({ paid: true, note: '지금은 결제가 없어요. 이 사주와 고민에 맞춰 AI가 실시간으로 새로 쓴 풀이예요.', print: true,
+                   repick: id === 'plan_30y' ? '30y' : (id === 'plan_decision' ? 'decision' : '') });
     sendEvent('paid_preview_open', id, flowContext().name || null);
     show('detailView');
   }
@@ -971,9 +1108,119 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       fetchPaidPlan(id, key);
     });
     body.appendChild(btn);
-    detailFooter({ paid: true, hideAsk: true, note: '' });
-    $('detailLike').hidden = true; $('detailLiked').hidden = true;
+    detailFooter({ paid: true, hideAsk: true, hideLike: true, note: '' });
     show('detailView');
+  }
+
+  /* v1.3.0 — 생성 전 선택 화면: 30년 거울 과거 경험 칩 7종(최대 3개) */
+  function prepEventList(){ return ['취업·이직', '사업·투자', '결혼·인연', '이사·독립', '성공·성취', '실패·어려움', '기억나는 일 없음']; }
+  function prepChipUpdate(){
+    var box = $('prepChips');
+    if (!box) return;
+    var noneSel = S.pastEvents.indexOf('기억나는 일 없음') !== -1;
+    all('#prepChips .chip').forEach(function(b){
+      var label = b.getAttribute('data-ev');
+      var on = S.pastEvents.indexOf(label) !== -1;
+      b.setAttribute('aria-pressed', String(on));
+      b.disabled = !on && !noneSel && S.pastEvents.length >= 3;
+    });
+    var msg = $('prepHint');
+    if (msg) msg.textContent = S.pastEvents.length
+      ? ('고른 경험: ' + S.pastEvents.join(', ') + (S.pastEvents.length >= 3 ? ' (3개까지 골랐어요)' : ''))
+      : '최대 3개까지 고를 수 있어요. 안 골라도 괜찮아요.';
+  }
+  function showPrep30y(){
+    var p = PLANS.plan_30y;
+    var body = $('detailBody'); body.textContent = '';
+    detailHeader('AI 실시간 심층 풀이', p.name, '지난 15년에서 고르신 경험을 출발점으로 앞으로 15년을 설계해요', p.price);
+    var intro = document.createElement('p'); intro.className = 'prep-intro';
+    intro.textContent = '지난 15년에서 기억에 남는 경험을 1~3개 골라 주세요. 고르신 경험만 가지고 이야기하고, 고르지 않은 일은 지어내지 않아요.';
+    body.appendChild(intro);
+    var chips = document.createElement('div'); chips.className = 'prep-chips'; chips.id = 'prepChips';
+    chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', '과거 경험 고르기');
+    prepEventList().forEach(function(ev){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
+      b.setAttribute('data-ev', ev); b.setAttribute('aria-pressed', 'false'); b.textContent = ev;
+      b.addEventListener('click', function(){
+        if (ev === '기억나는 일 없음') {
+          S.pastEvents = S.pastEvents.indexOf(ev) !== -1 ? [] : [ev];
+        } else {
+          S.pastEvents = S.pastEvents.filter(function(x){ return x !== '기억나는 일 없음'; });
+          var at = S.pastEvents.indexOf(ev);
+          if (at !== -1) S.pastEvents.splice(at, 1);
+          else if (S.pastEvents.length < 3) S.pastEvents.push(ev);
+        }
+        prepChipUpdate();
+      });
+      chips.appendChild(b);
+    });
+    body.appendChild(chips);
+    var hint = document.createElement('p'); hint.className = 'prep-hint'; hint.id = 'prepHint'; hint.setAttribute('role', 'status');
+    body.appendChild(hint);
+    var go = document.createElement('button'); go.type = 'button'; go.className = 'btn'; go.id = 'prepGo30y';
+    go.textContent = '이 경험으로 30년 거울 보기';
+    go.addEventListener('click', function(){ startPreppedPlan('plan_30y'); });
+    body.appendChild(go);
+    detailFooter({ paid: false, hideAsk: true, note: '' });
+    show('detailView');
+    prepChipUpdate();
+  }
+
+  /* v1.3.0 — 생성 전 선택 화면: 맞춤 결정 상담서 A안/B안·과거 성공/실패 1줄(모두 선택, 각 80자) */
+  function showPrepDecision(){
+    var p = PLANS.plan_decision;
+    var body = $('detailBody'); body.textContent = '';
+    detailHeader('AI 실시간 심층 풀이', p.name, 'A안·B안과 지난 결정을 적어 주시면 더 콕 집어 드려요 (모두 선택)', p.price);
+    var intro = document.createElement('p'); intro.className = 'prep-intro';
+    intro.textContent = '적고 싶은 것만 가볍게 적어 주세요. 비워 두어도 상담서는 만들어져요.';
+    body.appendChild(intro);
+    var fields = [
+      ['a', 'A안', '예: 직장 유지하면서 부업'],
+      ['b', 'B안', '예: 퇴사 후 바로 창업'],
+      ['win', '전에 잘 풀렸던 결정 1개', '예: 준비하고 옮긴 이직'],
+      ['miss', '전에 아쉬웠던 결정 1개', '예: 급하게 정한 계약']
+    ];
+    fields.forEach(function(f){
+      var wrap = document.createElement('div'); wrap.className = 'prep-field';
+      var lb = document.createElement('label'); lb.setAttribute('for', 'prep_' + f[0]);
+      lb.textContent = f[1];
+      var opt = document.createElement('span'); opt.className = 'opt'; opt.textContent = '선택';
+      lb.appendChild(opt);
+      var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'prep_' + f[0]; inp.maxLength = 80;
+      inp.autocomplete = 'off'; inp.placeholder = f[2]; inp.value = S.decisionInputs[f[0]] || '';
+      inp.setAttribute('aria-label', f[1] + ' (선택, 80자까지)');
+      inp.addEventListener('input', function(){
+        if (this.value.length > 80) this.value = this.value.slice(0, 80);
+        S.decisionInputs[f[0]] = this.value.replace(/\s+/g, ' ').trim();
+      });
+      wrap.appendChild(lb); wrap.appendChild(inp);
+      body.appendChild(wrap);
+    });
+    var pv = document.createElement('p'); pv.className = 'prep-privacy';
+    pv.textContent = '이름·연락처·정확한 주소는 적지 마세요. 입력 내용은 상담서 생성 직후 바로 폐기해요.';
+    body.appendChild(pv);
+    var go = document.createElement('button'); go.type = 'button'; go.className = 'btn'; go.id = 'prepGoDecision';
+    go.textContent = '이 내용으로 상담서 보기';
+    go.addEventListener('click', function(){
+      ['a', 'b', 'win', 'miss'].forEach(function(k){
+        var el = $('prep_' + k);
+        if (el) S.decisionInputs[k] = el.value.replace(/\s+/g, ' ').trim().slice(0, 80);
+      });
+      startPreppedPlan('plan_decision');
+    });
+    body.appendChild(go);
+    detailFooter({ paid: false, hideAsk: true, note: '' });
+    show('detailView');
+  }
+
+  function startPreppedPlan(id){
+    if (!S.data) return;
+    S.detail = id;
+    var key = planCacheKey(id);
+    S.detailKey = key;
+    if (S.planCache[key]) { showPaidDetail(id, S.planCache[key]); return; }
+    showPaidLoading(id);
+    fetchPaidPlan(id, key);
   }
 
   /* 유료 4개: /api/v3/plan 실시간 AI 생성 → 응답 도착하면 S.planCache 에 담아 두고, 다음부터는 0초에 바로 표시 */
@@ -986,6 +1233,13 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       season_name: fc.name, season_meaning: fc.meaning,
       topic: S.topic || null, custom_text: S.customText || null
     };
+    if (id === 'plan_30y') payload.past_events = S.pastEvents.slice();
+    if (id === 'plan_decision') {
+      payload.option_a = S.decisionInputs.a || null;
+      payload.option_b = S.decisionInputs.b || null;
+      payload.past_win = S.decisionInputs.win || null;
+      payload.past_miss = S.decisionInputs.miss || null;
+    }
     sendEvent('plan_request', id, fc.name || null);
     fetch(API_BASE + '/api/v3/plan', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
@@ -1013,9 +1267,12 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     var key = planCacheKey(id);
     S.detailKey = key;
     if (S.planCache[key]) { showPaidDetail(id, S.planCache[key]); return; }
+    if (id === 'plan_30y') { showPrep30y(); return; }
+    if (id === 'plan_decision') { showPrepDecision(); return; }
     showPaidLoading(id);
     fetchPaidPlan(id, key);
   }
+
   $('openFree').addEventListener('click', function(){ openDetail('free'); });
   $('openRec').addEventListener('click', function(){ if (S.curPlan) openDetail(S.curPlan); });
   $('backDetail').addEventListener('click', function(){ show('s5'); });
@@ -1041,6 +1298,11 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
       }
     });
   });
+  $('detailPrint').addEventListener('click', function(){ window.print(); });
+  $('detailRepick').addEventListener('click', function(){
+    if (S.detail === 'plan_30y') showPrep30y();
+    else if (S.detail === 'plan_decision') showPrepDecision();
+  });
   $('back5').addEventListener('click', function(){ enterAsk(false); });
   $('back1').addEventListener('click', function(){ show('s0'); });
   $('back2').addEventListener('click', function(){ show('s1'); });
@@ -1052,6 +1314,7 @@ textarea{min-height:74px;resize:vertical;line-height:1.55;display:block}
     S.askUsed = false; S.askQ = null; S.askAnswer = null; S.busy = false;
     S.curPlan = null; S.plansFor = null; S.interested = {}; S.interestBusy = {}; S.detail = null; S.detailKey = null;
     S.customText = null; S.planCache = {}; S.planPending = {};
+    S.pastEvents = []; S.decisionInputs = { a: '', b: '', win: '', miss: '' };
     $('likeBtn').disabled = false; $('likeBtn').textContent = '관심 있어요'; $('likedMsg').hidden = true;
     $('planList').textContent = '';
     $('bdate').value = ''; $('btime').value = ''; $('bworry').value = ''; $('leap').checked = false; $('leapRow').hidden = true;
